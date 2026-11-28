@@ -18,7 +18,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 ENV_PATH = ROOT_DIR / ".env"
 OUT_DIR = ROOT_DIR / "outputs"
 SCHEDULE_CONFIGURED = "0 */6 * * *"
-DELIVERY_STATUS = "cron_prompt_not_delivered_to_zeroclaw"
+DELIVERY_STATUS = "autonomous_6h_wake_verified_1800Z"
 NORDIC_OPEN_LIST_COUNTRIES = {"FIN", "SWE", "DNK", "NOR"}
 
 SUPPLIER_PERSONAS: List[Dict[str, str]] = [

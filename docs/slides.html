@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SignalBefore — Pitch Deck (PromptHack 05)</title>
+  <style>
+    :root {
+      --bg: #FFFFFF;
+      --band: #F8FAFC;
+      --border: #E2E8F0;
+      --ink: #0F172A;
+      --body: #334155;
+      --muted: #64748B;
+      --emerald: #047857;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #F8FAFC;
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #10B981;
+    }
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .btn {
+      background: #FFFFFF;
+      color: var(--ink);
+      border: 1px solid #CBD5E1;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .btn:hover { background: var(--band); }
+    .btn-primary {
+      background: var(--ink);
+      color: #FFFFFF;
+      border-color: var(--ink);
+    }
+    .btn-primary:hover { background: #000000; }
+
+    .deck {
+      max-width: 1120px;
+      margin: 28px auto 64px;
+      padding: 0 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+    .slide {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      aspect-ratio: 16 / 9;
+      padding: 52px 60px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      overflow: hidden;
+    }
+    .slide-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 16px;
+      margin-bottom: 24px;
+    }
+    .slide-num {
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    h1 {
+      font-size: 40px;
+      line-height: 1.12;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      margin: 0 0 14px 0;
+      color: var(--ink);
+    }
+    h2 {
+      font-size: 28px;
+      line-height: 1.2;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 0;
+      color: var(--ink);
+    }
+    h3 {
+      font-size: 15px;
+      font-weight: 600;
+      margin: 0 0 8px 0;
+      color: var(--ink);
+    }
+    p {
+      font-size: 15px;
+      line-height: 1.55;
+      color: var(--body);
+      margin: 0 0 12px 0;
+    }
+    p:last-child { margin-bottom: 0; }
+    .lead {
+      font-size: 18px;
+      line-height: 1.5;
+      color: #475569;
+      max-width: 780px;
+    }
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+    .tile {
+      background: var(--band);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 20px;
+    }
+    .tile-dark {
+      background: var(--ink);
+      border: 1px solid var(--ink);
+      color: #FFFFFF;
+      border-radius: 16px;
+      padding: 18px 20px;
+    }
+    .tile-featured {
+      background: #FFFFFF;
+      border: 1.5px solid var(--ink);
+      border-radius: 16px;
+      padding: 20px 22px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+    }
+    .stat {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 4px;
+    }
+    .stat-sub {
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .tile-dark .stat-sub { color: #CBD5E1; }
+    ul.clean {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      font-size: 14px;
+      line-height: 1.45;
+      color: var(--body);
+    }
+    ul.clean li {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+    }
+    .check {
+      color: var(--ink);
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th {
+      text-align: left;
+      padding: 9px 12px;
+      background: var(--band);
+      border-bottom: 1px solid var(--border);
+      color: var(--muted);
+      font-weight: 500;
+    }
+    td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      color: var(--body);
+    }
+    tr:last-child td { border-bottom: none; }
+    .footer-note {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .diagram-wrap {
+      background: var(--band);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      overflow: hidden;
+    }
+
+    @media print {
+      @page { size: 1280px 720px; margin: 0; }
+      html, body { background: #FFFFFF; }
+      .topbar { display: none !important; }
+      .deck { margin: 0; padding: 0; max-width: none; gap: 0; }
+      .slide {
+        width: 1280px;
+        height: 720px;
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+        page-break-after: always;
+        break-after: page;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">
+      <span class="dot"></span>
+      <span>SignalBefore · PromptHack 05 (Team R2-D2)</span>
+    </div>
+    <div class="controls">
+      <span>Use ← / → keys to jump slides</span>
+      <button class="btn" type="button" onclick="prevSlide()">← Prev</button>
+      <button class="btn" type="button" onclick="nextSlide()">Next →</button>
+      <button class="btn btn-primary" type="button" onclick="window.print()">Export PDF</button>
+    </div>
+  </div>
+
+  <main class="deck" id="deck">
+    <!-- SLIDE 1: TITLE & PROBLEM -->
+    <section class="slide">
+      <div>
+        <div class="slide-header">
+          <span class="slide-num">SignalBefore · Viran &amp; Maritime Challenges</span>
+          <span class="slide-num">01 / 06</span>
+        </div>
+        <h1>Spot public purchases months before the tender drops.</h1>
+        <p class="lead">By the time a tender appears on TED, the median time to contract start is 77 days and 1 in 4 EU contracts gets a single bid. SignalBefore finds the purchase while specs can still be shaped legally under EU Article 40.</p>
+      </div>
+
+      <div class="grid-4">
+        <div class="tile-dark">
+          <div class="stat">21.6% vs 4.5%</div>
+          <div class="stat-sub">No-winner re-run rate (4.8× lift)</div>
+        </div>
+        <div class="tile">
+          <div class="stat">2.3 mo</div>
+          <div class="stat-sub">Median time until re-run</div>
+        </div>
+        <div class="tile">
+          <div class="stat">18 tested</div>
+          <div class="stat-sub">3 Use · 2 Watch · 8 Rejected</div>
+        </div>
+        <div class="tile">
+          <div class="stat">1,208</div>
+          <div class="stat-sub">Open Nordic leads right now</div>
+        </div>
+      </div>
+
+      <div class="footer-note">
+        <span>Team R2-D2 · Zero black-box scoring · Every figure links to dated TED notices</span>
+        <span>github.com/ArthurPopaYT/prompthack</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: LIVE LEAD STORY -->
+    <section class="slide">
+      <div>
+        <div class="slide-header">
+          <h2>1 · Live lead public right now: SEK 150M IVF procurement</h2>
+          <span class="slide-num">02 / 06</span>
+        </div>
+
+        <div class="grid-2">
+          <div class="tile-featured">
+            <h3>Västra Götalandsregionen · TED 826881-2026</h3>
+            <p>Closed on <strong>2026-11-27</strong> with <strong>no winner selected</strong> (<code>BT-142 = clos-nw</code>) on a SEK 150M reproductive medicine contract.</p>
+            <ul class="clean" style="margin-top: 14px;">
+              <li><span class="check">✓</span><span><strong>Why it failed (eForms XML):</strong> Only one admissible tender received; buyer did not award.</span></li>
+              <li><span class="check">✓</span><span><strong>Expected re-run window:</strong> Dec 2026 – Aug 2027 (median re-run ~Feb 2027).</span></li>
+              <li><span class="check">✓</span><span><strong>Compliant buyer contact:</strong> Organisation unit, switchboard &amp; review body parsed from XML; named officers stay on TED (0 personal emails stored).</span></li>
+            </ul>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 14px;">
+            <div class="tile">
+              <h3>Why this window matters</h3>
+              <p>Demand is already budgeted and approved, zero incumbent won the new contract, and EU Directive 2014/24/EU Art. 40 permits technical market dialogue before the re-run drops.</p>
+            </div>
+            <div class="tile">
+              <h3>Second live lead · Region Stockholm</h3>
+              <p>Zero-bid battery framework notice paired with a dated City of Helsinki 0-bid → re-tender hit (+186 days) for side-by-side comparison.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-note">
+        <span>1,226 eForms XML notices parsed · 188 shared procurement mailboxes · 0 personal addresses</span>
+        <span>Source: TED 826881-2026</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: CREATIVITY — AUTOMATED PLACEBO FALSIFICATION -->
+    <section class="slide">
+      <div>
+        <div class="slide-header">
+          <h2>2 · Creativity: an engine that tests and kills its own signal ideas</h2>
+          <span class="slide-num">03 / 06</span>
+        </div>
+        <p style="margin-bottom: 18px;">Instead of hand-picking anecdotes, we built a repeatable chronological holdout + matched-placebo harness across 18 candidate public signals — plus a Cross-CPV Supply-Chain Cascade Miner (<code>PB-01</code>).</p>
+
+        <div style="border: 1px solid var(--border); border-radius: 16px; overflow: hidden;">
+          <table>
+            <thead>
+              <tr>
+                <th>Tier</th>
+                <th>Candidate Signal</th>
+                <th>Measured Result</th>
+                <th>Verdict</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Use (when)</strong></td>
+                <td>Procedure closed with no winner (<code>BT-142 = clos-nw</code>)</td>
+                <td><strong>21.6% vs 4.5%</strong> awarded (4.8× lift · n = 4,761 · holds in all 4 countries)</td>
+                <td><strong>Promoted</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Use (when)</strong></td>
+                <td>Insurance contract end date (<code>CPV 66</code>)</td>
+                <td><strong>21.3%</strong> (10/47) · <strong>2.75×</strong> vs 30 matched placebo shuffles</td>
+                <td><strong>Promoted</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Use / Watch (who)</strong></td>
+                <td>Buyer reform / merger · Kohesio EU grants · Procurement hiring</td>
+                <td>Identifies expanding buyers, not exact month</td>
+                <td><strong>Watchlist</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Rejected (8 rules)</strong></td>
+                <td>Single-bid contract expiry (<code>PB-05</code>), zoning, debt, renewals…</td>
+                <td>Engine said 8.4× vs buyer baseline → <strong>0.99× vs placebo</strong></td>
+                <td><strong>Killed</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="footer-note">
+        <span>Viran rubric — Creativity (10 pts): ways to find and falsify procurement signals automatically</span>
+        <span>analysis/ + outputs/scorecard.json</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: PROOF & INTERPRETABILITY -->
+    <section class="slide">
+      <div>
+        <div class="slide-header">
+          <h2>3 · Proof &amp; Interpretability: hits next to misses, end-to-end trace</h2>
+          <span class="slide-num">04 / 06</span>
+        </div>
+
+        <div class="diagram-wrap" style="margin-bottom: 18px;">
+          <svg viewBox="0 0 980 150" width="100%" height="135" xmlns="http://www.w3.org/2000/svg">
+            <rect x="8" y="25" width="205" height="100" rx="14" fill="#FFFFFF" stroke="#CBD5E1" />
+            <text x="24" y="54" font-size="13" font-weight="700" fill="#0F172A">1. Public Streams</text>
+            <text x="24" y="76" font-size="11.5" fill="#475569">TED v3 + eForms XML</text>
+            <text x="24" y="94" font-size="11.5" fill="#475569">CORDIS · JobTech · Kohesio</text>
+            <text x="24" y="112" font-size="11" fill="#64748B">27,317 notices · 10 countries</text>
+
+            <line x1="213" y1="75" x2="253" y2="75" stroke="#0F172A" stroke-width="1.5" />
+            <polygon points="253,75 246,71 246,79" fill="#0F172A" />
+
+            <rect x="256" y="25" width="225" height="100" rx="14" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.5" />
+            <text x="272" y="54" font-size="13" font-weight="700" fill="#0F172A">2. Placebo &amp; Holdout Test</text>
+            <text x="272" y="76" font-size="11.5" fill="#475569">Chronological split + shuffles</text>
+            <text x="272" y="94" font-size="11.5" fill="#475569">3 Use · 2 Watch · 8 Rejected</text>
+            <text x="272" y="112" font-size="11" fill="#64748B">46 dated 0-bid → re-run pairs</text>
+
+            <line x1="481" y1="75" x2="521" y2="75" stroke="#0F172A" stroke-width="1.5" />
+            <polygon points="521,75 514,71 514,79" fill="#0F172A" />
+
+            <rect x="524" y="25" width="215" height="100" rx="14" fill="#FFFFFF" stroke="#CBD5E1" />
+            <text x="540" y="54" font-size="13" font-weight="700" fill="#0F172A">3. Supplier Action</text>
+            <text x="540" y="76" font-size="11.5" fill="#475569">164-term CPV matcher</text>
+            <text x="540" y="94" font-size="11.5" fill="#475569">Org contact + Art. 40 brief</text>
+            <text x="540" y="112" font-size="11" fill="#64748B">1,208 open procedures cached</text>
+
+            <line x1="739" y1="75" x2="779" y2="75" stroke="#0F172A" stroke-width="1.5" />
+            <polygon points="779,75 772,71 772,79" fill="#0F172A" />
+
+            <rect x="782" y="25" width="190" height="100" rx="14" fill="#FFFFFF" stroke="#CBD5E1" />
+            <text x="798" y="54" font-size="13" font-weight="700" fill="#0F172A">4. Maritime Boxes</text>
+            <text x="798" y="76" font-size="11.5" fill="#475569">3 isolated supplier VMs</text>
+            <text x="798" y="94" font-size="11.5" fill="#475569">Persistent /data memory</text>
+            <text x="798" y="112" font-size="11" fill="#64748B">Diffed briefings · 0 dupes</text>
+          </svg>
+        </div>
+
+        <div class="grid-3">
+          <div class="tile">
+            <h3>Hit: Odsherred Kommune</h3>
+            <p><code>781002-2024</code> closed no-winner Dec 2024 → <code>514949-2025</code> dropped Aug 2025 (<strong>+230d</strong>).</p>
+          </div>
+          <div class="tile">
+            <h3>Hit: Servica Oy (FIN)</h3>
+            <p><code>538636-2024</code> closed no-winner Sep 2024 → <code>268212-2025</code> dropped Apr 2025 (<strong>+228d</strong>).</p>
+          </div>
+          <div class="tile">
+            <h3>Misses shown openly</h3>
+            <p>~78.4% don't re-run in 9 months (e.g. TED <code>3287-2026</code>, no re-tender through Sep 2026).</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-note">
+        <span>Viran rubric — Proof (10 pts) &amp; Interpretability (10 pts): explicit rules, dated TED links, zero black boxes</span>
+        <span>Past Proof + Rules tabs</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: HOW A SUPPLIER WINS -->
+    <section class="slide">
+      <div>
+        <div class="slide-header">
+          <h2>4 · How a supplier uses it to win: Matcher + EU Art. 40 Brief</h2>
+          <span class="slide-num">05 / 06</span>
+        </div>
+
+        <div class="grid-2">
+          <div class="tile-featured">
+            <h3>"What does your company sell?"</h3>
+            <p>Type plain English — e.g. <em>"hospital imaging &amp; lab equipment in the Nordics"</em> — and get an instant, deterministic pipeline:</p>
+            <ul class="clean" style="margin-top: 12px;">
+              <li><span class="check">✓</span><span><strong>164 product terms &amp; 117 place terms</strong> mapped directly to CPV divisions and ISO country codes in-browser.</span></li>
+              <li><span class="check">✓</span><span>Filters <strong>1,208 open Nordic no-winner procedures</strong> (764 with disclosed contract values).</span></li>
+              <li><span class="check">✓</span><span>Attaches <strong>46 dated 0-bid → re-run comparables</strong> (14–274 days) from matching categories.</span></li>
+            </ul>
+          </div>
+
+          <div class="tile">
+            <h3>1-Click EU Art. 40 Market-Dialogue Brief</h3>
+            <p>Turns raw TED XML facts into a compliant Monday-morning action sheet:</p>
+            <ul class="clean" style="margin-top: 12px;">
+              <li><span class="check">1.</span><span><strong>Exact failure reason</strong> (<code>BT-142</code> / <code>BT-144</code>), lot count, and bid count from eForms XML.</span></li>
+              <li><span class="check">2.</span><span><strong>Organisation-level buyer channel</strong> (procurement unit, shared mailbox, portal).</span></li>
+              <li><span class="check">3.</span><span><strong>Neutral technical questions</strong> (lots, timeline, standards) aligned with Directive 2014/24/EU Art. 40.</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-note">
+        <span>Answers Viran's bonus question directly: turning an early signal into compliant pre-tender outreach</span>
+        <span>src/pipeline.py + src/notice_details.py</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: MARITIME PERSISTENT AGENTS -->
+    <section class="slide">
+      <div>
+        <div class="slide-header">
+          <h2>5 · Maritime Challenge: persistent per-supplier agent boxes</h2>
+          <span class="slide-num">06 / 06</span>
+        </div>
+
+        <div class="grid-2">
+          <div style="display: flex; flex-direction: column; gap: 14px;">
+            <div class="tile-featured">
+              <h3>3 Isolated Maritime VMs + Persistent <code>/data</code> Disk</h3>
+              <ul class="clean" style="margin-top: 10px;">
+                <li><span class="check">✓</span><span><code>watchdog-nordic-cloud</code> · <code>watchdog-medtech-lab</code> · <code>watchdog-infra-energy</code></span></li>
+                <li><span class="check">✓</span><span><code>vm/agent_runner.py</code> v2 logs every sweep to <code>/data/runs.jsonl</code> and writes markdown briefings to <code>/data/briefings/</code>.</span></li>
+                <li><span class="check">✓</span><span>Remembers previously seen TED notices across runs so suppliers never get duplicate alerts.</span></li>
+              </ul>
+            </div>
+            <div class="tile">
+              <h3>Verified 6-hour autonomous wakes</h3>
+              <p>After reloading ZeroClaw's OpenRouter config, Maritime's <code>0 */6 * * *</code> cron woke sleeping boxes from checkpoint in 997 ms (<code>reason=autonomous</code> at 18:00 UTC), ran paginated Runner v3 sweeps into <code>/data</code>, and returned to sleep.</p>
+            </div>
+          </div>
+
+          <div class="tile" style="display: flex; flex-direction: column; justify-content: space-between;">
+            <div>
+              <h3>Demo-proof offline engineering</h3>
+              <ul class="clean" style="margin-top: 12px;">
+                <li><span class="check">✓</span><span>Single self-contained HTML viewer (pre-built Tailwind CSS inline, 0 CDN requests).</span></li>
+                <li><span class="check">✓</span><span>12 s live TED API timeout with saved per-buyer fallback + <code>serve --offline</code>.</span></li>
+                <li><span class="check">✓</span><span>Automated checks: <code>verify_contacts.py</code> &amp; <code>verify_pipeline.py</code>.</span></li>
+              </ul>
+            </div>
+            <div style="padding-top: 16px; border-top: 1px solid var(--border); font-size: 13px; color: var(--ink); font-weight: 600;">
+              Public signals · Tested against placebos · Linked to TED · Ready to act.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-note">
+        <span>SignalBefore · PromptHack 05 · Team R2-D2</span>
+        <span>uv run python radar.py serve</span>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    let idx = 0;
+    function go(n) {
+      idx = Math.max(0, Math.min(slides.length - 1, n));
+      slides[idx].scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    function nextSlide() { go(idx + 1); }
+    function prevSlide() { go(idx - 1); }
+    document.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); nextSlide(); }
+      if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); prevSlide(); }
+    });
+  </script>
+</body>
+</html>

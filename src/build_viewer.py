@@ -271,7 +271,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
               <h2 class="text-base font-semibold tracking-tight text-[#0F172A]">24/7 Supplier Watchdogs (Maritime)</h2>
               <span id="mar-state" class="text-xs text-[#64748B]">Checking…</span>
             </div>
-            <p class="text-xs text-[#64748B] mt-0.5 mb-0">Isolated Agent Boxes keep state in /data and sleep when idle. Sweeps run on demand today: the 6-hourly Maritime cron trigger fires, but its prompt is not delivered to the ZeroClaw template (reported to Maritime 2026-11-28).</p>
+            <p class="text-xs text-[#64748B] mt-0.5 mb-0">Isolated Agent Boxes keep state in /data, sleep when idle, and wake every 6h on cron (0 */6 * * *, autonomous wake verified 2026-11-28 18:00 UTC after reloading ZeroClaw OpenRouter config; manual sweeps also available).</p>
           </div>
           <div class="flex items-center gap-3">
             <button id="mar-key-toggle" type="button" class="text-xs text-[#64748B] underline hover:text-[#0F172A]">Set API key</button>
@@ -473,7 +473,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
           <div class="md:text-right">
             <label class="flex md:justify-end items-start gap-2 text-[10px] text-[#64748B] mb-2"><input id="confirm-nordic-scope" type="checkbox" class="mt-0.5" /> I confirm this is a Nordic-only profile (${esc(s.effectiveCountries.join(", "))}).</label>
             <button id="deploy-profile-btn" type="button" disabled class="bg-[#0F172A] text-white disabled:opacity-40 disabled:cursor-not-allowed hover:bg-black px-3.5 py-2 rounded-lg text-xs font-medium whitespace-nowrap">Deploy Maritime watchdog for this profile</button>
-            <div class="text-[10px] text-[#94A3B8] mt-1 max-w-xs md:ml-auto">Stores the profile and its own memory on an existing Maritime agent box and runs the first sweep now. Re-sweeps are on demand until Maritime delivers cron prompts to ZeroClaw.</div>
+            <div class="text-[10px] text-[#94A3B8] mt-1 max-w-xs md:ml-auto">Stores the profile and its own memory on an existing Maritime agent box and runs the first sweep now; box wakes every 6h on 0 */6 * * * cron or on demand.</div>
           </div>
         </div>`;
     }

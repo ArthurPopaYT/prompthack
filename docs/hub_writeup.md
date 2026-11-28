@@ -24,13 +24,13 @@ Once a public tender is published on TED, the median time to contract start is 7
 ### What We Built
 **SignalBefore** is an explicit, rule-based pre-tender intelligence engine, evidence viewer, supplier matcher, and Maritime agent system built during PromptHack 05 on public data (TED v3 + eForms XML, CORDIS, JobTech, Kohesio, Hankeikkuna, Gov GitHub). No black boxes: every rule, tier, hit, and miss links directly to dated TED records.
 
-### Creativity — Automated Discovery & Signal Falsification
-Rather than pitching cherry-picked heuristics, we built an **automated chronological holdout + matched-placebo falsification harness** across **18 candidate signals** plus a **Cross-CPV Supply-Chain Cascade Miner (`PB-01`)** to discover and test procurement angles repeatably:
-- **Kills false signals:** Single-bid expiry initially showed `7.35×` lift vs buyer baseline, but dropped to **`0.99×`** under matched placebo end dates — so our harness automatically **rejected it** (`Tested and rejected`, 8 rules total) instead of misleading users.
-- **Unlocks 3 validated `Use` signals:**
-  1. **No-winner tender (`BT-142 = clos-nw`):** Re-runs **21.6%** within 9 months vs **4.5%** for awarded procedures (**`4.8×` lift**, **`2.3 mo`** median lead, `n = 4,761` Nordic procedures; holds in all 4 countries `18–28%` and both halves `13.4% / 27.3%`).
-  2. **Insurance end date (`CPV 66`):** **21.3%** (`10/47`) near-end call rate, **`2.75×` lift** over 30 matched placebo shuffles (holds in all 4 halves).
-  3. **Reform creates/merges a buyer**, plus 2 **"Who to watch"** signals (Kohesio cohesion funding & procurement hiring).
+### Creativity — Automated Discovery & Dual-Placebo Falsification (18 of 18 Tested)
+Rather than pitching cherry-picked heuristics, we built an **automated chronological holdout + dual-placebo harness** (`analysis/`, `analysis/pending_placebo_test.py`, `scripts/validate_scorecard.py`) across **all 18 candidate signals** (17 rows; `Buyer size; advisor hired` grouped) plus a **Cross-CPV Supply-Chain Cascade Miner (`PB-01`)**:
+- **Kills false timing signals:** Single-bid expiry initially showed `8.4×` engine lift vs buyer baseline, but collapsed to **`0.99×`** under matched placebo end dates — so our harness automatically **rejected it** (`Tested and rejected`, 8 rows total).
+- **Separates *When to Call* from *Who to Watch*:**
+  1. **No-winner tender (`BT-142 = clos-nw`, `Use`):** Re-runs **21.6%** within 9 months vs **4.5%** for awarded procedures (**`4.8×` lift**, **`2.3 mo`** median lead, `n = 4,761` Nordic procedures; holds in all 4 countries `18–28%` and both halves `13.4% / 27.3%`).
+  2. **Insurance end date (`CPV 66`, `Use`):** **21.3%** (`10/47`) near-end call rate, **`2.75×` lift** over 30 matched placebo shuffles (holds in all 4 halves).
+  3. **Statutory buyer reform (`Use (who)`) + 6 `Who to watch, not when` signals:** PINs (`39.5×` buyer-placebo lift vs `1.02×` timing shuffle), Cross-CPV cascades (`14.4×` vs `1.00×`), CORDIS EU grants (`8.1×` vs `1.00×`), Gov GitHub (`1.9×` vs `1.02×`), Kohesio EU funding, and procurement hiring prove *which* buyers expand, without claiming false month-level precision.
 - **eForms XML Failure Autopsy & Compliance:** Parses `1,226` TED XML notices (`188` shared mailboxes, **`0` personal emails**) for failure reasons (`BT-142`/`BT-144`) and **organisation-level contacts only**, keeping named officers on TED to respect Viran terms and GDPR.
 
 ### Proof — Real Dated Cases (`Date X → Date Y`), Hits & Misses
@@ -38,22 +38,22 @@ Rather than pitching cherry-picked heuristics, we built an **automated chronolog
 - **Honest Misses:** **Past Proof** places misses side-by-side with hits — showing ~78.4% of no-winner procedures do not re-appear in the local TED corpus within 9 months.
 
 ### Interpretability & How a Supplier Wins (Viran Bonus)
-- **"What Does Your Company Sell?" Matcher:** Deterministically maps plain-English offers (164 product terms, 36 place terms) to CPV codes and countries across **`1,208` open Nordic no-winner procedures** (`764` with disclosed values) — zero LLM hallucination.
+- **"What Does Your Company Sell?" Matcher:** Deterministically maps plain-English offers (164 product terms, 117 place terms) to CPV codes and countries across **`1,208` open Nordic no-winner procedures** (`764` with disclosed values) — zero LLM hallucination.
 - **1-Click EU Art. 40 Brief:** Generates a copyable consultation brief grounded strictly in TED XML facts (failure reason, org contact, comparable re-runs, and neutral EU Directive 2014/24/EU Art. 40 questions).
 - **Live TED Scanner & Offline Viewer:** Live `api.ted.europa.eu` queries (12 s limit), per-buyer cache, and a single self-contained HTML viewer (`--offline` ready).
 
 ### How We Used Maritime
-We deployed **3 isolated Maritime Agent Boxes** (`watchdog-nordic-cloud`, `watchdog-medtech-lab`, `watchdog-infra-energy`) with Runner v2 (`vm/agent_runner.py`), persisting `runs.jsonl`, tracked procedure IDs, sweep diffs, and briefings on `/data` so nothing alerts twice. We also uncovered two platform cron-delivery bugs on ZeroClaw and filed a bug report via `POST /api/v1/feedback`; sweeps currently run reliably on demand in Maritime Cloud with offline viewer fallback.
+We deployed **3 isolated Maritime Agent Boxes** (`watchdog-nordic-cloud`, `watchdog-medtech-lab`, `watchdog-infra-energy`) running Runner v3 (`vm/agent_runner.py`, paginated TED `ITERATION` cursors + coverage tracking), persisting `runs.jsonl`, tracked procedure IDs, sweep diffs, and briefings on `/data` so nothing alerts twice. After reloading ZeroClaw's OpenRouter config (`google/gemini-2.5-flash`), Maritime's 6-hour cron (`0 */6 * * *`) woke sleeping boxes autonomously (`reason=autonomous` in 997 ms at `18:00:08Z`), ran `/data` sweeps, and checkpoint-slept cleanly.
 
 ### What's Next & Scope Note
-Built during PromptHack 05 from public EU/TED sources with explicit corpus caveats shown in the UI. Next: extract stated contract-end clauses from Viran's document corpus (`analysis/doc_expiry.py`) and re-enable 6h autonomous wakes once Maritime patches cron prompt delivery.
+Built during PromptHack 05 from public EU/TED sources with explicit corpus caveats and pooled-benchmark labels in the UI. Next: run multi-language contract-end extraction across Viran's full 80-country document corpus (`analysis/doc_expiry.py`).
 <!-- DESCRIPTION_END -->
 
 ---
 
 ## Maritime Challenge Note (paste on "My team" -> Maritime short note)
 
-We deployed 3 isolated Maritime Agent Boxes (`watchdog-nordic-cloud`, `watchdog-medtech-lab`, `watchdog-infra-energy`) running `vm/agent_runner.py` v2 against `api.ted.europa.eu`. Each box stores persistent run state, tracked TED notices, run diffs, and timestamped briefings on its `/data` volume (`runs.jsonl` and `/data/briefings/`), exposed in the **Maritime demo -> Agent memory on /data** panel with live cloud reads (`radar.py maritime --memory`) and offline fallback. While verifying the 6-hour cron (`0 */6 * * *`), we identified a platform-side delivery issue where Maritime cron triggers failed to reach the ZeroClaw chat endpoint cleanly, submitted a reproducible bug report via `POST /api/v1/feedback`, and documented on-demand cloud sweeps transparently in the product.
+We deployed 3 isolated Maritime Agent Boxes (`watchdog-nordic-cloud`, `watchdog-medtech-lab`, `watchdog-infra-energy`) running `vm/agent_runner.py` v3 (paginated TED v3 `ITERATION` cursors + notice-type filtering). Each box stores persistent run state, tracked TED notices, run diffs, and timestamped briefings on its `/data` volume (`runs.jsonl` and `/data/briefings/`), exposed in **Maritime demo -> Agent memory on /data** with live cloud reads and offline snapshot fallback. After diagnosing an earlier `12:00Z` ZeroClaw config-reload issue (reported via `POST /api/v1/feedback`) and restarting ZeroClaw with OpenRouter (`google/gemini-2.5-flash`), our `0 */6 * * *` cron triggers woke sleeping boxes autonomously from checkpoint (`reason=autonomous` in ~1 s at `18:00:08Z`), swept TED into `/data`, and returned to checkpoint sleep.
 
 ---
 
