@@ -1,0 +1,144 @@
+{
+  "generated_at": "2026-11-28 16:13 UTC",
+  "source": "python3 /data/agent_runner.py --memory, executed inside each Maritime agent box",
+  "agents": [
+    {
+      "agent": "watchdog-nordic-cloud",
+      "runner_version": 2,
+      "runs_total": 2,
+      "first_run_at": "2026-11-28T16:01:14Z",
+      "triggers": [
+        "manual"
+      ],
+      "tracked_on_disk": 16,
+      "runs": [
+        {
+          "run_no": 1,
+          "trigger": "manual",
+          "swept_at": "2026-11-28T16:01:14Z",
+          "ted_checked": 100,
+          "matched_count": 11,
+          "new_seen": 11,
+          "total_tracked_on_disk": 16,
+          "briefing": "20261128T160114Z.md"
+        },
+        {
+          "run_no": 2,
+          "trigger": "manual",
+          "swept_at": "2026-11-28T16:13:03Z",
+          "ted_checked": 100,
+          "matched_count": 11,
+          "new_seen": 0,
+          "total_tracked_on_disk": 16,
+          "briefing": "20261128T161303Z.md"
+        }
+      ],
+      "diff_last_two_runs": {
+        "from_run": 1,
+        "to_run": 2,
+        "from_at": "2026-11-28T16:01:14Z",
+        "to_at": "2026-11-28T16:13:03Z",
+        "tracked_before": 16,
+        "tracked_after": 16,
+        "new_notices": []
+      },
+      "briefings_on_disk": 2,
+      "latest_briefing_name": "20261128T161303Z.md",
+      "latest_briefing": "# Nordic Cloud & AI briefing, 2026-11-28T16:13:03Z\n\nRun #2 (manual). Checked 100 TED notices from the last 14 days; 11 match this supplier's CPV divisions 72, 48.\nMemory: 16 notices tracked on disk; 0 are new since run #1.\n\n## Nothing new since the previous run\n\n## Watch windows open right now (from the seeded SignalBefore watchlist)\n- KTH Royal Institute of Technology · IT & Cloud · 2026-11-28 to 2027-01-10 [PB-01]\n- Tampere University · IT & Cloud · 2026-11-28 to 2027-01-11 [PB-01]\n- Fintraffic / Finnish Transport Infrastructure · Software Systems · 2026-11-28 to 2027-02-02 [PB-02]\n",
+      "label": "Nordic Cloud & AI",
+      "agent_id": "53550327-85cd-4d98-90b3-df6ea3ac730a"
+    },
+    {
+      "agent": "watchdog-medtech-lab",
+      "runner_version": 2,
+      "runs_total": 2,
+      "first_run_at": "2026-11-28T16:01:26Z",
+      "triggers": [
+        "manual"
+      ],
+      "tracked_on_disk": 16,
+      "runs": [
+        {
+          "run_no": 1,
+          "trigger": "manual",
+          "swept_at": "2026-11-28T16:01:26Z",
+          "ted_checked": 100,
+          "matched_count": 11,
+          "new_seen": 11,
+          "total_tracked_on_disk": 16,
+          "briefing": "20261128T160126Z.md"
+        },
+        {
+          "run_no": 2,
+          "trigger": "manual",
+          "swept_at": "2026-11-28T16:13:07Z",
+          "ted_checked": 100,
+          "matched_count": 11,
+          "new_seen": 0,
+          "total_tracked_on_disk": 16,
+          "briefing": "20261128T161307Z.md"
+        }
+      ],
+      "diff_last_two_runs": {
+        "from_run": 1,
+        "to_run": 2,
+        "from_at": "2026-11-28T16:01:26Z",
+        "to_at": "2026-11-28T16:13:07Z",
+        "tracked_before": 16,
+        "tracked_after": 16,
+        "new_notices": []
+      },
+      "briefings_on_disk": 2,
+      "latest_briefing_name": "20261128T161307Z.md",
+      "latest_briefing": "# MedTech & Lab briefing, 2026-11-28T16:13:07Z\n\nRun #2 (manual). Checked 100 TED notices from the last 14 days; 11 match this supplier's CPV divisions 33, 38.\nMemory: 16 notices tracked on disk; 0 are new since run #1.\n\n## Nothing new since the previous run\n\n## Watch windows open right now (from the seeded SignalBefore watchlist)\n- Finnish Institute for Health and Welfare (THL) · Medical Devices · 2026-11-28 to 2027-01-15 [PB-08]\n- City of Helsinki · Hospitality · 2026-11-28 to 2027-01-23 [PB-08]\n- Technical University of Denmark (DTU) · R&D Services · 2026-11-28 to 2027-01-31 [PB-02]\n",
+      "label": "MedTech & Lab",
+      "agent_id": "c0b04919-5625-4e3e-92e2-201f42a5b7c3"
+    },
+    {
+      "agent": "watchdog-infra-energy",
+      "runner_version": 2,
+      "runs_total": 2,
+      "first_run_at": "2026-11-28T16:01:30Z",
+      "triggers": [
+        "manual"
+      ],
+      "tracked_on_disk": 37,
+      "runs": [
+        {
+          "run_no": 1,
+          "trigger": "manual",
+          "swept_at": "2026-11-28T16:01:30Z",
+          "ted_checked": 100,
+          "matched_count": 32,
+          "new_seen": 32,
+          "total_tracked_on_disk": 37,
+          "briefing": "20261128T160130Z.md"
+        },
+        {
+          "run_no": 2,
+          "trigger": "manual",
+          "swept_at": "2026-11-28T16:13:11Z",
+          "ted_checked": 100,
+          "matched_count": 32,
+          "new_seen": 0,
+          "total_tracked_on_disk": 37,
+          "briefing": "20261128T161311Z.md"
+        }
+      ],
+      "diff_last_two_runs": {
+        "from_run": 1,
+        "to_run": 2,
+        "from_at": "2026-11-28T16:01:30Z",
+        "to_at": "2026-11-28T16:13:11Z",
+        "tracked_before": 37,
+        "tracked_after": 37,
+        "new_notices": []
+      },
+      "briefings_on_disk": 2,
+      "latest_briefing_name": "20261128T161311Z.md",
+      "latest_briefing": "# Infra & Energy briefing, 2026-11-28T16:13:11Z\n\nRun #2 (manual). Checked 100 TED notices from the last 14 days; 32 match this supplier's CPV divisions 45, 71, 09, 50.\nMemory: 37 notices tracked on disk; 0 are new since run #1.\n\n## Nothing new since the previous run\n\n## Watch windows open right now (from the seeded SignalBefore watchlist)\n- Technical University of Denmark (DTU) · IT & Cloud · 2026-11-28 to 2027-01-04 [PB-01]\n- KTH Royal Institute of Technology · IT & Cloud · 2026-11-28 to 2027-01-10 [PB-01]\n- Tampere University · IT & Cloud · 2026-11-28 to 2027-01-11 [PB-01]\n",
+      "label": "Infra & Energy",
+      "agent_id": "78b82659-778a-4830-b55f-de986a7736a6"
+    }
+  ]
+}

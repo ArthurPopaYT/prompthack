@@ -47,6 +47,25 @@ Open [http://127.0.0.1:8765/](http://127.0.0.1:8765/).
 
 ## Maritime demo
 
+**Persistent agent memory.** Each of the 3 supplier agents runs `vm/agent_runner.py` (v2) on its own Maritime agent box. Every sweep polls the last 14 days of TED for the supplier's countries and CPV divisions, then writes to the box's persistent `/data` disk:
+
+| File | What it holds |
+|---|---|
+| `/data/seen_signals.json` | Every notice the agent has matched. It is never alerted twice |
+| `/data/runs.jsonl` | One line per sweep (time, trigger, counts, new notice IDs), append-only |
+| `/data/briefings/<UTC>.md` | A briefing per sweep: what is new since the previous run, plus watch windows open now |
+
+The Maritime tab's **Agent memory on /data** panel shows the run history, the diff between the last two runs and the latest briefing. **Read live from agent** wakes the box and runs `--memory` inside it; otherwise it shows the saved snapshot `outputs/maritime_memory.json`.
+
+```powershell
+uv run python radar.py maritime --sweep --agent watchdog-medtech-lab    # one on-demand sweep, appends run N+1
+uv run python radar.py maritime --memory --agent watchdog-medtech-lab   # read /data memory live
+uv run python radar.py maritime --snapshot                              # save all 3 for the offline viewer
+uv run python radar.py maritime --upgrade-runner                        # re-install vm/agent_runner.py, keeps /data
+```
+
+**Schedule status (honest):** sweeps run **on demand** today. Each agent has a `0 */6 * * *` Maritime cron trigger, and Maritime fires it. But the ZeroClaw template never receives the prompt: Maritime chat returns `{"response": ""}`, and the platform log says *"fired but its prompt could not be delivered"*. Inside the box, ZeroClaw answers correctly on its `/webhook` route and from the CLI. This was reported to Maritime on 2026-11-28 (feedback `a1097746`). A second issue in the same report: the injected risk-profile lists are not valid JSON, which blocks shell tools.
+
 Maritime remains on its own tab and outside the Viran evidence path. **Run local demo alert** filters saved leads through the selected Maritime supplier profile and displays one public TED signal without making a Maritime Cloud call; the 24/7 Maritime Cloud controls remain separate.
 
 ---

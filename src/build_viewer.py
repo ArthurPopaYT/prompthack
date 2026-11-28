@@ -247,7 +247,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
               <h2 class="text-base font-semibold tracking-tight text-[#0F172A]">24/7 Supplier Watchdogs (Maritime)</h2>
               <span id="mar-state" class="text-xs text-[#64748B]">Checking…</span>
             </div>
-            <p class="text-xs text-[#64748B] mt-0.5 mb-0">Isolated Agent Boxes keep state in /data, sleep when idle, and wake every 6h on cron.</p>
+            <p class="text-xs text-[#64748B] mt-0.5 mb-0">Isolated Agent Boxes keep state in /data and sleep when idle. Sweeps run on demand today: the 6-hourly Maritime cron trigger fires, but its prompt is not delivered to the ZeroClaw template (reported to Maritime 2026-11-28).</p>
           </div>
           <div class="flex items-center gap-3">
             <button id="mar-key-toggle" type="button" class="text-xs text-[#64748B] underline hover:text-[#0F172A]">Set API key</button>
@@ -275,6 +275,17 @@ HTML_TEMPLATE = """<!DOCTYPE html>
           <button type="button" class="mar-preset underline hover:text-[#0F172A]" data-m="Show uncontested 0-bid or 1-bid tenders we can contest">Contestable 0/1-bid targets</button>
         </div>
         <div id="mar-reply" class="hidden bg-white border border-slate-200 rounded-xl p-4 text-sm text-[#334155] whitespace-pre-line leading-relaxed"></div>
+      </div>
+      <!-- Persistent agent memory read from /data inside each agent box -->
+      <div class="border border-slate-200 rounded-2xl p-6 bg-white">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-3">
+          <div>
+            <h2 class="text-base font-semibold tracking-tight text-[#0F172A]">Agent memory on /data</h2>
+            <p id="mar-mem-sub" class="text-xs text-[#64748B] mb-0">Run history and briefings each agent wrote to its own persistent disk.</p>
+          </div>
+          <button id="mar-mem-btn" type="button" class="bg-white text-[#0F172A] border border-slate-300 hover:bg-slate-50 px-3.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap">Read live from agent</button>
+        </div>
+        <div id="mar-mem" class="text-sm text-[#334155]"></div>
       </div>
       <div class="border border-slate-200 rounded-2xl p-5 bg-white">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
@@ -936,9 +947,58 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 
     // 8. Maritime 24/7 Watchdog Controls
     let selectedMaritimeAgent = "watchdog-nordic-cloud";
+
+    // 8b. Persistent memory panel: saved snapshot first (offline), "Read live" re-runs --memory inside the box.
+    function renderMemory(mem, source) {
+      const el = document.getElementById("mar-mem");
+      if (!mem || mem.error || !mem.runs_total) {
+        el.innerHTML = `<p class="text-xs text-[#64748B] mb-0">${esc((mem && mem.error) || "No run history saved yet. Run: uv run python radar.py maritime --snapshot")}</p>`;
+        return;
+      }
+      const d = mem.diff_last_two_runs;
+      const rows = (mem.runs || []).slice().reverse().map(r => `
+        <tr class="border-t border-slate-200">
+          <td class="py-1.5 pr-3 font-medium text-[#0F172A]">#${esc(r.run_no)}</td>
+          <td class="py-1.5 pr-3 whitespace-nowrap">${esc(r.swept_at)}</td>
+          <td class="py-1.5 pr-3">${esc(r.trigger)}</td>
+          <td class="py-1.5 pr-3 text-right">${esc(r.ted_checked)}</td>
+          <td class="py-1.5 pr-3 text-right">${esc(r.matched_count)}</td>
+          <td class="py-1.5 pr-3 text-right font-semibold ${r.new_seen ? "text-emerald-700" : ""}">+${esc(r.new_seen)}</td>
+          <td class="py-1.5 text-right">${esc(r.total_tracked_on_disk)}</td>
+        </tr>`).join("");
+      el.innerHTML = `
+        <div class="text-xs text-[#64748B] mb-3">${esc(source)} · ${esc(mem.runs_total)} sweeps since ${esc(mem.first_run_at)} · ${esc(mem.tracked_on_disk)} TED notices remembered · ${esc(mem.briefings_on_disk)} briefings on disk</div>
+        ${d ? `<div class="bg-[#F8FAFC] border border-slate-200 rounded-xl px-4 py-3 mb-3 text-xs"><strong class="text-[#0F172A]">Diff run #${esc(d.from_run)} → #${esc(d.to_run)}</strong> (${esc(d.from_at)} → ${esc(d.to_at)}): tracked ${esc(d.tracked_before)} → ${esc(d.tracked_after)}; ${d.new_notices.length ? `new: ${d.new_notices.map(p => link(`https://ted.europa.eu/en/notice/-/detail/${p}`, p)).join(", ")}` : "no new TED notices: already-seen notices are not alerted twice"}.</div>` : ""}
+        <div class="overflow-x-auto mb-3"><table class="w-full text-xs text-left">
+          <thead><tr class="text-[#64748B]"><th class="py-1 pr-3 font-medium">Run</th><th class="py-1 pr-3 font-medium">Swept at (UTC)</th><th class="py-1 pr-3 font-medium">Trigger</th><th class="py-1 pr-3 font-medium text-right">TED checked</th><th class="py-1 pr-3 font-medium text-right">Matched</th><th class="py-1 pr-3 font-medium text-right">New</th><th class="py-1 font-medium text-right">On disk</th></tr></thead>
+          <tbody>${rows}</tbody></table></div>
+        <div class="text-xs font-semibold uppercase tracking-wide text-[#64748B] mb-1">Latest briefing · /data/briefings/${esc(mem.latest_briefing_name)}</div>
+        <pre class="bg-[#F8FAFC] border border-slate-200 rounded-xl p-3 text-xs text-[#334155] whitespace-pre-wrap max-h-72 overflow-y-auto">${esc(mem.latest_briefing)}</pre>`;
+    }
+    function savedMemory(agent) {
+      const a = MARITIME_MEMORY && (MARITIME_MEMORY.agents || []).find(x => x.agent === agent);
+      return a ? [a, `Saved snapshot ${MARITIME_MEMORY.generated_at}`] : [null, ""];
+    }
+    function showSavedMemory() { const [m, s] = savedMemory(selectedMaritimeAgent); renderMemory(m, s); }
+    document.getElementById("mar-mem-btn").addEventListener("click", async () => {
+      const el = document.getElementById("mar-mem");
+      el.innerHTML = `<p class="text-xs text-[#64748B] mb-0">Waking ${esc(selectedMaritimeAgent)} and reading /data…</p>`;
+      try {
+        const r = await fetch("/api/maritime/action", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({action: "memory", agentName: selectedMaritimeAgent})});
+        const d = await r.json();
+        if (!d.ok) throw new Error(d.error || "unavailable");
+        renderMemory(d.memory, d.mode === "maritime_cloud" ? `Live from ${selectedMaritimeAgent} at ${d.read_at}` : `Saved snapshot ${d.read_at} (live read failed: ${d.error})`);
+      } catch (e) {
+        const [m, s] = savedMemory(selectedMaritimeAgent);
+        renderMemory(m, `${s || "No snapshot"} (live read unavailable: ${e.message})`);
+      }
+    });
+    showSavedMemory();
+
     document.querySelectorAll("#mar-personas button").forEach(btn => {
       btn.addEventListener("click", () => {
         selectedMaritimeAgent = btn.dataset.agent;
+        showSavedMemory();
         document.querySelectorAll("#mar-personas button").forEach(b => b.setAttribute("aria-pressed", b === btn ? "true" : "false"));
       });
     });

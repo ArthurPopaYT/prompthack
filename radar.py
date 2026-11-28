@@ -32,7 +32,16 @@ from src.engine import build_supplier_playbook, clean_display_title, run_engine
 from src.entities import cpv_label, cpv_short_label, strip_accents
 from src.ingest import fetch_ted_query
 from src.notice_details import enrich_notices, lead_pub_numbers, load_details
-from src.maritime_agent import chat_watchdog, deploy_watchdog, get_watchdog_status, save_maritime_key, sweep_watchdog
+from src.maritime_agent import (
+    chat_watchdog,
+    deploy_watchdog,
+    get_watchdog_status,
+    memory_watchdog,
+    save_maritime_key,
+    snapshot_memory,
+    sweep_watchdog,
+    upgrade_runner,
+)
 
 console = Console()
 ROOT_DIR = Path(__file__).resolve().parent
@@ -515,6 +524,8 @@ class DemoHandler(BaseHTTPRequestHandler):
             res = local_maritime_demo_alert(agent_name)
         elif action == "deploy":
             res = deploy_watchdog(str(body.get("country") or "ALL"), str(body.get("rule") or "ALL"))
+        elif action == "memory":
+            res = memory_watchdog(agent_name)
         elif action == "sweep":
             res = sweep_watchdog(agent_name)
         elif action == "chat":
@@ -566,6 +577,9 @@ def main() -> None:
     p_mar.add_argument("--sweep", action="store_true")
     p_mar.add_argument("--agent", type=str, default="watchdog-nordic-cloud")
     p_mar.add_argument("--chat", type=str, default="")
+    p_mar.add_argument("--memory", action="store_true", help="Read /data run history + latest briefing from the agent")
+    p_mar.add_argument("--snapshot", action="store_true", help="Save --memory of all 3 agents to outputs/maritime_memory.json")
+    p_mar.add_argument("--upgrade-runner", action="store_true", help="Install vm/agent_runner.py on all 3 agents (keeps /data)")
 
     args = parser.parse_args()
     if args.cmd == "build":
@@ -588,6 +602,16 @@ def main() -> None:
             print(json.dumps(deploy_watchdog(), indent=2, ensure_ascii=False))
         elif args.chat:
             print(json.dumps(chat_watchdog(args.chat, agent_name=args.agent), indent=2, ensure_ascii=False))
+        elif args.memory:
+            print(json.dumps(memory_watchdog(args.agent), indent=2, ensure_ascii=False))
+        elif args.snapshot:
+            snap = snapshot_memory()
+            for a in snap["agents"]:
+                print(f"  {a['agent']:<24} {a.get('runs_total', '?')} runs · {a.get('tracked_on_disk', '?')} tracked · "
+                      f"{a.get('briefings_on_disk', '?')} briefings{' · ERROR ' + a['error'] if a.get('error') else ''}")
+            print("Saved outputs/maritime_memory.json; rebuild the viewer with: uv run python -m src.build_viewer")
+        elif args.upgrade_runner:
+            print(json.dumps(upgrade_runner(), indent=2, ensure_ascii=False))
         else:
             print(json.dumps(get_watchdog_status(), indent=2, ensure_ascii=False))
     else:
