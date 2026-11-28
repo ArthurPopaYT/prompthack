@@ -123,7 +123,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       <p id="corpus-note" class="text-xs text-[#64748B] -mt-4"></p>
       <article class="border border-slate-200 rounded-2xl overflow-hidden bg-white">
         <div class="px-6 py-5 bg-[#F8FAFC] border-b border-slate-200">
-          <div class="flex items-center gap-2 mb-2"><span class="text-[10px] uppercase tracking-wider font-semibold text-emerald-800 bg-emerald-100 rounded-full px-2 py-1">2 · Second example · engine numbers</span><span id="story-rule-label" class="text-xs text-[#64748B]"></span></div>
+          <div class="flex items-center gap-2 mb-2"><span class="text-[10px] uppercase tracking-wider font-semibold text-emerald-800 bg-emerald-100 rounded-full px-2 py-1">2 · Second live example · Region Stockholm</span><span id="story-rule-label" class="text-xs text-[#64748B]"></span></div>
           <h2 id="story-title" class="text-xl font-bold tracking-tight text-[#0F172A]"></h2>
           <p id="story-summary" class="text-sm text-[#475569] mt-2 mb-0 max-w-3xl"></p>
         </div>
@@ -708,13 +708,18 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       document.getElementById("story-summary").textContent = `The result notice was published ${lead.signal_date}. The local TED corpus has no later same-category call from this buyer as of ${SUMMARY.generated_at}; the modeled watch window is ${windowText}. This is an open lead, not a claim that a replacement is certain.`;
       document.getElementById("story-description").textContent = (lead.signal_description || lead.signal_title).split(" | ")[0].trim();
       document.getElementById("story-source-link").href = safeExternalUrl(lead.signal_url) || "#";
-      const hitRate = rule ? (rule.test_precision * 100).toFixed(1) : "—";
-      const baseline = rule ? (rule.baseline_rate * 100).toFixed(1) : "—";
-      const lift = rule ? `${Number(rule.lift).toFixed(2)}×` : "—";
+      const scNoWinner = SCORECARD && (SCORECARD.rules || []).find(x => x.id === "no_winner");
+      const hitRate = scNoWinner && has(scNoWinner.hit_rate) ? (scNoWinner.hit_rate * 100).toFixed(1) : (rule ? (rule.test_precision * 100).toFixed(1) : "—");
+      const baseline = scNoWinner && has(scNoWinner.baseline_rate) ? (scNoWinner.baseline_rate * 100).toFixed(1) : (rule ? (rule.baseline_rate * 100).toFixed(1) : "—");
+      const lift = scNoWinner && has(scNoWinner.lift) ? `${Number(scNoWinner.lift).toFixed(1)}×` : (rule ? `${Number(rule.lift).toFixed(2)}×` : "—");
+      const sampleLabel = scNoWinner && scNoWinner.n_events
+        ? `Strict title-matched re-run rate · n=${Number(scNoWinner.n_events).toLocaleString()} Nordic procedures`
+        : `Holdout hit rate · ${rule ? `${rule.test_hits}/${rule.test_n} signals` : "sample unavailable"}`;
+      const engineSub = rule ? ` (broader same-CPV buyer activity in PB-08: ${(rule.test_precision * 100).toFixed(1)}%, ${rule.test_hits}/${rule.test_n})` : "";
       document.getElementById("story-metrics").innerHTML = `
-        <div class="border border-slate-200 rounded-xl p-4"><div class="text-2xl font-bold text-[#0F172A]">${hitRate}%</div><div class="text-xs text-[#64748B]">Holdout hit rate · ${rule ? `${rule.test_hits}/${rule.test_n} signals` : "sample unavailable"}</div></div>
-        <div class="border border-slate-200 rounded-xl p-4"><div class="text-2xl font-bold text-[#0F172A]">${baseline}%</div><div class="text-xs text-[#64748B]">Rule baseline comparator</div></div>
-        <div class="border border-slate-200 rounded-xl p-4"><div class="text-2xl font-bold text-[#0F172A]">${lift}</div><div class="text-xs text-[#64748B]">Lift vs baseline · PB-08</div></div>`;
+        <div class="border border-slate-200 rounded-xl p-4"><div class="text-2xl font-bold text-[#0F172A]">${hitRate}%</div><div class="text-xs text-[#64748B]">${esc(sampleLabel)}</div></div>
+        <div class="border border-slate-200 rounded-xl p-4"><div class="text-2xl font-bold text-[#0F172A]">${baseline}%</div><div class="text-xs text-[#64748B]">Awarded-procedure comparator</div></div>
+        <div class="border border-slate-200 rounded-xl p-4"><div class="text-2xl font-bold text-[#0F172A]">${lift}</div><div class="text-xs text-[#64748B]">Lift vs comparator${esc(engineSub)}</div></div>`;
       document.getElementById("story-next-step").innerHTML = `${contactBlock(pubFromUrl(lead.signal_url), {compact: true})}<div class="mt-4"><strong class="text-[#0F172A]">What to do next:</strong> ${esc(SUPPLIER_NEXT_STEP[lead.playbook_id] || "Review the notice and monitor the buyer's published procurement channels.")}</div>`;
       const comparisonEl = document.getElementById("story-comparison");
       comparisonEl.innerHTML = comparison

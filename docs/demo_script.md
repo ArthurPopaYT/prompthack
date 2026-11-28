@@ -18,7 +18,7 @@ Live judging slots are **5–10 minutes** (1–2 min pitch, live demo, then Q&A)
 - **TED link slow:** Don't wait — say *"it opens the official TED notice"* and move on.
 - **Wi-Fi down:** Everything runs offline (`--offline` flag + pre-built inline CSS + `1,208` cached open procedure details + saved scan & Maritime snapshots).
 - **Asked about the 24/7 schedule:** *"All 3 boxes have `0 */6 * * *` crons on Maritime Cloud; system logs verified autonomous checkpoint wake (`reason=autonomous` in 997 ms) and `/data` sweep at `18:00 UTC` after reloading ZeroClaw's OpenRouter config."*
-- **Asked why grants / cascades / PINs are in 'Who to watch':** *"Dual-placebo testing showed 2×–39× lift over random buyers in the same country, but ~1.0× against random dates at the same buyer — so they identify active buyers, not exact tender month."*
+- **Asked why grants / cascades / PINs are in 'Who to watch':** *"Dual-placebo testing — matched strictly within the same country and buyer annual tender-volume quartile — showed `2.5×–20.6×` lift over equal-size buyers, vs `~1.0×–1.34×` against random dates at the same buyer, so they identify active buyers without overclaiming month-level timing."*
 
 ## Pre-submission checklist (Sunday 15:00 EET hard deadline)
 

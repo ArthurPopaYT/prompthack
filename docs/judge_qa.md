@@ -10,13 +10,13 @@ Short, direct answers for the 2–5 minute partner Q&A after your live demo. Eve
 **Answer:** Compared to cold-calling awarded contracts — where only **4.5%** come back within 9 months — **21.6%** is a **4.8×** jump in conversion, and the buyer's budget and need are already confirmed. That's also why we put misses right next to hits in the UI and call them leads to check, not guaranteed tenders.
 
 ### Q2: "How do we know your backtest doesn't suffer from lookahead bias or cherry-picking?"
-**Answer:** Every signal on `Date X` is tested strictly forward in time on a chronological cohort with a complete 9-month observation window (`4,761` Nordic procedures, Nov 2023 – Jun 2025), and it holds in all four countries (`18–28%`) and both time halves (`13.4%` and `27.3%`). When we ran the exact same matched-placebo test on single-bid contract expiries, lift collapsed from `7.35×` to `0.99×` — so we rejected our own rule and left that failure visible in the Rules tab.
+**Answer:** Every signal on `Date X` is tested strictly forward in time on a chronological cohort with a complete 9-month observation window (`4,761` Nordic procedures, Nov 2023 – Jun 2025), and it holds in all four countries (`18–28%`) and both time halves (`13.4%` and `27.3%`). When we ran the exact same matched-placebo test on single-bid contract expiries, lift collapsed from `8.4×` engine lift to `0.99×` — so we rejected our own rule and left that failure visible in the Rules tab.
 
 ### Q3: "Why didn't you train an ML or LLM classifier to score buyers?"
 **Answer:** Viran's brief explicitly asks for traceable steps with no black boxes, and bid teams won't call a public hospital because a neural net output `0.83`. Explicit rules tied to TED XML fields let any rep click straight to the source notice, verify why it fired in 6 seconds, and trust the lead.
 
 ### Q4: "What is your way to find new angles again and again — not just one rule?"
-**Answer:** Two parts: first, our `analysis/` placebo-testing harness takes any candidate public stream, builds country-and-quarter-matched placebos, checks held-out splits, and rejects noise automatically (`18` tested, `8` rejected). Second, our `PB-01` Cross-CPV Supply-Chain Cascade Miner scans historical awards on training data (`≤ 2024`) to spot upstream purchases that precede downstream tenders at the same buyer.
+**Answer:** Two parts: first, our `analysis/` dual-placebo harness takes any candidate public stream, matches placebos by country, quarter, and **buyer annual tender-volume quartile** (removing buyer-size bias), checks held-out splits, and rejects noise automatically (`18` tested: `2` Use when, `7` Who to watch, `8` Rejected rows). Second, our `PB-01` Cross-CPV Supply-Chain Cascade Miner scans historical awards on training data (`≤ 2024`) to spot upstream purchases that precede downstream tenders at the same buyer (`4.6×` volume-adjusted buyer lift).
 
 ### Q5: "Did you use Viran's 5,877 extracted tender documents?"
 **Answer:** We wrote `analysis/doc_expiry.py` to pull stated current-contract end dates in Swedish, Finnish, Danish, Norwegian, and English out of tender specs, while keeping our live demo reproducible from public TED v3 + eForms XML (`1,226` notices cached locally). Running that document extractor across Viran's full 80-country corpus is our immediate next step.
@@ -46,7 +46,7 @@ Short, direct answers for the 2–5 minute partner Q&A after your live demo. Eve
 ## 4. Maritime Agent Challenge
 
 ### Q10: "What actually runs on Maritime vs. locally in the browser?"
-**Answer:** We provisioned three isolated Maritime Agent Boxes (`watchdog-nordic-cloud`, `watchdog-medtech-lab`, `watchdog-infra-energy`) running `vm/agent_runner.py`. Each box queries `api.ted.europa.eu` for its vertical, stores seen notice IDs and `runs.jsonl` on its persistent `/data` volume, computes diffs against prior sweeps so nothing is alerted twice, and writes markdown briefings to `/data/briefings/`.
+**Answer:** We provisioned three isolated Maritime Agent Boxes (`watchdog-nordic-cloud`, `watchdog-medtech-lab`, `watchdog-infra-energy`) running `vm/agent_runner.py` v3 (paginated TED v3 `ITERATION` cursors). Each box queries `api.ted.europa.eu` for its vertical, stores seen notice IDs and `runs.jsonl` on its persistent `/data` volume, computes diffs against prior sweeps so nothing is alerted twice, and writes markdown briefings to `/data/briefings/`.
 
 ### Q11: "Does the 6-hour schedule run on its own right now?"
 **Answer:** Yes — after diagnosing an initial `12:00 UTC` ZeroClaw config-reload bug (which we reported via `POST /api/v1/feedback`) and restarting ZeroClaw with OpenRouter (`google/gemini-2.5-flash`), Maritime's `0 */6 * * *` cron woke sleeping boxes from checkpoint (`reason=autonomous` in 997 ms at `18:00:08Z`), swept TED into `/data/runs.jsonl`, and checkpoint-slept cleanly.

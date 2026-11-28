@@ -30,7 +30,7 @@ Rather than pitching cherry-picked heuristics, we built an **automated chronolog
 - **Separates *When to Call* from *Who to Watch*:**
   1. **No-winner tender (`BT-142 = clos-nw`, `Use`):** Re-runs **21.6%** within 9 months vs **4.5%** for awarded procedures (**`4.8×` lift**, **`2.3 mo`** median lead, `n = 4,761` Nordic procedures; holds in all 4 countries `18–28%` and both halves `13.4% / 27.3%`).
   2. **Insurance end date (`CPV 66`, `Use`):** **21.3%** (`10/47`) near-end call rate, **`2.75×` lift** over 30 matched placebo shuffles (holds in all 4 halves).
-  3. **Statutory buyer reform (`Use (who)`) + 6 `Who to watch, not when` signals:** PINs (`39.5×` buyer-placebo lift vs `1.02×` timing shuffle), Cross-CPV cascades (`14.4×` vs `1.00×`), CORDIS EU grants (`8.1×` vs `1.00×`), Gov GitHub (`1.9×` vs `1.02×`), Kohesio EU funding, and procurement hiring prove *which* buyers expand, without claiming false month-level precision.
+  3. **Statutory buyer reform (`Use (who)`) + 6 `Who to watch` signals (adjusted for buyer size):** Shuffling strictly within the **same country and buyer annual tender-volume quartile** (removing buyer-size bias), PINs (`20.6×` volume-matched buyer lift; `1.34×` timing lift), CORDIS EU grants (`10.2×` vs `1.02×`), Cross-CPV cascades (`4.6×` vs `1.00×`), Gov GitHub (`2.5×` vs `0.99×`), Kohesio EU funding, and procurement hiring prove *which* buyers purchase in that category/topic, without claiming inflated month-level timing precision.
 - **eForms XML Failure Autopsy & Compliance:** Parses `1,226` TED XML notices (`188` shared mailboxes, **`0` personal emails**) for failure reasons (`BT-142`/`BT-144`) and **organisation-level contacts only**, keeping named officers on TED to respect Viran terms and GDPR.
 
 ### Proof — Real Dated Cases (`Date X → Date Y`), Hits & Misses
@@ -62,7 +62,7 @@ We deployed 3 isolated Maritime Agent Boxes (`watchdog-nordic-cloud`, `watchdog-
 ```mermaid
 flowchart LR
   S["Public Streams (TED v3 + eForms XML, CORDIS, JobTech, Kohesio, GitHub)"] --> H["Automated Placebo & Holdout Harness (18 signals tested)"]
-  H -->|"3 Use · 2 Who to Watch · 8 Rejected"| SC["outputs/scorecard.json"]
+  H -->|"2 Use (when) · 7 Who to watch · 8 Rejected"| SC["outputs/scorecard.json"]
   S -->|"1,226 eForms XML parsed (0 personal emails)"| ND["outputs/notice_details.json"]
   SC --> V["Offline Single-File Viewer + 'What Do You Sell?' Matcher + Art. 40 Brief"]
   ND --> V
@@ -76,12 +76,12 @@ flowchart LR
 
 1. **`Live Story` tab (Cover screenshot):** *Opening lead — Västra Götalandsregionen SEK 150M no-winner IVF tender with TED XML failure reason, organisation-level contact, and 4.8× placebo-tested lift.*
 2. **`What does your company sell?` + `Art. 40 brief` modal:** *Deterministic supplier matcher filtering 1,208 open Nordic no-winner procedures into a custom pipeline and 1-click EU Art. 40 market-consultation brief.*
-3. **`Past Proof (hits + misses)` tab:** *Dated historical Date X → Date Y TED proofs displayed alongside explicit misses so precision claims remain falsifiable.*
-4. **`Rules` tab (Placebo Tiers):** *18 candidate signals separated into Use, Who to watch, and Tested & rejected — showing single-bid expiry killed after dropping from 7.35× to 0.99× under placebo.*
+3. **`Past Proof (hits + misses)` tab:** *Dated historical Date X → Date Y TED proofs (including 4 verified BT-537 CPV 66 insurance contract-end hits) displayed alongside explicit misses.*
+4. **`Rules` tab (Placebo Tiers):** *All 18 candidate signals tested and separated into Use (2), Who to watch (7, adjusted for buyer size), and Tested & rejected (8 rows — single-bid expiry killed at 0.99×).*
 5. **`Maritime demo` tab (`Agent memory on /data`):** *Isolated Maritime Agent Boxes tracking TED notices across persistent `/data` sweeps with diffed briefings and live cloud/offline status.*
 
 ## Suggested Hub Links
 
 - **Repo:** `https://github.com/ArthurPopaYT/prompthack`
 - **Live Demo / Run locally:** `uv sync && uv run python radar.py serve` (opens `http://127.0.0.1:8765`, works `--offline`)
-- **Video:** Record a clean 60-second Loom/OBS walkthrough following `docs/demo_script.md` and upload/link before 15:00 EET.
+- **Video & Deck:** Upload `submission_media/SignalBefore_Demo.mp4` (69 s narrated 1080p walkthrough) and `submission_media/SignalBefore_Slides.pdf` before 15:00 EET.

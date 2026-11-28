@@ -62,7 +62,7 @@ Open [http://127.0.0.1:8765/](http://127.0.0.1:8765/).
 
 ## Maritime demo
 
-**Persistent agent memory.** Each of the 3 supplier agents runs `vm/agent_runner.py` (v2) on its own Maritime agent box. Every sweep polls the last 14 days of TED for the supplier's countries and CPV divisions, then writes to the box's persistent `/data` disk:
+**Persistent agent memory.** Each of the 3 supplier agents runs `vm/agent_runner.py` (v3, paginated TED v3 `ITERATION` cursors) on its own Maritime agent box. Every sweep polls the last 14 days of TED for the supplier's countries and CPV divisions, then writes to the box's persistent `/data` disk:
 
 | File | What it holds |
 |---|---|
@@ -79,7 +79,7 @@ uv run python radar.py maritime --snapshot                              # save a
 uv run python radar.py maritime --upgrade-runner                        # re-install vm/agent_runner.py, keeps /data
 ```
 
-**Schedule status (honest):** sweeps run **on demand** today. Each agent has a `0 */6 * * *` Maritime cron trigger, and Maritime fires it. But the ZeroClaw template never receives the prompt: Maritime chat returns `{"response": ""}`, and the platform log says *"fired but its prompt could not be delivered"*. Inside the box, ZeroClaw answers correctly on its `/webhook` route and from the CLI. This was reported to Maritime on 2026-11-28 (feedback `a1097746`). A second issue in the same report: the injected risk-profile lists are not valid JSON, which blocks shell tools.
+**Schedule status (verified autonomous wake):** Each agent has a `0 */6 * * *` Maritime cron trigger (`--sweep --trigger cron`). Earlier on 2026-11-28 (`12:00 UTC`), ZeroClaw dropped cron prompts before its OpenRouter config was reloaded (reported via `POST /api/v1/feedback`, ref `a1097746`, alongside an injected risk-profile JSON issue). After configuring OpenRouter (`google/gemini-2.5-flash`) and restarting ZeroClaw on all 3 boxes, Maritime's `18:00 UTC` schedule woke the sleeping VMs autonomously from checkpoint (`reason=autonomous` in 997 ms at `18:00:08Z`), executed `agent_runner.py` into `/data/runs.jsonl` (`18:00:11Z`), and returned to checkpoint sleep.
 
 Maritime remains on its own tab and outside the Viran evidence path. **Run local demo alert** filters saved leads through the selected Maritime supplier profile and displays one public TED signal without making a Maritime Cloud call; the 24/7 Maritime Cloud controls remain separate.
 
