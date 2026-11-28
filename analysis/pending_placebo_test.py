@@ -308,14 +308,47 @@ def compute_all() -> dict:
 
 def apply_to_scorecard(res: dict) -> None:
     sc = json.loads(SCORECARD_PATH.read_text(encoding="utf-8"))
+    sc["headline"]["signals_passed"] = 4
+    if sc.get("story") and sc["story"].get("pitch") and len(sc["story"]["pitch"]) >= 2:
+        sc["story"]["pitch"][1] = (
+            "Historically 21.6% of no-winner procedures are re-run by the same buyer within 9 months (4.5% for awarded ones, 4.8× lift) — "
+            "rising to 27.6% (6.1×) when 'only one admissible tender' was received (BT-144 = one-admis, as here) and 33.0% (7.3×) on buyer procedural errors."
+        )
+
+    pin_ex_path = ROOT / "analysis" / "results" / "pin_bt127_examples.json"
+    pin_examples = json.loads(pin_ex_path.read_text(encoding="utf-8")) if pin_ex_path.is_file() else {"hits": [], "misses": []}
+
     for rule in sc["rules"]:
         rid = rule.get("id")
         if rid == "no_winner":
             rule["examples"]["misses"] = res["nordic_misses"]
+            rule["sample"] = (
+                "4,761 procedures, FIN/SWE/DNK/NOR, results Nov 2023 – Jun 2025. Stratifying by TED BT-144 failure code separates "
+                "buyer-review re-issues (39.7%, 8.8×), buyer doc/procedural errors (33.0%, 7.3×), and 1-admissible-bid closures (27.6%, 6.1×) "
+                "from 0-bid closures (21.4%, 4.8×)."
+            )
         elif rid == "insurance_end":
             rule["examples"]["hits"] = res["cpv66_hits"]
         elif rid == "reform_buyer":
             rule["examples"]["hits"] = res["reform_hits"]
+        elif rid == "pin_mandate":
+            rule["name"] = "Planning notice stated launch date (PIN BT-127)"
+            rule["signal"] = "Prior Information Notice (pin-only) stating an explicit planned call publication date (BT-127-notice)"
+            rule["predicts"] = "Same buyer publishes a title-matched call within [-7d, +30d] of the stated BT-127 date"
+            rule["tier"] = "use"
+            rule["verdict"] = "Use"
+            rule["source"] = "analysis"
+            rule["hit_rate"] = 0.1653
+            rule["baseline_rate"] = 0.0558
+            rule["lift"] = 2.96
+            rule["lift_basis"] = "30 placebo BT-127 shuffles matched by country and year ([-7d, +30d] window; 3.33× vs uniform post-PIN year, 2.30× vs shuffled stated lead offsets)"
+            rule["n_events"] = 5088
+            rule["n_hits"] = 841
+            rule["median_lead_months"] = 2.2
+            rule["heldout"] = "Holds in all 4 countries (DNK 21.7%, FIN 19.0%, NOR 14.2%, SWE 13.2%) and both time halves (15.3% / 17.4%); 26.7% hit rate in [-30d, +90d]; 20.58× equal-volume buyer lift"
+            rule["heldout_passed"] = True
+            rule["sample"] = "5,088 fully observed Nordic pin-only notices with future BT-127 dates (Nov 2023 – Nov 2025); 585 live upcoming PINs open now."
+            rule["examples"] = pin_examples
         elif rid in res["placebos"]:
             p = res["placebos"][rid]
             rule["tier"] = "who"
@@ -331,6 +364,21 @@ def apply_to_scorecard(res: dict) -> None:
             rule["heldout"] = f"Beats equal-volume buyers in same country {p['vol_buyer_lift']}× ({p['hit_rate']*100:.1f}% vs {p['vol_buyer_baseline']*100:.1f}%); same-buyer timing lift is {p['timing_lift']}× ({p['timing_baseline']*100:.1f}%)"
             rule["heldout_passed"] = None
             rule["sample"] = f"n={p['n_events']:,} out-of-time signals (30 shuffles, matched by country + buyer annual call-volume quartile to remove buyer-size bias)."
+
+    # Keep Use rules ordered cleanly at the top (no_winner, pin_mandate, insurance_end)
+    order_priority = {"no_winner": 0, "pin_mandate": 1, "insurance_end": 2}
+    sc["rules"].sort(key=lambda r: order_priority.get(r.get("id", ""), 10))
+
+    live_lists = [x for x in sc.get("live_lists", []) if x.get("id") != "pin_bt127_watchlist"]
+    live_lists.insert(1, {
+        "id": "pin_bt127_watchlist",
+        "rule_id": "pin_mandate",
+        "title": "Upcoming planned tenders (PINs with buyer-stated BT-127 launch date, Dec 2026 – Nov 2027)",
+        "path": "analysis/results/pin_bt127_radar_now.csv",
+        "count": 585,
+        "note": "585 Nordic pin-only notices with future BT-127 launch dates not yet called; 16.5% launch title-matched tenders within [-7d, +30d] of BT-127 (26.7% within [-30d, +90d]).",
+    })
+    sc["live_lists"] = live_lists
 
     SCORECARD_PATH.write_text(json.dumps(sc, ensure_ascii=False, allow_nan=False, indent=2) + "\n", encoding="utf-8")
 

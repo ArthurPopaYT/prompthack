@@ -159,8 +159,8 @@ def validate(scorecard: dict[str, Any], engine_rules: list[dict[str, Any]]) -> l
         errors.append("signal_counting must explain 18 tested signals across 17 rows and identify the grouped row")
     if headline.get("signals_tested") != 18:
         errors.append("headline.signals_tested must be 18")
-    if headline.get("signals_passed") != 3:
-        errors.append("headline.signals_passed must be 3")
+    if headline.get("signals_passed") != 4:
+        errors.append("headline.signals_passed must be 4")
 
     engine_by_playbook = {str(rule.get("playbook_id")): rule for rule in engine_rules if rule.get("playbook_id")}
     for rule in rules:

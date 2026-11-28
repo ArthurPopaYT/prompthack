@@ -5,7 +5,7 @@
   "status": "final",
   "headline": {
     "signals_tested": 18,
-    "signals_passed": 3,
+    "signals_passed": 4,
     "best_rule_id": "no_winner",
     "best_hit_rate": 0.216,
     "best_baseline_rate": 0.045,
@@ -28,7 +28,7 @@
     "expected_median_date": "2027-02-05",
     "pitch": [
       "Västra Götalandsregionen closed its IVF procurement (Reproduktionsmedicin (IVF), SEK 150M) with no winner on 2026-11-27.",
-      "Historically 21.6% of no-winner procedures are re-run by the same buyer within 9 months, against 4.5% for awarded ones.",
+      "Historically 21.6% of no-winner procedures are re-run by the same buyer within 9 months (4.5% for awarded ones, 4.8× lift) — rising to 27.6% (6.1×) when 'only one admissible tender' was received (BT-144 = one-admis, as here) and 33.0% (7.3×) on buyer procedural errors.",
       "When they come back, the median is 2.3 months later.",
       "The notice and the buyer's contact point are public today, so a supplier can call before the re-run."
     ],
@@ -46,7 +46,7 @@
       "baseline_rate": 0.045,
       "n_events": 4761,
       "n_hits": null,
-      "sample": "4,761 procedures, FIN/SWE/DNK/NOR, results Nov 2023 – Jun 2025",
+      "sample": "4,761 procedures, FIN/SWE/DNK/NOR, results Nov 2023 – Jun 2025. Stratifying by TED BT-144 failure code separates buyer-review re-issues (39.7%, 8.8×), buyer doc/procedural errors (33.0%, 7.3×), and 1-admissible-bid closures (27.6%, 6.1×) from 0-bid closures (21.4%, 4.8×).",
       "heldout": "Holds in every country (18–28%) and both time halves (13.4% / 27.3%)",
       "heldout_passed": true,
       "median_lead_months": 2.3,
@@ -276,6 +276,153 @@
       "tier": "use",
       "verdict": "Use (strongest)",
       "example_selection": "Illustrative hits were selected by title similarity and deduplicated by buyer; this relevance-selected set is not a random sample."
+    },
+    {
+      "lift": 2.96,
+      "lift_basis": "30 placebo BT-127 shuffles matched by country and year ([-7d, +30d] window; 3.33× vs uniform post-PIN year, 2.30× vs shuffled stated lead offsets)",
+      "hit_rate": 0.1653,
+      "baseline_rate": 0.0558,
+      "n_events": 5088,
+      "n_hits": 841,
+      "sample": "5,088 fully observed Nordic pin-only notices with future BT-127 dates (Nov 2023 – Nov 2025); 585 live upcoming PINs open now.",
+      "heldout": "Holds in all 4 countries (DNK 21.7%, FIN 19.0%, NOR 14.2%, SWE 13.2%) and both time halves (15.3% / 17.4%); 26.7% hit rate in [-30d, +90d]; 20.58× equal-volume buyer lift",
+      "heldout_passed": true,
+      "median_lead_months": 2.2,
+      "engine_rule": "PB-07",
+      "engine_lift": 6.12,
+      "source": "analysis",
+      "examples": {
+        "hits": [
+          {
+            "buyer": "Trafikverket Myndighet",
+            "country": "SWE",
+            "signal_date": "2024-12-16",
+            "signal_ref": "766296-2024",
+            "signal_url": "https://ted.europa.eu/en/notice/-/detail/766296-2024",
+            "signal_title": "PIN (stated BT-127 launch 2025-01-27): Bygghandling samt delar av vägplan för UE avseende vattenskyddsåtgärder väg 148 inom region Got",
+            "predicted_end_date": "2025-01-27",
+            "tender_date": "2025-01-30",
+            "tender_ref": "66505-2025",
+            "tender_url": "https://ted.europa.eu/en/notice/-/detail/66505-2025",
+            "tender_title": "Bygghandling samt delar av vägplan för UE avseende vattenskyddsåtgärder väg 148 inom region Gotland",
+            "lag_days": 45,
+            "note": "Call published +3d from stated BT-127 planned date (2025-01-27); 45d advance warning from PIN"
+          },
+          {
+            "buyer": "European Chemicals Agency",
+            "country": "FIN",
+            "signal_date": "2024-01-24",
+            "signal_ref": "48231-2024",
+            "signal_url": "https://ted.europa.eu/en/notice/-/detail/48231-2024",
+            "signal_title": "PIN (stated BT-127 launch 2024-02-07): Scientific and technical support work related to hazard assessment and identification, includin",
+            "predicted_end_date": "2024-02-07",
+            "tender_date": "2024-02-16",
+            "tender_ref": "98323-2024",
+            "tender_url": "https://ted.europa.eu/en/notice/-/detail/98323-2024",
+            "tender_title": "Scientific and technical support work related to hazard assessment and identification, including regulato",
+            "lag_days": 23,
+            "note": "Call published +9d from stated BT-127 planned date (2024-02-07); 23d advance warning from PIN"
+          },
+          {
+            "buyer": "Region Sjælland",
+            "country": "DNK",
+            "signal_date": "2024-07-08",
+            "signal_ref": "406874-2024",
+            "signal_url": "https://ted.europa.eu/en/notice/-/detail/406874-2024",
+            "signal_title": "PIN (stated BT-127 launch 2024-10-01): Opsætning, tilpasning, implementering og support og vedligeholdelse af Oracle ERP Cloud platfor",
+            "predicted_end_date": "2024-10-01",
+            "tender_date": "2024-09-27",
+            "tender_ref": "582664-2024",
+            "tender_url": "https://ted.europa.eu/en/notice/-/detail/582664-2024",
+            "tender_title": "Opsætning, tilpasning, implementering og support og vedligeholdelse af Oracle ERP Cloud platform til Regi",
+            "lag_days": 81,
+            "note": "Call published -4d from stated BT-127 planned date (2024-10-01); 81d advance warning from PIN"
+          },
+          {
+            "buyer": "SYKEHUSINNKJØP HF",
+            "country": "NOR",
+            "signal_date": "2024-05-02",
+            "signal_ref": "261997-2024",
+            "signal_url": "https://ted.europa.eu/en/notice/-/detail/261997-2024",
+            "signal_title": "PIN (stated BT-127 launch 2024-05-24): Transport of snow, procurement and transportation of gritting 4-8 and road salt for Akershus Un",
+            "predicted_end_date": "2024-05-24",
+            "tender_date": "2024-05-17",
+            "tender_ref": "291703-2024",
+            "tender_url": "https://ted.europa.eu/en/notice/-/detail/291703-2024",
+            "tender_title": "Transport of snow, procurement and transportation of gritting 4-8 and road salt for Akershus University H",
+            "lag_days": 15,
+            "note": "Call published -7d from stated BT-127 planned date (2024-05-24); 15d advance warning from PIN"
+          },
+          {
+            "buyer": "Maa- ja metsätalousministeriö",
+            "country": "FIN",
+            "signal_date": "2025-02-06",
+            "signal_ref": "82463-2025",
+            "signal_url": "https://ted.europa.eu/en/notice/-/detail/82463-2025",
+            "signal_title": "PIN (stated BT-127 launch 2025-03-03): Arviointi EU:n Maaseuturahaston vaikutuksista osaamisen kehittymiseen, innovaatioiden edistämis",
+            "predicted_end_date": "2025-03-03",
+            "tender_date": "2025-03-17",
+            "tender_ref": "170401-2025",
+            "tender_url": "https://ted.europa.eu/en/notice/-/detail/170401-2025",
+            "tender_title": "Arviointi EU:n Maaseuturahaston vaikutuksista osaamisen kehittymiseen, innovaatioiden edistämiseen, tutki",
+            "lag_days": 39,
+            "note": "Call published +14d from stated BT-127 planned date (2025-03-03); 39d advance warning from PIN"
+          }
+        ],
+        "misses": [
+          {
+            "buyer": "Vantaan kaupunki",
+            "country": "FIN",
+            "signal_date": "2023-11-02",
+            "signal_ref": "665880-2023",
+            "signal_url": "https://ted.europa.eu/en/notice/-/detail/665880-2023",
+            "signal_title": "PIN (stated BT-127 launch 2024-01-31): Perustietotekniikkapalveluiden hankinta",
+            "predicted_end_date": "2024-01-31",
+            "tender_date": null,
+            "tender_ref": null,
+            "tender_url": null,
+            "tender_title": null,
+            "lag_days": null,
+            "note": "No title-matched CPV 72 call within [-7d, +30d] of stated BT-127 date 2024-01-31 (observed through 2024-03-01)"
+          },
+          {
+            "buyer": "Region Stockholm - Serviceförvaltningen",
+            "country": "SWE",
+            "signal_date": "2023-11-06",
+            "signal_ref": "673048-2023",
+            "signal_url": "https://ted.europa.eu/en/notice/-/detail/673048-2023",
+            "signal_title": "PIN (stated BT-127 launch 2023-12-04): RFI avseende Blodprovtagningsartiklar 2025, SLL412",
+            "predicted_end_date": "2023-12-04",
+            "tender_date": null,
+            "tender_ref": null,
+            "tender_url": null,
+            "tender_title": null,
+            "lag_days": null,
+            "note": "No title-matched CPV 33 call within [-7d, +30d] of stated BT-127 date 2023-12-04 (observed through 2024-01-03)"
+          },
+          {
+            "buyer": "Fjernvarme Fyn Produktion A/S",
+            "country": "DNK",
+            "signal_date": "2023-11-03",
+            "signal_ref": "670847-2023",
+            "signal_url": "https://ted.europa.eu/en/notice/-/detail/670847-2023",
+            "signal_title": "PIN (stated BT-127 launch 2024-01-15): 410119 Carbon Capture plant",
+            "predicted_end_date": "2024-01-15",
+            "tender_date": null,
+            "tender_ref": null,
+            "tender_url": null,
+            "tender_title": null,
+            "lag_days": null,
+            "note": "No title-matched CPV 45 call within [-7d, +30d] of stated BT-127 date 2024-01-15 (observed through 2024-02-14)"
+          }
+        ]
+      },
+      "id": "pin_mandate",
+      "name": "Planning notice stated launch date (PIN BT-127)",
+      "signal": "Prior Information Notice (pin-only) stating an explicit planned call publication date (BT-127-notice)",
+      "predicts": "Same buyer publishes a title-matched call within [-7d, +30d] of the stated BT-127 date",
+      "tier": "use",
+      "verdict": "Use"
     },
     {
       "lift": 2.75,
@@ -796,31 +943,6 @@
       "verdict": "Who to watch, not when"
     },
     {
-      "lift": 20.58,
-      "lift_basis": "equal-volume buyer placebo in same country (30 shuffles); same-buyer timing shuffle = 1.34×",
-      "hit_rate": 0.4687,
-      "baseline_rate": 0.0228,
-      "n_events": 527,
-      "n_hits": 247,
-      "sample": "n=527 out-of-time signals (30 shuffles, matched by country + buyer annual call-volume quartile to remove buyer-size bias).",
-      "heldout": "Beats equal-volume buyers in same country 20.58× (46.9% vs 2.3%); same-buyer timing lift is 1.34× (35.1%)",
-      "heldout_passed": null,
-      "median_lead_months": 2.3,
-      "engine_rule": "PB-07",
-      "engine_lift": 6.12,
-      "source": "analysis",
-      "examples": {
-        "hits": [],
-        "misses": []
-      },
-      "id": "pin_mandate",
-      "name": "Prior information notice / ministry mandate → tender",
-      "signal": "IF Buyer B files a Prior Information Notice (PIN) OR Ministry launches a Hankeikkuna mandate M on Date X THEN expect TED Call in [14, 330] days",
-      "predicts": "Pre-Market Consultations & Ministry Mandates (PIN / Hankeikkuna -> TED)",
-      "tier": "who",
-      "verdict": "Who to watch (modest timing)"
-    },
-    {
       "lift": 2.5,
       "lift_basis": "equal-volume buyer placebo in same country (30 shuffles); same-buyer timing shuffle = 0.99×",
       "hit_rate": 0.1983,
@@ -879,6 +1001,14 @@
       "path": "analysis/results/cancel_radar_now.csv",
       "count": 1208,
       "note": "Open as of 2026-11-27; these are not misses while their 9-month outcome windows remain open. At the historical rate, about 250 re-run within 9 months, most within 3."
+    },
+    {
+      "id": "pin_bt127_watchlist",
+      "rule_id": "pin_mandate",
+      "title": "Upcoming planned tenders (PINs with buyer-stated BT-127 launch date, Dec 2026 – Nov 2027)",
+      "path": "analysis/results/pin_bt127_radar_now.csv",
+      "count": 585,
+      "note": "585 Nordic pin-only notices with future BT-127 launch dates not yet called; 16.5% launch title-matched tenders within [-7d, +30d] of BT-127 (26.7% within [-30d, +90d])."
     },
     {
       "id": "insurance_watchlist",

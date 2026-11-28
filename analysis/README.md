@@ -6,14 +6,14 @@ explicit rules, a **placebo** comparison, a **held-out** split, and dated X → 
 Data: TED (Finland, Sweden, Denmark, Norway), award notices Nov 2023 – Jun 2025, calls Jun 2024 – Nov 2026.
 Also Kolada (Swedish municipal statistics), Kohesio (EU cohesion funding) and Arbetsförmedlingen job ads (JobTech API).
 
-## Result: 18 signals tested (17 rows), 3 earn a Use verdict
+## Result: 18 signals tested (17 rows), 4 earn a Use verdict
 
 | Signal | Result | Verdict |
 |---|---|---|
-| **Procedure closed with no winner** (TED BT-142 = `clos-nw`, `PB-08`) | Re-run by the same buyer within 9 months **21.6% vs 4.5%** for awarded procedures (**4.8x**). Holds in every country (18–28%) and both time halves (13.4% / 27.3%). Median re-run 2.3 months later | **Use** (strongest) |
+| **Procedure closed with no winner** (TED BT-142 = `clos-nw`, `PB-08`) | Re-run by the same buyer within 9 months **21.6% vs 4.5%** for awarded procedures (**4.8x**, `n=4,761`). Stratifying by `BT-144` reason reaches **39.7% (8.8x)** on `rev-buyer`, **33.0% (7.3x)** on `tch-pr-error`, and **27.6% (6.1x)** on `one-admis` | **Use** (strongest) |
+| **Planning notice stated launch date** (`pin-only` `BT-127`, `PB-07`) | **16.5%** (`841/5,088`) strict title-matched call within `[-7d, +30d]` of stated `BT-127` date (**2.96x** vs 30 country+year placebos; **3.33x** vs post-PIN uniform year; `26.7%` in `[-30d, +90d]`); holds in all 4 countries (13–22%) and both halves (15.3% / 17.4%) | **Use** |
 | **Insurance contract end date** (CPV 66) | **21.3%** (`10/47`) near-end call rate; **2.75x** vs 30 matched placebo shuffles; above 1x in all four held-out halves | **Use** |
 | **Reform creates or merges a buyer** | 2 reforms, 11 dated tenders; tells you which consolidated buyer will sign | **Use** (who) |
-| Prior information notice / ministry mandate (`PB-07`) | **46.9% vs 2.3%** equal-volume buyer placebo in same country (**20.58x**, `n=527`); same-buyer timing shuffle = **1.34x** | Who to watch (modest timing) |
 | EU research grant (CORDIS → equipment tender, `PB-03`) | **48.5% vs 4.8%** equal-volume buyer placebo (**10.16x**, `n=262`); same-buyer timing shuffle = **1.02x** | Who to watch, not when |
 | Cross-CPV supply-chain cascade (`PB-01`) | **38.5% vs 8.4%** equal-volume buyer placebo (**4.59x**, `n=2,277`); same-buyer timing shuffle = **1.00x** | Who to watch, not when |
 | Government GitHub repo → IT tender (`PB-04`) | **19.8% vs 7.9%** equal-volume buyer placebo (**2.50x**, `n=353`); same-buyer timing shuffle = **0.99x** | Who to watch, not when |

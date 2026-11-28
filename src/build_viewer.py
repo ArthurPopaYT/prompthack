@@ -397,6 +397,8 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       const effectiveCountries = locationState === "unspecified" ? nordics : locationState === "matched" ? isos : [];
       const inScope = (div, c) => divs.includes(div) && effectiveCountries.includes(c);
       const open = (PIPELINE.open_list || []).filter(r => inScope(r[3], r[1]));
+      const pins = (PIPELINE.upcoming_pins || []).filter(r => inScope(r[4], r[2]));
+      const expectedReruns = open.reduce((acc, r) => acc + (typeof r[9] === "number" ? r[9] : 0.216), 0);
       const leads = WATCHLIST.filter(w => inScope(String(w.predicted_cpv || "").slice(0, 2), w.country));
       const totals = {};
       open.forEach(r => { if (r[5] != null && r[6]) totals[r[6]] = (totals[r[6]] || 0) + r[5]; });
@@ -407,7 +409,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
           : locationState === "unspecified"
             ? "No location specified. Results are limited to the Nordic open-list corpus (FIN/SWE/DNK/NOR)."
             : `Matched location ${isos.join(", ")}. Open-list data covers only the Nordic corpus (FIN/SWE/DNK/NOR).`;
-      return { m, divs, isos, effectiveCountries, locationState, scopeMessage, open, leads, totals,
+      return { m, divs, isos, effectiveCountries, locationState, scopeMessage, open, pins, expectedReruns, leads, totals,
                withValue: open.filter(r => r[5] != null && r[6]).length,
                comps: (PIPELINE.comparables || []).filter(c => divs.includes(c.div)),
                canDeploy: divs.length > 0 && effectiveCountries.length > 0 };
@@ -432,9 +434,10 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         <div class="flex flex-wrap items-center gap-1.5 mb-3"><span class="text-xs text-[#64748B] mr-1">Matched:</span>${chips}</div>
         <p class="text-xs ${s.locationState === "outside" || s.locationState === "unknown" ? "font-semibold text-rose-800" : "text-[#64748B]"} mb-3">${esc(s.scopeMessage)}</p>
         <div class="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
-          <div class="bg-[#0F172A] text-white rounded-xl px-4 py-3"><div class="text-2xl font-bold">${s.open.length.toLocaleString()}</div><div class="text-xs text-slate-300">open no-winner procedures for you</div></div>
-          <div class="bg-[#F8FAFC] border border-slate-200 rounded-xl px-4 py-3"><div class="text-2xl font-bold text-[#0F172A]">~${Math.round(s.open.length * 0.216)}</div><div class="text-xs text-[#64748B]">pooled Nordic benchmark: 21.6% re-run within 9 months; not calibrated per segment</div></div>
-          <div class="bg-[#F8FAFC] border border-slate-200 rounded-xl px-4 py-3 md:col-span-2"><div class="text-sm font-bold text-[#0F172A]">${money}</div><div class="text-xs text-[#64748B]">disclosed value, ${s.withValue} of ${s.open.length} procedures, in each notice's own currency (not converted)</div></div>
+          <div class="bg-[#0F172A] text-white rounded-xl px-4 py-3"><div class="text-2xl font-bold">${s.open.length.toLocaleString()}</div><div class="text-xs text-slate-300">open no-winner procedures</div></div>
+          <div class="bg-[#F8FAFC] border border-slate-200 rounded-xl px-4 py-3"><div class="text-2xl font-bold text-[#0F172A]">${s.pins.length.toLocaleString()}</div><div class="text-xs text-[#64748B]">upcoming PINs with BT-127 launch date</div></div>
+          <div class="bg-[#F8FAFC] border border-slate-200 rounded-xl px-4 py-3"><div class="text-2xl font-bold text-[#0F172A]">~${Math.round(s.expectedReruns)}</div><div class="text-xs text-[#64748B]">expected 9-mo re-runs (BT-144 reason-stratified: 21%–40%)</div></div>
+          <div class="bg-[#F8FAFC] border border-slate-200 rounded-xl px-4 py-3"><div class="text-sm font-bold text-[#0F172A]">${money}</div><div class="text-xs text-[#64748B]">disclosed value (${s.withValue}/${s.open.length}, native currency)</div></div>
         </div>
         ${s.canDeploy ? pipelineTable(s) + pipelineFooter(s) : `<p class="text-xs text-rose-800 mb-0">${esc(s.scopeMessage)} No Nordic leads or Maritime deployment are shown for this location.</p>`}
         <div id="deploy-profile-out" class="hidden mt-3 bg-[#F8FAFC] border border-slate-200 rounded-xl p-3 text-xs text-[#334155] whitespace-pre-line"></div>`;
@@ -450,21 +453,53 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       }
     }
 
+    const BT144_SHORT = {
+      "rev-buyer": "buyer review", "tch-pr-error": "doc/proc error", "rev-body": "review body",
+      "one-admis": "1 valid bid", "chan-need": "need revised", "all-rej": "bids rejected",
+      "ins-fund": "budget cap", "no-rece": "0 bids", "no-signed": "unsigned", "other": "other", "unstated": "unstated"
+    };
     function pipelineTable(s) {
-      if (!s.open.length) return `<p class="text-xs text-[#64748B]">No open no-winner procedures in this scope right now.</p>`;
-      const rows = s.open.slice(0, 8).map(r => `
-        <tr class="border-t border-slate-200">
-          <td class="py-1.5 pr-3 whitespace-nowrap text-[#64748B]">${esc(r[0])}</td>
-          <td class="py-1.5 pr-3 whitespace-nowrap">${esc(r[1])}</td>
-          <td class="py-1.5 pr-3 font-medium text-[#0F172A]">${esc(r[2])}</td>
-          <td class="py-1.5 pr-3">${esc(r[4])}</td>
-          <td class="py-1.5 pr-3 whitespace-nowrap text-right">${r[5] != null && r[6] ? esc(fmtMoney(r[5], r[6])) : "–"}</td>
-          <td class="py-1.5 whitespace-nowrap text-right"><button type="button" class="brief-btn underline text-[#0F172A]" data-ref="${esc(r[7])}">Art. 40 brief</button></td>
-        </tr>`).join("");
-      return `<div class="overflow-x-auto mb-3"><table class="w-full text-xs text-left">
-        <thead><tr class="text-[#64748B]"><th class="py-1 pr-3 font-medium">Closed</th><th class="py-1 pr-3 font-medium">Country</th><th class="py-1 pr-3 font-medium">Buyer</th><th class="py-1 pr-3 font-medium">Procedure</th><th class="py-1 pr-3 font-medium text-right">Value</th><th></th></tr></thead>
-        <tbody>${rows}</tbody></table>
-        ${s.open.length > 8 ? `<div class="text-xs text-[#64748B] mt-1">Newest 8 shown; ${s.open.length - 8} more in ${esc(PIPELINE.open_list_source)}</div>` : ""}</div>`;
+      const openBlock = !s.open.length
+        ? `<p class="text-xs text-[#64748B] mb-2">No open no-winner procedures in this scope right now.</p>`
+        : (() => {
+          const ordered = [...s.open].sort((a, b) => ((b[9] || 0) - (a[9] || 0)) || String(b[0]).localeCompare(String(a[0])));
+          const rows = ordered.slice(0, 8).map(r => {
+            const ratePct = typeof r[9] === "number" ? `${(r[9] * 100).toFixed(1)}%` : "21.6%";
+            const rLabel = BT144_SHORT[r[8]] || r[8] || "clos-nw";
+            const hi = (r[9] || 0) >= 0.30;
+            return `
+            <tr class="border-t border-slate-200">
+              <td class="py-1.5 pr-3 whitespace-nowrap text-[#64748B]">${esc(r[0])}</td>
+              <td class="py-1.5 pr-3 whitespace-nowrap">${esc(r[1])}</td>
+              <td class="py-1.5 pr-3 font-medium text-[#0F172A]">${esc(r[2])}</td>
+              <td class="py-1.5 pr-3">${esc(r[4])}</td>
+              <td class="py-1.5 pr-3 whitespace-nowrap"><span class="px-1.5 py-0.5 rounded border text-[10px] font-medium ${hi ? "bg-emerald-50 text-emerald-700 border-emerald-200" : "bg-[#F8FAFC] text-[#475569] border-slate-200"}">${esc(ratePct)} · ${esc(rLabel)}</span></td>
+              <td class="py-1.5 pr-3 whitespace-nowrap text-right">${r[5] != null && r[6] ? esc(fmtMoney(r[5], r[6])) : "–"}</td>
+              <td class="py-1.5 whitespace-nowrap text-right"><button type="button" class="brief-btn underline text-[#0F172A]" data-ref="${esc(r[7])}">Art. 40 brief</button></td>
+            </tr>`;
+          }).join("");
+          return `<div class="overflow-x-auto mb-3"><table class="w-full text-xs text-left">
+            <thead><tr class="text-[#64748B]"><th class="py-1 pr-3 font-medium">Closed</th><th class="py-1 pr-3 font-medium">Country</th><th class="py-1 pr-3 font-medium">Buyer</th><th class="py-1 pr-3 font-medium">Procedure</th><th class="py-1 pr-3 font-medium">BT-144 re-run odds</th><th class="py-1 pr-3 font-medium text-right">Value</th><th></th></tr></thead>
+            <tbody>${rows}</tbody></table>
+            ${s.open.length > 8 ? `<div class="text-xs text-[#64748B] mt-1">Top 8 by BT-144 re-run rate shown; ${s.open.length - 8} more in ${esc(PIPELINE.open_list_source)}</div>` : ""}</div>`;
+        })();
+      const pinBlock = !s.pins.length ? "" : (() => {
+        const pRows = s.pins.slice(0, 5).map(p => `
+          <tr class="border-t border-slate-200">
+            <td class="py-1.5 pr-3 whitespace-nowrap font-medium text-emerald-700">${esc(p[1])}</td>
+            <td class="py-1.5 pr-3 whitespace-nowrap">${esc(p[2])}</td>
+            <td class="py-1.5 pr-3 font-medium text-[#0F172A]">${esc(p[3])}</td>
+            <td class="py-1.5 pr-3">${esc(p[5])}</td>
+            <td class="py-1.5 whitespace-nowrap text-right">${link(`https://ted.europa.eu/en/notice/-/detail/${p[8]}`, "TED " + p[8])}</td>
+          </tr>`).join("");
+        return `<div class="overflow-x-auto mb-3 pt-2 border-t border-slate-200">
+          <div class="text-xs font-semibold text-[#0F172A] mb-1">Upcoming planned tenders in scope (PINs with buyer-stated BT-127 launch date · 2.96× timing lift)</div>
+          <table class="w-full text-xs text-left">
+            <thead><tr class="text-[#64748B]"><th class="py-1 pr-3 font-medium">Stated launch (BT-127)</th><th class="py-1 pr-3 font-medium">Country</th><th class="py-1 pr-3 font-medium">Buyer</th><th class="py-1 pr-3 font-medium">Planned procurement</th><th></th></tr></thead>
+            <tbody>${pRows}</tbody></table>
+          ${s.pins.length > 5 ? `<div class="text-xs text-[#64748B] mt-1">Next 5 launch dates shown; ${s.pins.length - 5} more in ${esc(PIPELINE.upcoming_pins_source || "analysis/results/pin_bt127_radar_now.csv")}</div>` : ""}</div>`;
+      })();
+      return openBlock + pinBlock;
     }
     function pipelineFooter(s) {
       const leadRows = s.leads.slice(0, 4).map(w => `<li><button type="button" class="underline text-[#0F172A]" onclick="openWatchModal(${WATCHLIST.indexOf(w)})">${esc(w.buyer_name)}</button> · ${esc(w.category_short || w.predicted_category)} · ${esc(fmtWindow(w.expected_window_start, w.expected_window_end))} <span class="text-[#94A3B8]">[${esc(w.playbook_id)}]</span></li>`).join("");
@@ -1033,7 +1068,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             <thead><tr class="border-b border-slate-200 text-[#64748B]">${cols.map(c => `<th class="py-2 px-4 font-medium whitespace-nowrap">${esc(c)}</th>`).join("")}</tr></thead>
             <tbody class="divide-y divide-slate-200">${rows.map(r => `<tr>${cols.map(c => {
               const v = r[c];
-              const cell = (c === "nid" || c === "award") && v ? link(`https://ted.europa.eu/en/notice/-/detail/${v}`, v) : esc(v ?? "");
+              const cell = (c === "nid" || c === "award" || c === "pin") && v ? link(`https://ted.europa.eu/en/notice/-/detail/${v}`, v) : esc(v ?? "");
               return `<td class="py-2 px-4 text-[#334155] whitespace-nowrap">${cell}</td>`;
             }).join("")}</tr>`).join("")}</tbody>
           </table></div>` : `<div class="px-5 py-4 text-xs text-[#64748B]">${esc(l.path)} not found on this machine (merge the analysis branch).</div>`;
@@ -1493,6 +1528,8 @@ def viewer_input_paths() -> List[Path]:
         OUT_DIR / "notice_details.json",
         OUT_DIR / "maritime_memory.json",
         ROOT_DIR / "analysis" / "results" / "cancel_radar_now.csv",
+        ROOT_DIR / "analysis" / "results" / "pin_bt127_radar_now.csv",
+        ROOT_DIR / "analysis" / "results" / "bt144_rates.csv",
     ]
     if SCORECARD_PATH.is_file():
         try:

@@ -9,9 +9,12 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from src.entities import CPV_SHORT_LABELS  # noqa: E402
 from src.notice_details import DETAILS_PATH, NON_AWARD_REASON, SUPPLIER_ANGLE  # noqa: E402
-from src.pipeline import COUNTRY_LEXICON, OPEN_LIST_PATH, SUPPLIER_LEXICON, TED_PATH, build_comparables, load_open_list  # noqa: E402
+from src.pipeline import (  # noqa: E402
+    BT144_RATES_PATH, COUNTRY_LEXICON, OPEN_LIST_PATH, PIN_BT127_PATH,
+    SUPPLIER_LEXICON, TED_PATH, build_comparables, load_bt144_rates, load_open_list, load_pin_bt127_list,
+)
 
-required_artifacts = (OPEN_LIST_PATH, TED_PATH, DETAILS_PATH)
+required_artifacts = (OPEN_LIST_PATH, PIN_BT127_PATH, BT144_RATES_PATH, TED_PATH, DETAILS_PATH)
 missing_artifacts = [str(path.relative_to(Path(__file__).resolve().parent.parent)) for path in required_artifacts if not path.is_file()]
 assert not missing_artifacts, f"required pipeline artifacts missing: {missing_artifacts}"
 
@@ -46,6 +49,11 @@ unlabelled = sorted({d["non_award_reason"] for d in details.values()
 assert not unlabelled, f"reason codes without a label: {unlabelled}"
 assert set(NON_AWARD_REASON) <= set(SUPPLIER_ANGLE), "every reason needs a supplier angle"
 assert all("procedure_type" in details[r[7]] for r in rows)
-print(f"  notice cache: all {len(rows)} open procedures cached with procedure facts; every reason code labelled")
+pin_rows = load_pin_bt127_list()
+assert len(pin_rows) >= 500, f"expected >=500 upcoming BT-127 PINs, got {len(pin_rows)}"
+assert all(r[0] < r[1] and r[1] >= "2026-11-28" for r in pin_rows), "upcoming PINs must have future BT-127 dates"
+bt144 = load_bt144_rates()
+assert bt144.get("tch-pr-error", 0) > 0.30 and bt144.get("rev-buyer", 0) > 0.35, "BT-144 stratification missing expected rates"
+print(f"  notice cache: all {len(rows)} open procedures cached with BT-144 odds; {len(pin_rows)} upcoming BT-127 PINs verified")
 
 print("PIPELINE CHECKS PASSED")

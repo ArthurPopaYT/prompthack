@@ -17,6 +17,9 @@ import pandas as pd
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 OPEN_LIST_PATH = ROOT_DIR / "analysis" / "results" / "cancel_radar_now.csv"
+PIN_BT127_PATH = ROOT_DIR / "analysis" / "results" / "pin_bt127_radar_now.csv"
+BT144_RATES_PATH = ROOT_DIR / "analysis" / "results" / "bt144_rates.csv"
+DETAILS_PATH = ROOT_DIR / "outputs" / "notice_details.json"
 TED_PATH = ROOT_DIR / "data" / "ted_notices.parquet"
 
 # term -> CPV divisions. Terms of 5+ characters also match longer words ("batter" -> "batteries");
@@ -116,17 +119,52 @@ def _toks(title: Any) -> FrozenSet[str]:
     return frozenset(w for w in re.findall(r"[a-zåäöæøü]{3,}", t) if w not in STOP)
 
 
+def load_bt144_rates() -> Dict[str, float]:
+    """Historical 9-month re-run rate per TED BT-144 non-award reason code (n=4,762 Nordic procedures)."""
+    if not BT144_RATES_PATH.is_file():
+        return {}
+    df = pd.read_csv(BT144_RATES_PATH)
+    return {str(r.reason): float(r.hit_rate) for r in df.itertuples(index=False)}
+
+
 def load_open_list() -> List[List[Any]]:
-    """[pub_date, country, buyer, cpv_div, title, value, currency, ted_ref] for every open no-winner procedure."""
+    """[pub_date, country, buyer, cpv_div, title, value, currency, ted_ref, bt144_code, bt144_rate] for every open no-winner procedure."""
     if not OPEN_LIST_PATH.is_file():
         return []
+    rates = load_bt144_rates()
+    details: Dict[str, Any] = {}
+    if DETAILS_PATH.is_file():
+        try:
+            import json
+            details = (json.loads(DETAILS_PATH.read_text(encoding="utf-8")) or {}).get("notices") or {}
+        except Exception:
+            details = {}
     df = pd.read_csv(OPEN_LIST_PATH)
     rows = []
     for r in df.itertuples(index=False):
         value = float(r.value) if pd.notna(r.value) else None
+        nid = str(r.nid)
+        reason = str((details.get(nid) or {}).get("non_award_reason") or "unstated")
+        rate = round(float(rates.get(reason, 0.216)), 4)
         rows.append([
             str(r.pub), str(r.country), str(r.buyer), str(int(r.div)).zfill(2), str(r.title_short),
-            round(value) if value is not None else None, str(r.currency) if pd.notna(r.currency) else None, str(r.nid),
+            round(value) if value is not None else None, str(r.currency) if pd.notna(r.currency) else None, nid,
+            reason, rate,
+        ])
+    return rows
+
+
+def load_pin_bt127_list() -> List[List[Any]]:
+    """[pin_pub, planned_date, country, buyer, cpv_div, title, value, currency, ted_ref] for upcoming BT-127 PINs."""
+    if not PIN_BT127_PATH.is_file():
+        return []
+    df = pd.read_csv(PIN_BT127_PATH)
+    rows = []
+    for r in df.itertuples(index=False):
+        value = float(r.value) if pd.notna(r.value) else None
+        rows.append([
+            str(r.pub), str(r.planned), str(r.country), str(r.buyer), str(int(r.div)).zfill(2), str(r.title_short),
+            round(value) if value is not None else None, str(r.currency) if pd.notna(r.currency) else None, str(r.pin),
         ])
     return rows
 
@@ -172,6 +210,9 @@ def pipeline_payload() -> Dict[str, Any]:
         "cpv_labels": CPV_SHORT_LABELS,
         "open_list": load_open_list(),
         "open_list_source": str(OPEN_LIST_PATH.relative_to(ROOT_DIR)).replace("\\", "/"),
+        "upcoming_pins": load_pin_bt127_list(),
+        "upcoming_pins_source": str(PIN_BT127_PATH.relative_to(ROOT_DIR)).replace("\\", "/"),
+        "bt144_rates": load_bt144_rates(),
         "comparables": build_comparables(),
     }
 
