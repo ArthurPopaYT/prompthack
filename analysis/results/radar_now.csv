@@ -1,0 +1,41 @@
+predicted_end,country,buyer,title_short,winner,bids,single_bid,renewals,value,currency,award
+2027-03-31,SWE,Lidköping Energi AB,Försäkringsupphandling Lidköping Energi AB,,,False,,17000000.0,SEK,11144-2024
+2027-04-29,SWE,Högskoleservice i Jönköping AB,"Försäkring, delområde Företgsförsäkring",If Skadeförsäkring AB (publ),,False,2,2540000.0,SEK,418027-2024
+2027-04-29,SWE,Kävlinge kommun,Revisionstjänster - kommunala bolag,KPMG AB,1.0,True,1,3500000.0,SEK,212355-2024
+2027-04-29,SWE,STIFTELSEN HÖGSKOLAN I JÖNKÖPING,Styrelseförsäkring,,0.0,False,2,2400000.0,SEK,253693-2024
+2027-04-29,SWE,Växjö kommun,Finansiella tjänster,Swedbank AB,2.0,False,2,3500000.0,SEK,300563-2024
+2027-04-29,SWE,Högskoleservice i Jönköping AB,Försäkringar,Europeiska ERV Filial,1.0,True,2,1.0,SEK,368067-2024
+2027-04-30,SWE,YSTAD KOMMUN,Försäkringsupphandling Ystads kommun,Protector Forsikring ASA,1.0,True,,3792420.0,SEK,469657-2024
+2027-05-31,SWE,Chalmers Tekniska Högskola Aktiebolag,Försäkringar,LÄNSFÖRSÄKRINGAR MÄKLARSERVICE AKTIEBOLAG,1.0,True,1,13000000.0,SEK,521790-2024
+2027-07-30,SWE,Livsmedelsverket,Operationell leasing av tjänstebilar,Arento AB,,False,,2500000.0,SEK,380873-2024
+2027-07-31,FIN,Suomen riistakeskus,Suomen riistakeskuksen hallinnoima metsästäjävakuutus,LähiTapiola Keskinäinen Vakuutusyhtiö,1.0,True,1,443400.0,EUR,393018-2024
+2027-08-31,SWE,Fastighetsaktiebolaget Förvaltaren,Upphandling skadedjurstjänster Fastighets AB Förvaltaren 2024,Anticimex Aktiebolag,,False,1,7033636.0,SEK,564624-2024
+2027-09-15,FIN,Kittilän kunta,Kittilän kunnan vahinkovakuutuspalveluiden hankinta,Pohjola Vakuutus Oy,,False,,800914.0,EUR,675659-2023
+2027-09-29,SWE,Kopparstaden AB,Försäkringsskydd - Del A Företag och Del B Fordon,Dalarnas Försäkringsbolag,2.0,False,1,1375000.0,SEK,464121-2024
+2027-09-30,SWE,Skövde kommun,Pensionsadministration och försäkringslösningar,KPA Pensionsservice Aktiebolag,,False,,150000000.0,SEK,18613-2024
+2027-12-18,DNK,"Den Danske Folkekirke v/By-, Land- og Kirkeministeriet",Udbud af erhvervs- og produktansvarsforsikring,Gjensidige Forsikring,3.0,False,2,3740000.0,DKK,793571-2024
+2027-12-30,DNK,Nordjyllandsværket A/S,Nordjyllandsværket A/S - Projekt: Seawater Heat Pump Plant_Contractors/Erection All Risks ,Codan - en del af Alm. Brand Forsikring A/S,6.0,False,3,2398800.0,DKK,309266-2024
+2027-12-31,DNK,Nordværk I/S,EU-udbud af lovpligtig arbejdsskadeforsikring,"Gjensidige Forsikring, Dansk Filial af Gjensidige Forsikring ASA",2.0,False,,3498537.0,DKK,791645-2024
+2027-12-31,DNK,Nordværk I/S,EU-udbud af motorforsikring,"Gjensidige Forsikring, Dansk Filial af Gjensidige Forsikring ASA",1.0,True,,2285816.0,DKK,788757-2024
+2027-12-31,SWE,Försäkringsmäklarna Skeppsbron AB,Vimarhem AB,LÄNSFÖRSÄKRINGAR MÄKLARSERVICE AKTIEBOLAG,2.0,False,,4910000.0,SEK,772076-2024
+2027-12-31,DNK,Hansson & Partners A/S Forsikringsmæglerselskab,"DanPilot, Lodseriet Danmark - 01.01.2025",Codan Forsikring,1.0,True,2,19500000.0,DKK,768491-2024
+2027-12-31,SWE,Jokkmokks kommun,Jokkmokks kommun,Protector Forsikring ASA,1.0,True,2,3000000.0,SEK,621415-2024
+2027-12-31,NOR,Statens vegvesen,Procurement of traffic insurance for daily test marks,,0.0,False,,20500000.0,NOK,372574-2024
+2027-12-31,SWE,Försäkringsmäklarna Skeppsbron AB,ESKILSTUNA STRÄNGNÄS ENERGI OCH MILJÖ AB- Fordonsförsäkring,Protector Forsikring ASA,2.0,False,3,1234.0,SEK,725388-2024
+2028-01-01,SWE,Grums kommun,Banktjänster,"Nordea Bank Abp, filial i Sverige",2.0,False,0,232261.0,SEK,392528-2024
+2028-01-01,NOR,Statskog SF Hovedkontor,Procurement of insurance of persons for Statskog SF,STOREBRAND LIVSFORSIKRING AS,,False,,530000.0,NOK,792322-2024
+2028-01-01,SWE,Skellefteå Kraft AB,Pensionsrådgivning,Proxina Pension & Försäkring AB,3.0,False,2,6000000.0,SEK,766226-2024
+2028-01-01,DNK,Sund & Bælt Holding A/S,Udbud af kontrakt om Pensionsordning og Sundhedsforsikring,Danica Pension,2.0,False,2,145350000.0,DKK,752108-2024
+2028-01-01,DNK,FREDERIKSBERG KOMMUNE,Forsikringsaftaler for Frederiksberg Kommune,Protector Forsikring ASA,1.0,True,0,36355720.0,DKK,760202-2024
+2028-01-10,DNK,Danmarks Radio,Udbud af daglige bankforretninger,Nordea,,False,,1560200.0,DKK,17135-2024
+2028-01-25,NOR,Kristiansand Havn IKS,Procurement of insurance,Gjensidige Forsikring ASA,,False,4,15871544.0,NOK,82400-2024
+2028-01-26,FIN,Turvallisuus- ja kemikaalivirasto (Tukes),JÄLKI_ILMOITUS_Työsuhdepolkupyörien hankinta leasingpalveluna,Fleet Innovation Oy,,False,,140000.0,EUR,91769-2024
+2028-02-20,NOR,KYSTVERKET,Framework agreement for operational leasing and vehicle administration - The Norwegian Coa,AUTOPLAN AS,,False,,40000000.0,NOK,669409-2024
+2028-02-21,DNK,Landsbyggefonden,Genudbud af kapitalforvaltning,Jyske Bank A/S,5.0,False,,16125105.0,DKK,132043-2024
+2028-03-30,SWE,Göteborgs Egnahems Aktiebolag,Entreprenad- och nybyggnadsförsäkring,Gar-Bo Försäkring AB,,False,,6000000.0,SEK,198523-2024
+2028-03-31,SWE,Karlshamns kommun,Banktjänster,Swedbank AB,1.0,True,0,4000000.0,SEK,650801-2024
+2028-04-15,SWE,Adda Inköpscentral AB,Banktjänster 2023,Swedbank AB,2.0,False,,100000000.0,SEK,513673-2024
+2028-04-30,SWE,Trollhättans kommun,Finansiella leasingtjänster 2025-2028,Nordea Finans Sverige AB,2.0,False,1,3786200.0,SEK,778751-2024
+2028-04-30,SWE,Region Jönköpings Län,Pensionsadministration,KPA Pensionsservice Aktiebolag,,False,3,6200000.0,SEK,785850-2024
+2028-05-01,SWE,Norrköpings Hamn AB,Fordonsförsäkring,Protector Forsikring,1.0,True,0,2390000.0,SEK,460705-2024
+2028-05-01,SWE,Norrköpings Hamn AB,Hamnförsäkring Norrköpings Hamn AB,Post & Co (P&I) B.V.,1.0,True,2,14150712.0,SEK,460789-2024

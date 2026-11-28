@@ -17,3 +17,10 @@ outputs/live_scan_cache.json
 outputs/maritime_demo_alert.json
 outputs/serve.log
 outputs/serve-error.log
+
+# analysis: raw TED pulls and intermediates are rebuilt by the scripts
+analysis/raw/
+analysis/*.parquet
+analysis/*.pkl
+analysis/*.txt
+analysis/*.csv

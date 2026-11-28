@@ -42,3 +42,9 @@ Open [http://127.0.0.1:8765/](http://127.0.0.1:8765/).
 ## Maritime demo
 
 Maritime remains on its own tab and outside the Viran evidence path. **Run local demo alert** filters saved leads through the selected Maritime supplier profile and displays one public TED signal without making a Maritime Cloud call; the 24/7 Maritime Cloud controls remain separate.
+
+---
+
+## Evidence: placebo and held-out backtests
+
+[`analysis/`](analysis/README.md) puts 18 public signals through the same explicit tests: a placebo baseline, a held-out split and dated TED cases. Three predict tenders: **a procedure closed with no winner is re-run within 9 months 4.8x as often as an awarded one** (the same idea as PB-08), insurance contract end dates (2.75x), and reforms that create or merge a buyer. `analysis/results/cancel_radar_now.csv` lists 1,208 open no-winner procedures from May–Nov 2026.
