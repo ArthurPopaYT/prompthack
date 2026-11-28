@@ -307,6 +307,42 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     const WATCHLIST = __WATCHLIST_JSON__;
     const SCORECARD = __SCORECARD_JSON__;
     const LIVE_ROWS = __LIVE_ROWS_JSON__;
+    const NOTICE_DETAILS = __NOTICE_DETAILS_JSON__;
+    const MARITIME_MEMORY = __MARITIME_MEMORY_JSON__;
+
+    // Organisation-level "why it failed + who to contact" block from the public TED eForms XML.
+    // Named officers are never stored; a sales team opens the TED notice for the full contact point.
+    function pubFromUrl(url) {
+      const m = new RegExp("ted[.]europa[.]eu/.*?([0-9]{3,8}-[0-9]{4})").exec(url || "");
+      return m ? m[1] : "";
+    }
+    function contactBlock(pub, opts) {
+      const d = NOTICE_DETAILS[pub];
+      if (!d) return "";
+      const compact = opts && opts.compact;
+      const u = d.buyer_unit || {}, rb = d.review_body || {};
+      const reason = d.non_award_reason_label
+        ? `<div><div class="text-xs font-semibold uppercase tracking-wide text-[#64748B] mb-1">Why it failed (TED BT-144)</div>
+             <p class="mb-1 text-[#0F172A]"><strong>${esc(d.result_status_label || "No winner")}:</strong> ${esc(d.non_award_reason_label)}${d.bids_received != null ? ` · ${esc(d.bids_received)} tender(s) received` : ""}${d.lots_without_winner > 1 ? ` · ${esc(d.lots_without_winner)} of ${esc(d.lots_total)} lots` : ""}</p>
+             ${d.supplier_angle ? `<p class="text-xs text-[#475569] mb-0">${esc(d.supplier_angle)}</p>` : ""}</div>`
+        : "";
+      const line = (label, val) => val ? `<div><span class="text-[#64748B]">${label}:</span> ${val}</div>` : "";
+      const unit = u.name ? `
+        <div><div class="text-xs font-semibold uppercase tracking-wide text-[#64748B] mb-1">Who to contact (organisation level)</div>
+          <div class="text-xs space-y-0.5 text-[#334155]">
+            <div class="font-medium text-[#0F172A]">${esc(u.name)}</div>
+            ${line("Unit", esc(u.department))}
+            ${line("City", esc(u.city))}
+            ${line("Switchboard", esc(u.switchboard))}
+            ${line("Shared mailbox", u.shared_mailbox ? `<a class="underline" href="mailto:${esc(u.shared_mailbox)}">${esc(u.shared_mailbox)}</a>` : "")}
+            ${line("Website", u.website ? link(u.website, u.website.replace(new RegExp("^https?://"), "")) : "")}
+            ${u.personal_contact_withheld ? `<div class="text-[#64748B]">Named procurement officer: on the ${link(d.ted_url, "TED notice")} (not copied here).</div>` : ""}
+            ${!compact && rb.name ? `<div class="pt-1"><span class="text-[#64748B]">Review body:</span> ${esc(rb.name)}${rb.shared_mailbox ? ` · ${esc(rb.shared_mailbox)}` : ""}</div>` : ""}
+          </div></div>` : "";
+      if (!reason && !unit) return "";
+      return `<div class="${compact ? "" : "pt-4 border-t border-slate-200 "}grid grid-cols-1 ${reason && unit ? "md:grid-cols-2" : ""} gap-4 text-sm">${reason}${unit}</div>
+        <p class="text-[10px] text-[#94A3B8] mt-2 mb-0">Parsed from the public TED eForms XML of ${esc(pub)} on ${esc(d.fetched_at)}. Use the official contact route; do not use it for marketing campaigns.</p>`;
+    }
     document.getElementById("corpus-note").textContent = `Current structured-event corpus: ${SUMMARY.corpus.ted_notices.toLocaleString()} TED notices across ${SUMMARY.corpus.countries} countries and ${SUMMARY.corpus.distinct_buyers.toLocaleString()} buyers. Extracted tender-document text is not included in this build.`;
 
     const STREAMS = [
@@ -358,7 +394,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         <div class="border border-slate-200 rounded-xl p-4"><div class="text-2xl font-bold text-[#0F172A]">${hitRate}%</div><div class="text-xs text-[#64748B]">Holdout hit rate · ${rule ? `${rule.test_hits}/${rule.test_n} signals` : "sample unavailable"}</div></div>
         <div class="border border-slate-200 rounded-xl p-4"><div class="text-2xl font-bold text-[#0F172A]">${baseline}%</div><div class="text-xs text-[#64748B]">Rule baseline comparator</div></div>
         <div class="border border-slate-200 rounded-xl p-4"><div class="text-2xl font-bold text-[#0F172A]">${lift}</div><div class="text-xs text-[#64748B]">Lift vs baseline · PB-08</div></div>`;
-      document.getElementById("story-next-step").innerHTML = `<strong class="text-[#0F172A]">What to do next:</strong> ${esc(SUPPLIER_NEXT_STEP[lead.playbook_id] || "Review the notice and monitor the buyer's published procurement channels.")}`;
+      document.getElementById("story-next-step").innerHTML = `${contactBlock(pubFromUrl(lead.signal_url), {compact: true})}<div class="mt-4"><strong class="text-[#0F172A]">What to do next:</strong> ${esc(SUPPLIER_NEXT_STEP[lead.playbook_id] || "Review the notice and monitor the buyer's published procurement channels.")}</div>`;
       const comparisonEl = document.getElementById("story-comparison");
       comparisonEl.innerHTML = comparison
         ? `<p><strong>${esc(comparison.buyer_name)}</strong> had a comparable zero-bid signal on ${esc(comparison.signal_date)}, followed by a same-category tender on ${esc(comparison.tender_date)} (${Number(comparison.lead_time_days)} days later).</p><a class="text-xs underline text-[#0F172A]" href="${esc(comparison.tender_url)}" target="_blank" rel="noopener">Open the later TED notice ${esc(comparison.tender_pub_number)} ↗</a><p class="text-xs text-[#64748B] mt-2 mb-0">This is a separate historical buyer example, not the future outcome of the Stockholm lead.</p>`
@@ -597,6 +633,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             <div class="text-sm font-medium text-[#0F172A]">${esc(s.expected_median_date || "")}</div>
           </div>
         </div>
+        <div class="mb-5">${contactBlock(String(s.signal_ref || ""), {})}</div>
         <div class="font-semibold text-sm text-[#0F172A] mb-1.5">What the supplier does now</div>
         <ul class="space-y-1 text-sm text-[#475569]">${(s.next_steps || []).map(x => `<li>✓ ${esc(x)}</li>`).join("")}</ul>`;
     }
@@ -736,6 +773,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
           <a href="${esc(w.signal_url)}" target="_blank" rel="noopener" class="text-xs underline text-[#0F172A]">Open primary source (${esc(w.signal_source)}) ↗</a>
         </div>
         <ul class="space-y-1 text-[#475569]">${whyList}</ul>
+        ${contactBlock(pubFromUrl(w.signal_url), {})}
         <div class="pt-4 border-t border-slate-200">
           <div class="font-semibold text-[#0F172A] mb-1">Supplier Playbook: ${esc(pb.strategy_name || "")}</div>
           <p class="text-xs text-[#64748B] mb-2">${esc(pb.eu_legal_basis || "")}</p>
@@ -1014,6 +1052,17 @@ def _load_scorecard() -> Tuple[Optional[Dict[str, Any]], Dict[str, List[Dict[str
     return scorecard, live_rows
 
 
+def _load_optional_json(path: Path, key: Optional[str] = None, default: Any = None) -> Any:
+    """Optional outputs (notice_details.json, maritime_memory.json): missing or broken files just hide their panel."""
+    if not path.exists():
+        return default
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return default
+    return data.get(key, default) if key else data
+
+
 def build_viewer_html() -> Path:
     summary = (OUT_DIR / "metrics_summary.json").read_text(encoding="utf-8")
     rules = (OUT_DIR / "rules.json").read_text(encoding="utf-8")
@@ -1030,6 +1079,8 @@ def build_viewer_html() -> Path:
         .replace("__WATCHLIST_JSON__", watchlist)
         .replace("__SCORECARD_JSON__", _safe_json(scorecard))
         .replace("__LIVE_ROWS_JSON__", _safe_json(live_rows))
+        .replace("__NOTICE_DETAILS_JSON__", _safe_json(_load_optional_json(OUT_DIR / "notice_details.json", "notices", {})))
+        .replace("__MARITIME_MEMORY_JSON__", _safe_json(_load_optional_json(OUT_DIR / "maritime_memory.json")))
     )
     out_file = VIEWER_DIR / "index.html"
     out_file.write_text(html, encoding="utf-8")

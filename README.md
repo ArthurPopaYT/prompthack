@@ -4,7 +4,9 @@ Built for **PromptHack 05 — Viran Partner Challenge ("Win before the tender dr
 
 SignalBefore detects European public procurement windows early using explicit, traceable rules across 8 public-sector event streams (`PB-01` through `PB-08`). All displayed proof examples come from chronological out-of-time cohorts with a fully observed outcome window. A miss means no qualifying notice was found in this local corpus during that window; rule totals can overlap.
 
-The current structured-event corpus is smaller than Viran's full starter dataset and does not include the 5,877 extracted tender documents or parsed contact fields. Read the linked TED notice for the full specification and current buyer contact. Treat every open lead as something to investigate, not as a certain future tender.
+**Why it failed + who to contact.** For every TED-sourced lead (21 of 35), `radar.py enrich-contacts` reads the public TED eForms XML and shows the result status (BT-142) and the official non-award reason (BT-144, e.g. *"Only one admissible tender was received"*), the bid count, a supplier angle for the re-run, and the buyer's **organisation-level** contact: unit/department, city, switchboard, website, a shared mailbox when one is published (`registrator@`, `hankinnat@`, `upphandling…@`), and the review body. Named procurement officers and personal `first.last@` addresses are **never stored**; they stay behind the "Open TED notice" link. This follows Viran's dataset terms on officer contact details. The cache is `outputs/notice_details.json`, so the demo works offline; `scripts/verify_contacts.py` checks the no-personal-data rule.
+
+The corpus does not yet include Viran's gated starter dataset ([`viran-ai/win-before-the-tender-drops`](https://huggingface.co/datasets/viran-ai/win-before-the-tender-drops): 12,850 procedures, extracted text for 5,877 of them). Use it only after accepting its terms on Hugging Face. Treat every open lead as something to investigate, not as a certain future tender.
 
 ## Quick Start & Live Demo Commands
 
@@ -31,6 +33,10 @@ uv run python radar.py maritime --chat "Which Finnish buyers have open 2027 lead
 
 # 6. Re-run rule discovery, chronological backtesting & rebuild viewer/index.html
 uv run python radar.py build
+
+# 7. Failure reason + organisation-level buyer contact for every TED lead (cached in outputs/notice_details.json)
+uv run python radar.py enrich-contacts
+uv run python -m src.build_viewer
 ```
 
 Open [http://127.0.0.1:8765/](http://127.0.0.1:8765/).

@@ -31,6 +31,7 @@ from src.build_viewer import build_viewer_html
 from src.engine import build_supplier_playbook, clean_display_title, run_engine
 from src.entities import cpv_label, cpv_short_label, strip_accents
 from src.ingest import fetch_ted_query
+from src.notice_details import enrich_notices, lead_pub_numbers, load_details
 from src.maritime_agent import chat_watchdog, deploy_watchdog, get_watchdog_status, save_maritime_key, sweep_watchdog
 
 console = Console()
@@ -315,6 +316,27 @@ def cmd_warm_cache(buyers: List[str]) -> None:
                       + (f" [yellow]({res['fallback_reason']})[/yellow]" if res.get("fallback_reason") else ""))
 
 
+def cmd_enrich_contacts(refresh: bool = False) -> None:
+    """Parse failure reason + organisation-level buyer contact from TED XML for every TED lead (cached for offline)."""
+    watchlist = json.loads((OUT_DIR / "watchlist_live.json").read_text(encoding="utf-8"))
+    extra: List[str] = []
+    sc_path = OUT_DIR / "scorecard.json"
+    if sc_path.exists():
+        story = json.loads(sc_path.read_text(encoding="utf-8")).get("story") or {}
+        if story.get("signal_ref"):
+            extra.append(str(story["signal_ref"]))
+    pubs = lead_pub_numbers(watchlist, extra)
+    console.print(f"[cyan]Reading {len(pubs)} TED notice XMLs (organisation-level contacts only)...[/cyan]")
+    res = enrich_notices(pubs, refresh=refresh)
+    details = load_details()
+    with_reason = sum(1 for p in pubs if details.get(p, {}).get("non_award_reason"))
+    with_unit = sum(1 for p in pubs if details.get(p, {}).get("buyer_unit", {}).get("name"))
+    console.print(f"  fetched {res['fetched']} new · {res['cached_total']} cached · {with_unit} with buyer unit · "
+                  f"{with_reason} with a non-award reason · {len(res['errors'])} errors")
+    for pub, err in list(res["errors"].items())[:5]:
+        console.print(f"  [yellow]{pub}: {err}[/yellow]")
+
+
 def local_maritime_demo_alert(agent_name: str) -> Dict[str, Any]:
     """Run the saved maritime persona filters locally, without claiming a cloud sweep."""
     profiles_path = OUT_DIR / "maritime_agents.json"
@@ -534,6 +556,8 @@ def main() -> None:
     p_serve = sub.add_parser("serve", help="Run local viewer + live /api/scan endpoint")
     p_serve.add_argument("--port", type=int, default=8765)
     p_serve.add_argument("--offline", action="store_true", help="Answer /api/scan from outputs/scan_cache only (no TED calls)")
+    p_enr = sub.add_parser("enrich-contacts", help="Parse failure reason + buyer contact unit from TED XML for every TED lead")
+    p_enr.add_argument("--refresh", action="store_true", help="Re-fetch notices already in outputs/notice_details.json")
     p_warm = sub.add_parser("warm-cache", help="Save live scans for the demo buyers to outputs/scan_cache")
     p_warm.add_argument("buyers", nargs="*", help="Buyer queries (default: the viewer's preset buyers)")
     p_mar = sub.add_parser("maritime", help="Inspect, sweep, or chat with the 24/7 Maritime watchdog agents")
@@ -553,6 +577,8 @@ def main() -> None:
         cmd_scan(args.buyer)
     elif args.cmd == "serve":
         cmd_serve(args.port, offline=args.offline)
+    elif args.cmd == "enrich-contacts":
+        cmd_enrich_contacts(refresh=args.refresh)
     elif args.cmd == "warm-cache":
         cmd_warm_cache(args.buyers or DEMO_BUYERS)
     elif args.cmd == "maritime":
