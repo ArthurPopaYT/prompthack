@@ -194,18 +194,20 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     <!-- TAB 3: EXPLICIT RULES -->
     <section id="panel-rules" class="tab-panel hidden">
       <div id="rules-tiers" class="space-y-6 mb-8"></div>
-      <h2 id="engine-rules-title" class="text-base font-semibold tracking-tight text-[#0F172A] mb-2">Engine rules (lift vs buyer baseline)</h2>
-      <p class="text-xs text-[#64748B] mb-3">Tiers combine rule role with dated out-of-time results. Hit rate appears beside the rule baseline and lift; sample size and confidence interval are in each rule. Rule totals can overlap.</p>
-      <div class="border border-slate-200 rounded-2xl overflow-hidden bg-white mb-6">
-        <div class="hidden md:grid grid-cols-12 gap-4 px-5 py-2.5 bg-[#F8FAFC] border-b border-slate-200 text-xs font-medium text-[#64748B]">
-          <div class="col-span-2">Rule</div>
-          <div class="col-span-5">Playbook name</div>
-          <div class="col-span-2 text-right">Hit / baseline</div>
-          <div class="col-span-1 text-right">Lift</div>
-          <div class="col-span-2 text-right">Median Lead</div>
+      <details class="border border-slate-200 rounded-2xl overflow-hidden bg-white mb-6">
+        <summary id="engine-rules-title" class="px-5 py-3.5 bg-[#F8FAFC] text-xs font-medium text-[#475569] cursor-pointer select-none">Original 8-stream engine numbers (lift vs buyer baseline, before placebo testing)</summary>
+        <div class="border-t border-slate-200">
+          <p class="px-5 py-2.5 text-xs text-[#64748B] bg-white border-b border-slate-200 mb-0">Shown for auditability only: badges below reflect the final placebo verdict from the scorecard above (e.g. PB-05 and PB-02 were rejected by placebo).</p>
+          <div class="hidden md:grid grid-cols-12 gap-4 px-5 py-2.5 bg-[#F8FAFC] border-b border-slate-200 text-xs font-medium text-[#64748B]">
+            <div class="col-span-2">Rule</div>
+            <div class="col-span-5">Playbook name</div>
+            <div class="col-span-2 text-right">Engine hit / base</div>
+            <div class="col-span-1 text-right">Engine lift</div>
+            <div class="col-span-2 text-right">Median Lead</div>
+          </div>
+          <div id="rules-rows" class="divide-y divide-slate-200"></div>
         </div>
-        <div id="rules-rows" class="divide-y divide-slate-200"></div>
-      </div>
+      </details>
 
       <div class="border border-slate-200 rounded-2xl overflow-hidden bg-white">
         <div class="px-5 py-3 bg-[#F8FAFC] border-b border-slate-200 flex items-center justify-between">
@@ -828,7 +830,17 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       el.querySelectorAll("button").forEach(b => b.addEventListener("click", () => onSelect(b.dataset.id)));
     }
 
-    // 2. Watchlist Single-Row Renderer
+    function placeboMeta(playbookId) {
+      const scRule = SCORECARD && (SCORECARD.rules || []).find(x => x.engine_rule === playbookId);
+      if (scRule) {
+        if (scRule.tier === "use") return { rank: 0, label: "Use · proven timing", cls: "bg-emerald-50 text-emerald-700 border-emerald-200", note: scRule.verdict };
+        if (scRule.tier === "who") return { rank: 1, label: "Who to watch", cls: "bg-amber-50 text-amber-700 border-amber-200", note: "Identifies active buyers, not exact tender month." };
+        if (scRule.tier === "not_proven") return { rank: 2, label: "Rejected by placebo", cls: "bg-slate-50 text-[#64748B] border-slate-200", note: `Placebo check rejected timing claim (${scRule.verdict}).` };
+      }
+      return { rank: 1, label: "Monitor", cls: "bg-slate-50 text-[#64748B] border-slate-200", note: "" };
+    }
+
+    // 2. Watchlist Single-Row Renderer (sorted by placebo tier: proven Use leads first, rejected last)
     function renderWatchlist() {
       buildChips("watch-chips", watchFilter, id => { watchFilter = id; watchShowAll = false; renderWatchlist(); });
       const q = document.getElementById("watch-search").value.trim().toLowerCase();
@@ -836,7 +848,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         if (watchFilter !== "ALL" && w.playbook_id !== watchFilter) return false;
         if (!q) return true;
         return (w.buyer_name + " " + (w.signal_short || w.signal_title) + " " + (w.category_short || "") + " " + w.country).toLowerCase().includes(q);
-      });
+      }).sort((a, b) => (placeboMeta(a.playbook_id).rank - placeboMeta(b.playbook_id).rank) || String(b.signal_date || "").localeCompare(String(a.signal_date || "")));
 
       const shown = watchShowAll ? filtered : filtered.slice(0, 12);
       const rowsEl = document.getElementById("watch-rows");
@@ -845,11 +857,12 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       } else {
         rowsEl.innerHTML = shown.map(w => {
           const idx = WATCHLIST.indexOf(w);
+          const pm = placeboMeta(w.playbook_id);
           return `
           <button type="button" onclick="openWatchModal(${idx})" class="w-full text-left px-5 py-3.5 hover:bg-[#F8FAFC] transition-colors grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-4 items-center">
             <div class="md:col-span-3 min-w-0">
               <div class="text-sm font-medium text-[#0F172A] truncate">${esc(w.buyer_name)}</div>
-              <div class="text-xs text-[#64748B] whitespace-nowrap">${esc(w.country)} · ${esc(w.stream_label || w.playbook_id)}</div>
+              <div class="flex flex-wrap items-center gap-1.5 mt-0.5 text-xs text-[#64748B]"><span class="whitespace-nowrap">${esc(w.country)} · ${esc(w.stream_label || w.playbook_id)}</span><span class="text-[10px] font-medium border rounded px-1.5 py-0 whitespace-nowrap ${pm.cls}">${esc(pm.label)}</span></div>
             </div>
             <div class="md:col-span-5 min-w-0">
               <div class="text-sm text-[#334155] truncate">${esc(w.signal_short || w.signal_title)}</div>
@@ -920,15 +933,15 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     window.showAllProof = () => { proofShowAll = true; renderProofs(); };
     document.getElementById("proof-search").addEventListener("input", renderProofs);
 
-    // 4. Rules Table Renderer
+    // 4. Rules Table Renderer (collapsed audit view; badges synced to placebo scorecard)
     function renderRules() {
-      const tierOrder = {"Lead now": 0, "Who to watch": 1, "Monitor": 2, "Tested, not promoted": 3};
-      const orderedRules = [...RULES].sort((a, b) => (tierOrder[a.tier] ?? 4) - (tierOrder[b.tier] ?? 4) || a.playbook_id.localeCompare(b.playbook_id));
+      const orderedRules = [...RULES].sort((a, b) => (placeboMeta(a.playbook_id).rank - placeboMeta(b.playbook_id).rank) || a.playbook_id.localeCompare(b.playbook_id));
       document.getElementById("rules-rows").innerHTML = orderedRules.map(r => {
         const idx = RULES.indexOf(r);
+        const pm = placeboMeta(r.playbook_id);
         return `
         <button type="button" onclick="openRuleModal(${idx})" class="w-full text-left px-5 py-3.5 hover:bg-[#F8FAFC] transition-colors grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-4 items-center">
-          <div class="md:col-span-2"><div class="text-xs font-semibold text-[#0F172A] whitespace-nowrap">${esc(r.playbook_id)}</div><span class="inline-flex mt-1 text-[10px] font-medium rounded-full px-2 py-0.5 ${r.tier === "Lead now" ? "bg-emerald-100 text-emerald-900" : r.tier === "Who to watch" ? "bg-blue-100 text-blue-900" : r.tier === "Monitor" ? "bg-amber-100 text-amber-900" : "bg-slate-100 text-slate-700"}">${esc(r.tier || "Monitor")}</span></div>
+          <div class="md:col-span-2"><div class="text-xs font-semibold text-[#0F172A] whitespace-nowrap">${esc(r.playbook_id)}</div><span class="inline-flex mt-1 text-[10px] font-medium border rounded px-1.5 py-0.5 whitespace-nowrap ${pm.cls}">${esc(pm.label)}</span></div>
           <div class="md:col-span-5 text-sm font-medium text-[#0F172A] truncate">${esc(r.name)}</div>
           <div class="md:col-span-2 md:text-right text-sm text-[#334155] whitespace-nowrap">${(r.test_precision * 100).toFixed(1)}% <span class="text-xs text-[#64748B]">(${r.test_hits}/${r.test_n}; base ${(r.baseline_rate * 100).toFixed(1)}%)</span></div>
           <div class="md:col-span-1 md:text-right text-sm font-semibold text-[#0F172A] whitespace-nowrap">${r.lift}×</div>
@@ -1035,7 +1048,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     function renderTiers() {
       const el = document.getElementById("rules-tiers");
       if (!SCORECARD) { el.innerHTML = ""; return; }
-      document.getElementById("engine-rules-title").textContent = "Engine rules, original numbers (lift vs buyer baseline, before the placebo check)";
+      document.getElementById("engine-rules-title").textContent = "Original 8-stream engine numbers (lift vs buyer baseline, before placebo testing — click to expand)";
       el.innerHTML = TIERS.map(([tier, title, sub]) => {
         const rs = SCORECARD.rules.filter(r => r.tier === tier);
         if (!rs.length) return "";
@@ -1114,7 +1127,8 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     window.openWatchModal = function(idx) {
       const w = WATCHLIST[idx];
       const pb = w.supplier_playbook || {};
-      document.getElementById("modal-meta").textContent = `${w.playbook_id} · ${w.buyer_name} (${w.country}) · ${fmtWindow(w.expected_window_start, w.expected_window_end)}`;
+      const pm = placeboMeta(w.playbook_id);
+      document.getElementById("modal-meta").textContent = `${w.playbook_id} · ${pm.label} · ${w.buyer_name} (${w.country}) · ${fmtWindow(w.expected_window_start, w.expected_window_end)}`;
       document.getElementById("modal-title").textContent = w.category_short || w.predicted_category;
       const whyList = (w.why_flagged || []).map(x => `<li>• ${esc(x)}</li>`).join("");
       const actList = (pb.action_steps || []).map(x => `<li>✓ ${esc(x)}</li>`).join("");
@@ -1166,10 +1180,11 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     window.openRuleModal = function(idx) {
       const r = RULES[idx];
       const ci = r.ci_95 || [0, 0];
+      const pm = placeboMeta(r.playbook_id);
       document.getElementById("modal-meta").textContent = `${r.playbook_id} · ${r.category}`;
       document.getElementById("modal-title").textContent = r.name;
       document.getElementById("modal-body").innerHTML = `
-        <div class="border border-slate-200 rounded-xl p-3 bg-[#F8FAFC]"><span class="font-semibold text-[#0F172A]">${esc(r.tier || "Monitor")}</span><p class="text-xs mt-1 mb-0">${esc(r.tier_reason || "Tier pending evidence review.")}</p></div>
+        <div class="border border-slate-200 rounded-xl p-3 bg-[#F8FAFC]"><span class="font-semibold text-[#0F172A]">Placebo verdict: ${esc(pm.label)}</span><p class="text-xs mt-1 mb-0">${esc(pm.note || r.tier_reason || "Original engine metric shown below for comparison.")}</p></div>
         <div class="bg-[#F8FAFC] border border-slate-200 rounded-xl p-3.5 text-xs font-mono text-[#0F172A]">${esc(r.trigger_formula)}</div>
         <p class="mb-0">${esc(r.causal_mechanism)}</p>
         <div class="pt-3 border-t border-slate-200 flex flex-wrap gap-6 text-xs text-[#475569]">
@@ -1447,13 +1462,18 @@ def viewer_input_paths() -> List[Path]:
 
 
 def viewer_input_fingerprint() -> str:
+    """Line-ending-normalized SHA-256 across text inputs so Windows (CRLF) and macOS/Linux (LF) match."""
+    text_exts = {".py", ".css", ".json", ".csv", ".md", ".txt", ".html", ".js"}
     digest = hashlib.sha256()
     for path in viewer_input_paths():
         digest.update(path.relative_to(ROOT_DIR).as_posix().encode("utf-8"))
         digest.update(b"\0")
-        with path.open("rb") as fh:
-            for chunk in iter(lambda: fh.read(1024 * 1024), b""):
-                digest.update(chunk)
+        if path.suffix.lower() in text_exts:
+            digest.update(path.read_bytes().replace(b"\r\n", b"\n"))
+        else:
+            with path.open("rb") as fh:
+                for chunk in iter(lambda: fh.read(1024 * 1024), b""):
+                    digest.update(chunk)
         digest.update(b"\0")
     return digest.hexdigest()
 

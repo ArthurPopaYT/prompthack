@@ -11,7 +11,7 @@ Verify character count before pasting (`Description` limit is **5,000 characters
 
 ## One-line pitch
 
-Spot EU public purchases months before the tender drops using placebo-tested public signals, dated TED proofs, and compliant Article 40 briefs.
+Spot public purchases months before the tender drops: placebo-tested public signals, dated TED proofs and Article 40 briefs.
 
 ---
 
