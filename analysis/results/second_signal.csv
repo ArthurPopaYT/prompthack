@@ -1,0 +1,8 @@
+group,awards,lift_near,hits_near,lift_far
+no renewal option (0),1201,1.1,16,0.88
+has renewal option (1+),5667,1.05,175,0.91
+renewal not stated,5234,1.34,309,0.9
+not a framework,5856,1.3,339,0.97
+framework agreement,6000,1.05,142,0.81
+"services, no option",303,1.52,4,0.68
+"services, option",2094,0.95,76,0.98

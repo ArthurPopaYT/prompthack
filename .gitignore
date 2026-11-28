@@ -10,3 +10,10 @@ wheels/
 .venv
 .env
 data/hf/
+
+# analysis: raw TED pulls and intermediates are rebuilt by the scripts
+analysis/raw/
+analysis/*.parquet
+analysis/*.pkl
+analysis/*.txt
+analysis/*.csv

@@ -36,3 +36,9 @@ uv run python radar.py maritime --chat "Which Finnish buyers have open 2027 lead
 # 5. Re-run rule discovery, chronological backtesting & rebuild viewer/index.html
 uv run python radar.py build
 ```
+
+---
+
+## Evidence: placebo and held-out backtests
+
+[`analysis/`](analysis/README.md) puts 18 public signals through the same explicit tests: a placebo baseline, a held-out split and dated TED cases. Three predict tenders: **a procedure closed with no winner is re-run within 9 months 4.8x as often as an awarded one** (the same idea as PB-08), insurance contract end dates (2.75x), and reforms that create or merge a buyer. `analysis/results/cancel_radar_now.csv` lists 1,208 open no-winner procedures from May–Nov 2026.

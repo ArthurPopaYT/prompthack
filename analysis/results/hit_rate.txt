@@ -1,0 +1,17 @@
+all                              n= 3333  hit= 209  rate=6.3%
+66 insurance/finance             n=   47  hit=  10  rate=21.3%
+66 single-bid                    n=    5  hit=   2  rate=40.0%
+single-bid, all categories       n=  281  hit=  15  rate=5.3%
+45 construction                  n=  460  hit=  44  rate=9.6%
+
+insurance ends by month: {1: 2, 2: 7, 3: 5, 4: 1, 6: 1, 7: 1, 8: 1, 9: 1, 10: 1, 11: 1, 12: 26}
+insurance misses (sample):
+                            buyer                                                                                                                                                title predicted_end  bids
+           Vestland fylkeskommune                                              Norway – Financial and insurance services – Management of VLFK ́s debt portfolio - consultancy services    2025-12-31   NaN
+Stockholmsregionens Försäkring AB                                                                                                     Sweden – Reinsurance services – Reinsurance 2024    2024-12-31   NaN
+       I/S Amager Ressourcecenter                         Denmark – Insurance services – I/S Amager Ressourcecenter - Bekendtgørelse af indgåede kontrakter for arbjedsskadeforsikring    2025-12-08   4.0
+               Göteborg Energi AB                                                        Sweden – Contractor's all-risk insurance services – Försäkringsupphandling Göteborg Energi AB    2026-02-28   NaN
+              Port of Aalborg A/S                                  Denmark – Insurance services – Bekendtgørelse om indgået kontrakt - Netbankindbrudsforsikring - Port of Aalborg A/S    2024-12-28   2.0
+              Port of Aalborg A/S                                            Denmark – Insurance services – Bekendtgørelse om indgået kontrakt - Cyberforsikring - Port of Aalborg A/S    2024-12-28   1.0
+                   Danmarks Radio           Denmark – Liability insurance services – Danmarks Radio - Direktions- og bestyrelsesansvarsforsikring - Bekendtgørelse om indgået kontrakt    2024-12-27   2.0
+               Region Hovedstaden Denmark – Insurance services – Region Hovedstaden - Property Insurance Procurement (Contract award notice for Voluntary ex ante transparency notice)    2024-12-28   4.0
