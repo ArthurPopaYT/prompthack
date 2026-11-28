@@ -13,8 +13,8 @@
     "predicted_category": "CPV 33 (Medical, imaging & hospital devices)",
     "expected_window_start": "2027-02-18",
     "expected_window_end": "2027-11-20",
-    "expected_lead_days": 136,
-    "historical_lift": 8.57,
+    "expected_lead_days": 124,
+    "historical_lift": 10.55,
     "why_flagged": [
       "University of Oulu received EUR 1,861,200 EU grant (SATERN) on 2026-11-20 requiring health-ehr-fhir.",
       "Public universities & hospitals must competitively tender grant-funded equipment/compute above EU thresholds; no matching tender published yet as of 2026-11-28."
@@ -48,8 +48,8 @@
     "predicted_category": "CPV 72 (IT services: consulting, software dev & cloud)",
     "expected_window_start": "2027-01-23",
     "expected_window_end": "2027-09-20",
-    "expected_lead_days": 136,
-    "historical_lift": 1.56,
+    "expected_lead_days": 87,
+    "historical_lift": 2.06,
     "why_flagged": [
       "PagoPA S.p.A. initialized public application repository 'pagopa/dp-GPD-pagopa-by-the-numbers' on 2026-11-24 (Python, domain: payments-einvoicing).",
       "Internal PoCs and sandboxes precede external development/maintenance tenders; no matching TED call published as of 2026-11-28."
@@ -83,8 +83,8 @@
     "predicted_category": "CPV 32 (Radio, telecom & AV equipment)",
     "expected_window_start": "2027-01-11",
     "expected_window_end": "2027-07-25",
-    "expected_lead_days": 73,
-    "historical_lift": 7.0,
+    "expected_lead_days": 57,
+    "historical_lift": 5.5,
     "why_flagged": [
       "Trafikverket posted 'Underhållsingenjör Bana till Sydöstra Regionen' on 2026-11-27 (concepts: construction-campus-renovation, mobility-transit-ticketing).",
       "Project leads and system architects typically scope external procurement within 1–6 months; no matching TED tender dropped yet as of 2026-11-28."
@@ -105,41 +105,6 @@
     "category_short": "Telecom & AV"
   },
   {
-    "watch_id": "LIVE-PB07-HANKE-STM088:00/2026",
-    "playbook_id": "PB-07",
-    "playbook_name": "Pre-Market RFI / Ministry Mandate -> TED",
-    "country": "FIN",
-    "buyer_name": "Finnish Institute for Health and Welfare (THL)",
-    "signal_date": "2027-01-01",
-    "signal_title": "[STM088:00/2026] Työllisyysrahaston hallintoneuvosto",
-    "signal_source": "Hankeikkuna (STM088:00/2026)",
-    "signal_url": "https://valtioneuvosto.fi/hanke?tunnus=STM088:00/2026",
-    "predicted_cpv": "48000000",
-    "predicted_category": "CPV 48 (Software packages & information systems)",
-    "expected_window_start": "2027-04-01",
-    "expected_window_end": "2028-01-01",
-    "expected_lead_days": 150,
-    "historical_lift": 5.74,
-    "why_flagged": [
-      "Finnish Ministry (STM) launched project mandate STM088:00/2026 on 2027-01-01, mapping to Finnish Institute for Health and Welfare (THL).",
-      "Policy & digitalisation mandates precede executing-agency TED tenders; no matching call published yet as of 2026-11-28."
-    ],
-    "supplier_playbook": {
-      "strategy_name": "Ministry Mandate Early Consultation",
-      "why_winnable": "The Finnish Government formally launched project mandate STM088:00/2026: Työllisyysrahaston hallintoneuvosto, requiring Finnish Institute for Health and Welfare (THL) to implement new digital/sector infrastructure.",
-      "eu_legal_basis": "EU Directive 2014/24/EU Art. 40 (Preliminary Market Consultations)",
-      "recommended_lead_days": "90–300 days before tender publication",
-      "action_steps": [
-        "Immediate: Pull the official Valtioneuvosto project timeline and working-group members from the Hankeikkuna record.",
-        "90–180 days pre-tender: Join public stakeholder hearings and submit Art. 40 technical capability briefs on interoperability and delivery risk.",
-        "Bid prep: Align reference projects and Finnish/EU security certifications to the mandate's target CPV 48 (Software packages & information systems) scope."
-      ]
-    },
-    "stream_label": "Policy & RFI",
-    "signal_short": "[STM088:00/2026] Työllisyysrahaston hallintoneuvosto",
-    "category_short": "Software Systems"
-  },
-  {
     "watch_id": "LIVE-PB08-269339-2026",
     "playbook_id": "PB-08",
     "playbook_name": "0-Bid Failed Tender -> Revised Re-Drop",
@@ -147,14 +112,15 @@
     "buyer_name": "Finnish Institute for Health and Welfare (THL)",
     "signal_date": "2026-04-20",
     "signal_title": "0-Bid Failed Tender (269339-2026): Finland – Medical equipments, pharmaceuticals and personal care products – Laboratorio- ja terveydenhuoltotarvikkeiden kilpailutus 2025-2027 (2028-2029)",
+    "signal_description": "Osa-alueen hankinnan kohteena lähetystarvikkeet. Tarkemmat tiedot tuotteista ja osa-alueen vaatimuksista on kuvattu tarjouspyynnön liitteessä 1 Tuotteet ja hintalomake. Osa-alueen 1 hankintojen arvo vuosittain on arviolta 2 500 euroa (alv 0%). Tämä on arvio, joka ei sido hankintayksikköä. Hankintasopimukseen ei sisälly määräostovelvoitetta, vaan tuotteita tullaan sopimuskaudella hankkimaan Hankintayksikön tarpeen mukaan. Hankinnat voivat vuosittain kasvaa tai vähentyä toiminnan muuttumisen myötä. | Osa-alueen hankinnan kohteena Letkut, silikoni ja PVC. Tarkemmat tiedot tuotteista ja osa-alueen vaatimuksista on kuvattu tarjouspyynnön liitteessä 1 Tuotteet ja hintalomake. Osa-alueen 2 hankintojen arvo vuosittain on arviolta 2 000 euroa (alv 0%). Tämä on arvio, joka ei sido hankintayksikköä. Hankintasopimukseen ei sisälly määräostovelvoitetta, vaan tuotteita tullaan sopimuskaudella hankkimaan Hankintayksikön tarpeen mukaan. Hankinnat voivat vuosittain kasvaa tai vähentyä toiminnan muuttumisen myötä. | Osa-alueen hankinnan kohteena Riskijäteastiat. Tarkemmat tiedot tuotteista ja osa-alueen vaatimuksista on kuvattu tarjouspyynnön liitteessä 1 Tuotteet ja hintalomake. Osa-alueen 3 hankintojen arvo vuosittain on arviolta 10 000 euroa (alv 0%). Tämä on arvio, joka ei sido hankintayksikköä. Hankintasopimukseen ei sisälly määräostovelvoitetta, vaan tuotteita tullaan sopimuskaudella hankkimaan Hankintayksikön tarpeen mukaan. Hankinnat voivat vuosittain kasvaa tai vähentyä toiminnan muuttumisen myötä. | Osa-alueen hankinnan kohteena Pakastusrasia, pahvia Tarkemmat tiedot tuotteista ja osa-alueen vaatimuksista on kuvattu tarjouspyynnön liitteessä 1 Tuotteet ja hintalomake. Osa-alueen 4 hankintojen arvo vuosittain on arviolta 25 000 euroa (alv 0%). Tämä on arvio, joka ei sido hankintayksikköä. Hankintasopimukseen ei sisälly määräostovelvoitetta, vaan tuotteita tullaan sopimuskaudella hankkimaan Hankintayksikön tarpeen mukaan. Hankinnat voivat vuosittain kasvaa tai vähentyä toimin",
     "signal_source": "TED 0-Bid Result (269339-2026)",
     "signal_url": "https://ted.europa.eu/en/notice/-/detail/269339-2026",
     "predicted_cpv": "33000000",
     "predicted_category": "CPV 33 (Medical, imaging & hospital devices)",
     "expected_window_start": "2026-11-28",
     "expected_window_end": "2027-01-15",
-    "expected_lead_days": 48,
-    "historical_lift": 4.33,
+    "expected_lead_days": 58,
+    "historical_lift": 4.5,
     "why_flagged": [
       "Finnish Institute for Health and Welfare (THL)'s tender (269339-2026) closed on 2026-04-20 with ZERO bids — urgent unfilled demand with zero incumbent.",
       "No replacement call has dropped yet as of 2026-11-28; buyers actively revise specs via Art. 40 dialogue after a 0-bid failure."
@@ -189,7 +155,7 @@
     "expected_window_start": "2027-02-01",
     "expected_window_end": "2027-06-01",
     "expected_lead_days": 138,
-    "historical_lift": 7.35,
+    "historical_lift": 8.4,
     "why_flagged": [
       "Current contract (425668-2025, EUR 190,000,000) received ONLY 1 BID when awarded to Crayon AS and expires on 2027-07-01 (215 days from today).",
       "No replacement call has dropped yet — prime window for EU Art. 40 market consultation to break single-vendor lock-in."
@@ -224,8 +190,8 @@
     "predicted_category": "CPV 73 (R&D and research consultancy services)",
     "expected_window_start": "2026-11-28",
     "expected_window_end": "2027-01-31",
-    "expected_lead_days": 84,
-    "historical_lift": 2.13,
+    "expected_lead_days": 79,
+    "historical_lift": 1.73,
     "why_flagged": [
       "Technical University of Denmark (DTU) published a VEAT Sole-Source Bridge (veat) on 2026-05-06 (310830-2026) in CPV 73 (R&D and research consultancy services).",
       "No replacement competitive tender has dropped yet as of 2026-11-28; EU Art. 72 modification caps restrict further non-competed extensions."
@@ -294,8 +260,8 @@
     "predicted_category": "CPV 09 (Energy, fuels & electricity)",
     "expected_window_start": "2027-02-18",
     "expected_window_end": "2027-11-20",
-    "expected_lead_days": 136,
-    "historical_lift": 8.57,
+    "expected_lead_days": 124,
+    "historical_lift": 10.55,
     "why_flagged": [
       "Technical University of Denmark (DTU) received EUR 1,499,169 EU grant (SHECO2) on 2026-11-20 requiring energy-hydrogen-battery.",
       "Public universities & hospitals must competitively tender grant-funded equipment/compute above EU thresholds; no matching tender published yet as of 2026-11-28."
@@ -329,8 +295,8 @@
     "predicted_category": "CPV 72 (IT services: consulting, software dev & cloud)",
     "expected_window_start": "2027-01-04",
     "expected_window_end": "2027-09-01",
-    "expected_lead_days": 136,
-    "historical_lift": 1.56,
+    "expected_lead_days": 87,
+    "historical_lift": 2.06,
     "why_flagged": [
       "PagoPA S.p.A. initialized public application repository 'pagopa/pagopa-nodo-observability' on 2026-11-05 (Cloud/Web, domain: payments-einvoicing).",
       "Internal PoCs and sandboxes precede external development/maintenance tenders; no matching TED call published as of 2026-11-28."
@@ -364,8 +330,8 @@
     "predicted_category": "CPV 32 (Radio, telecom & AV equipment)",
     "expected_window_start": "2027-01-11",
     "expected_window_end": "2027-07-25",
-    "expected_lead_days": 73,
-    "historical_lift": 7.0,
+    "expected_lead_days": 57,
+    "historical_lift": 5.5,
     "why_flagged": [
       "Trafikverket posted 'Kvalitetsansvarig Testledare för komplexa järnvägssystem' on 2026-11-27 (concepts: mobility-transit-ticketing).",
       "Project leads and system architects typically scope external procurement within 1–6 months; no matching TED tender dropped yet as of 2026-11-28."
@@ -400,7 +366,7 @@
     "expected_window_start": "2027-02-16",
     "expected_window_end": "2027-11-18",
     "expected_lead_days": 150,
-    "historical_lift": 5.74,
+    "historical_lift": 6.12,
     "why_flagged": [
       "Finnish Ministry (VM) launched project mandate VM136:00/2026 on 2026-11-18, mapping to Digital & Population Data Services Agency (DVV).",
       "Policy & digitalisation mandates precede executing-agency TED tenders; no matching call published yet as of 2026-11-28."
@@ -428,14 +394,15 @@
     "buyer_name": "City of Helsinki",
     "signal_date": "2026-04-28",
     "signal_title": "0-Bid Failed Tender (291675-2026): Finland – Restaurant and food-serving services – Tietokujan lisätilan ravintolapalvelujen suorahankinta lukuvuodelle 2026-2027",
+    "signal_description": "Munkkivuoren ala-aste, Munkkiniemen ala-aste, Hoplaxskolan sekä Päiväkoti Ruusun ja Hoplaxskolanin esikoulut tarvitsevat lisätiloja tilapäisesti. Tilapäiset tilat on järjestetty yksiköiden käyttöön vuokraamaalla lisätila osoitteesta Tietokuja 2/Laajalahdentie 23. Lisätilatarve jatkuu edellisten lukuvuosien 2021-2022, 2022-2023, 2023-2024 sekä 2024-2026 jälkeen elokuusta 2026 lähtien yhden (1) vuoden ajan. Ravintolapalveluja käyttävät koulujen, lukioiden ja 2. asteen ammatillisen oppilaitoksen oppilaat. Lisäksi tiloissa ruokailevat päiväkotien ja esikouluryhmien lapset. Kiinteistössä toimii Compass Group Finland Oy:n ylläpitämä lounasravintola. Compass Group Finland Oy:n kanssa on neuvoteltu ruokapalvelujen tarjoamisesta kiinteistöön siirtyville oppilaille ja lapsille. Hankittava palvelu on hankintalain liitteen E mukainen ravintola- ja tarjoilupalvelu (CPV 55300000-3). Nyt tehtävän suorahankinnan arvonlisäveroton kokonaisarvo yhdelle (1) lukuvuodelle on noin 350 000 euroa. Hankintalain 40 § 1 mom. 2 kohdan mukaisesti hankintayksikkö voi valita suorahankinnan, jos teknisestä tai yksinoikeuden suojaamiseen liittyvästä syystä vain tietty toimittaja voi toteuttaa hankinnan. Lisäedellytyksenä on, että järkeviä vaihtoehtoisia tai korvaavia ratkaisuja ei ole eikä kilpailun puuttuminen johdu hankinnan ehtojen keinotekoisesta kaventamisesta.",
     "signal_source": "TED 0-Bid Result (291675-2026)",
     "signal_url": "https://ted.europa.eu/en/notice/-/detail/291675-2026",
     "predicted_cpv": "55300000",
     "predicted_category": "CPV 55 (Hotel, restaurant & canteen services)",
     "expected_window_start": "2026-11-28",
     "expected_window_end": "2027-01-23",
-    "expected_lead_days": 48,
-    "historical_lift": 4.33,
+    "expected_lead_days": 58,
+    "historical_lift": 4.5,
     "why_flagged": [
       "City of Helsinki's tender (291675-2026) closed on 2026-04-28 with ZERO bids — urgent unfilled demand with zero incumbent.",
       "No replacement call has dropped yet as of 2026-11-28; buyers actively revise specs via Art. 40 dialogue after a 0-bid failure."
@@ -470,7 +437,7 @@
     "expected_window_start": "2027-04-04",
     "expected_window_end": "2027-08-02",
     "expected_lead_days": 200,
-    "historical_lift": 7.35,
+    "historical_lift": 8.4,
     "why_flagged": [
       "Current contract (438987-2025, EUR 150,000,000) received ONLY 1 BID when awarded to Atea Sverige AB and expires on 2027-09-01 (277 days from today).",
       "No replacement call has dropped yet — prime window for EU Art. 40 market consultation to break single-vendor lock-in."
@@ -505,8 +472,8 @@
     "predicted_category": "CPV 48 (Software packages & information systems)",
     "expected_window_start": "2026-11-28",
     "expected_window_end": "2027-02-02",
-    "expected_lead_days": 84,
-    "historical_lift": 2.13,
+    "expected_lead_days": 79,
+    "historical_lift": 1.73,
     "why_flagged": [
       "Fintraffic / Finnish Transport Infrastructure published a VEAT Sole-Source Bridge (veat) on 2026-05-08 (319026-2026) in CPV 48 (Software packages & information systems).",
       "No replacement competitive tender has dropped yet as of 2026-11-28; EU Art. 72 modification caps restrict further non-competed extensions."
@@ -575,8 +542,8 @@
     "predicted_category": "CPV 32 (Radio, telecom & AV equipment)",
     "expected_window_start": "2027-02-18",
     "expected_window_end": "2027-11-20",
-    "expected_lead_days": 136,
-    "historical_lift": 8.57,
+    "expected_lead_days": 124,
+    "historical_lift": 10.55,
     "why_flagged": [
       "Technical University of Denmark (DTU) received EUR 1,499,999 EU grant (NEXUS) on 2026-11-20 requiring autonomous-robotics-drones.",
       "Public universities & hospitals must competitively tender grant-funded equipment/compute above EU thresholds; no matching tender published yet as of 2026-11-28."
@@ -610,8 +577,8 @@
     "predicted_category": "CPV 72 (IT services: consulting, software dev & cloud)",
     "expected_window_start": "2026-11-28",
     "expected_window_end": "2027-07-11",
-    "expected_lead_days": 136,
-    "historical_lift": 1.56,
+    "expected_lead_days": 87,
+    "historical_lift": 2.06,
     "why_flagged": [
       "City of Helsinki initialized public application repository 'City-of-Helsinki/vety-guardian-portal-front' on 2026-09-14 (TypeScript, domain: energy-hydrogen-battery).",
       "Internal PoCs and sandboxes precede external development/maintenance tenders; no matching TED call published as of 2026-11-28."
@@ -645,8 +612,8 @@
     "predicted_category": "CPV 48 (Software packages & information systems)",
     "expected_window_start": "2027-01-09",
     "expected_window_end": "2027-07-23",
-    "expected_lead_days": 73,
-    "historical_lift": 7.0,
+    "expected_lead_days": 57,
+    "historical_lift": 5.5,
     "why_flagged": [
       "Arbetsförmedlingen (Swedish Public Employment Service) posted 'Arbetsförmedlingen söker lösningsarkitekt inom ServiceNow' on 2026-11-25 (concepts: employment-welfare-case).",
       "Project leads and system architects typically scope external procurement within 1–6 months; no matching TED tender dropped yet as of 2026-11-28."
@@ -681,7 +648,7 @@
     "expected_window_start": "2027-02-14",
     "expected_window_end": "2027-11-16",
     "expected_lead_days": 150,
-    "historical_lift": 5.74,
+    "historical_lift": 6.12,
     "why_flagged": [
       "Finnish Ministry (OKM) launched project mandate OKM045:00/2026 on 2026-11-16, mapping to Finnish National Agency for Education (OPH).",
       "Policy & digitalisation mandates precede executing-agency TED tenders; no matching call published yet as of 2026-11-28."
@@ -709,14 +676,15 @@
     "buyer_name": "Region Stockholm",
     "signal_date": "2026-05-28",
     "signal_title": "0-Bid Failed Tender (364562-2026): Sweden – Accumulators, primary cells and primary batteries – Batterier SLL145",
+    "signal_description": "Upphandlingen utgör en ramavtalsupphandling  som avser Batterier för Region Stockholm och avropsberättigade nämnder och bolag.   Upphandlingen är uppdelad i två (2) anbudsområden: Anbudsområde 1 Primärbatterier (engångsbatterier), Sekundärbatterier (flergångsbatterier), Laddare. Anbudsområde 2 Knappcellsbatterier (zink-luft) som MTP. | Upphandlingen utgör en ramavtalsupphandling  som avser Batterier för Region Stockholm och avropsberättigade nämnder och bolag.   Upphandlingen är uppdelad i två (2) anbudsområden: Anbudsområde 1 Primärbatterier (engångsbatterier), Sekundärbatterier (flergångsbatterier), Laddare. Anbudsområde 2 Knappcellsbatterier (zink-luft) som MTP.",
     "signal_source": "TED 0-Bid Result (364562-2026)",
     "signal_url": "https://ted.europa.eu/en/notice/-/detail/364562-2026",
     "predicted_cpv": "31400000",
     "predicted_category": "CPV 31 (Electrical machinery & apparatus)",
     "expected_window_start": "2026-11-28",
     "expected_window_end": "2027-02-22",
-    "expected_lead_days": 48,
-    "historical_lift": 4.33,
+    "expected_lead_days": 58,
+    "historical_lift": 4.5,
     "why_flagged": [
       "Region Stockholm's tender (364562-2026) closed on 2026-05-28 with ZERO bids — urgent unfilled demand with zero incumbent.",
       "No replacement call has dropped yet as of 2026-11-28; buyers actively revise specs via Art. 40 dialogue after a 0-bid failure."
@@ -751,7 +719,7 @@
     "expected_window_start": "2027-01-01",
     "expected_window_end": "2027-05-01",
     "expected_lead_days": 107,
-    "historical_lift": 7.35,
+    "historical_lift": 8.4,
     "why_flagged": [
       "Current contract (15341-2025, EUR 102,890,400) received ONLY 1 BID when awarded to Junge Byg A/S and expires on 2027-05-31 (184 days from today).",
       "No replacement call has dropped yet — prime window for EU Art. 40 market consultation to break single-vendor lock-in."
@@ -786,8 +754,8 @@
     "predicted_category": "CPV 22 (Printed matter & publishing)",
     "expected_window_start": "2026-11-28",
     "expected_window_end": "2027-02-26",
-    "expected_lead_days": 84,
-    "historical_lift": 2.13,
+    "expected_lead_days": 79,
+    "historical_lift": 1.73,
     "why_flagged": [
       "Technical University of Denmark (DTU) published a VEAT Sole-Source Bridge (veat) on 2026-06-01 (371035-2026) in CPV 22 (Printed matter & publishing).",
       "No replacement competitive tender has dropped yet as of 2026-11-28; EU Art. 72 modification caps restrict further non-competed extensions."
@@ -856,8 +824,8 @@
     "predicted_category": "CPV 32 (Radio, telecom & AV equipment)",
     "expected_window_start": "2027-02-18",
     "expected_window_end": "2027-11-20",
-    "expected_lead_days": 136,
-    "historical_lift": 8.57,
+    "expected_lead_days": 124,
+    "historical_lift": 10.55,
     "why_flagged": [
       "TU Delft received EUR 1,625,851 EU grant (Tactile Flight) on 2026-11-20 requiring autonomous-robotics-drones.",
       "Public universities & hospitals must competitively tender grant-funded equipment/compute above EU thresholds; no matching tender published yet as of 2026-11-28."
@@ -892,7 +860,7 @@
     "expected_window_start": "2027-02-07",
     "expected_window_end": "2027-11-09",
     "expected_lead_days": 150,
-    "historical_lift": 5.74,
+    "historical_lift": 6.12,
     "why_flagged": [
       "Finnish Ministry (STM) launched project mandate STM095:00/2026 on 2026-11-09, mapping to Finnish Institute for Health and Welfare (THL).",
       "Policy & digitalisation mandates precede executing-agency TED tenders; no matching call published yet as of 2026-11-28."
@@ -920,14 +888,15 @@
     "buyer_name": "City of Helsinki",
     "signal_date": "2026-06-03",
     "signal_title": "0-Bid Failed Tender (379611-2026): Finland – Paving stones – Karamzininranta, kivienhankinta",
+    "signal_description": "Heilsingin kaupungin kaupunkiympäristön toimialan Yleiset alueet -palvelu hankkii Karamzinin-kadun rakentamisurakan kivet tilaajahankintana. Hankittavien kivien määrän arvioidaan olevan 3475 m2. Suunnitelmissa esitetyt määrät eivät ole tilaajaa sitovia. Kivien lopullinen toimitettava määrä selviää urakassa tapahtuvien välitarkastusten perusteella. Hankittavat kivilajien yksikkömäärät ja lajit ovat kuvattu tarjouspyynnön liitteellä \"Karamzininranta_vaihe 1 kivet\" Rakennuttaja on Helsingin kaupungin kaupunkiympäristön toimialan Yleiset alueet -palvelu, joka toimii myös JYSE sopimusehdot mukaisena tilaajana. Kivienhankinta tapahtuu \"Karamzininranta-kadun uudistus pääurakoitsijan\" kotiinkutsumana, tämä urakka julkaistaan kivihankinnan jälkeen. Kivien toimitusaika tilauksesta \"kotiinkutsusta\" on viikko (1 vko). Pääurakoitsija antaa toimittajalle ennakkotietoa tulevista toimituksista. Toimituserät toimitetaan toimitusehdolla: DPU Delivered at Place Unloaded – Toimitettuna ajoneuvosta purettuna. Työmaa toteutetaan kokonaisuudessaan vähäpäästöisenä työmaana, jonka seurauksena kivien hankinnassa on käytössä päästölaskuri liite \"Karamzininrannan päästölaskuri\", johon tarjoajat täyttävät kohdan \"Urakoitsija täyttää\" tiedot. Taulukko laskee päästöt kivitonnia kohden kg CO2ekv./ t kiveä. Maksimipäästöarvo on 240 kg CO2ekv./ t kiveä) Kivien toimittajaksi valitaan sähköisessä huutokaupassa kokonaistaloudellisesti edullisimman tarjouksen antanut tarjoaja. Kokonaistaloudellisesti edullisin on tarjous, joka on tilaajan asettamien tarjoajan soveltuvuutta koskevien vaatimusten täyttävistä tarjouksista hinnaltaan halvin.",
     "signal_source": "TED 0-Bid Result (379611-2026)",
     "signal_url": "https://ted.europa.eu/en/notice/-/detail/379611-2026",
     "predicted_cpv": "44113130",
     "predicted_category": "CPV 44 (Construction structures & materials)",
     "expected_window_start": "2026-11-28",
     "expected_window_end": "2027-02-28",
-    "expected_lead_days": 48,
-    "historical_lift": 4.33,
+    "expected_lead_days": 58,
+    "historical_lift": 4.5,
     "why_flagged": [
       "City of Helsinki's tender (379611-2026) closed on 2026-06-03 with ZERO bids — urgent unfilled demand with zero incumbent.",
       "No replacement call has dropped yet as of 2026-11-28; buyers actively revise specs via Art. 40 dialogue after a 0-bid failure."
@@ -962,7 +931,7 @@
     "expected_window_start": "2027-07-03",
     "expected_window_end": "2027-10-31",
     "expected_lead_days": 290,
-    "historical_lift": 7.35,
+    "historical_lift": 8.4,
     "why_flagged": [
       "Current contract (422449-2025, EUR 59,212,177) received ONLY 1 BID when awarded to Frentab Entreprenad AB and expires on 2027-11-30 (367 days from today).",
       "No replacement call has dropped yet — prime window for EU Art. 40 market consultation to break single-vendor lock-in."
@@ -997,8 +966,8 @@
     "predicted_category": "CPV 45 (Construction & civil engineering work)",
     "expected_window_start": "2026-11-28",
     "expected_window_end": "2027-02-27",
-    "expected_lead_days": 84,
-    "historical_lift": 2.13,
+    "expected_lead_days": 79,
+    "historical_lift": 1.73,
     "why_flagged": [
       "Gemeente Delft (en de aan de gemeente Delft gelieerde ondernemingen) published a Contract Modification (can-modif) on 2026-06-02 (375390-2026) in CPV 45 (Construction & civil engineering work).",
       "No replacement competitive tender has dropped yet as of 2026-11-28; EU Art. 72 modification caps restrict further non-competed extensions."
@@ -1067,8 +1036,8 @@
     "predicted_category": "CPV 32 (Radio, telecom & AV equipment)",
     "expected_window_start": "2027-02-11",
     "expected_window_end": "2027-11-13",
-    "expected_lead_days": 136,
-    "historical_lift": 8.57,
+    "expected_lead_days": 124,
+    "historical_lift": 10.55,
     "why_flagged": [
       "Politecnico di Milano received EUR 1,491,750 EU grant (HERCULES) on 2026-11-13 requiring autonomous-robotics-drones.",
       "Public universities & hospitals must competitively tender grant-funded equipment/compute above EU thresholds; no matching tender published yet as of 2026-11-28."
@@ -1102,8 +1071,8 @@
     "predicted_category": "CPV 72 (IT services: consulting, software dev & cloud)",
     "expected_window_start": "2026-11-28",
     "expected_window_end": "2027-02-06",
-    "expected_lead_days": 63,
-    "historical_lift": 5.74,
+    "expected_lead_days": 44,
+    "historical_lift": 6.12,
     "why_flagged": [
       "City of Tampere published a Prior Information Notice (323122-2026) on 2026-05-12 in CPV 72 (IT services: consulting, software dev & cloud).",
       "No formal Call for Competition has dropped yet as of 2026-11-28 — market consultation is active."
@@ -1131,14 +1100,15 @@
     "buyer_name": "City of Espoo",
     "signal_date": "2026-06-05",
     "signal_title": "0-Bid Failed Tender (387246-2026): Finland – Software package and information systems – Yhteiskäyttöajoneuvojen hallintatyökalun hankinta",
+    "signal_description": "Espoon kaupunki (myöhemmin myös Tilaaja tai Asiakas) pyytää tarjouksia Yhteiskäyttöajoneuvojen hallintatyökalun hankintaan. Hankinnan kohteena ovat yhteiskäyttöajoneuvojen hallintatyökalu SaaS-ohjelmistopalveluna, sovelluksen tuki- ja ylläpitopalvelut, käyttöönotto ja sovitus Espoolle sekä Järjestelmän jatkokehitys- ja konsultointipalvelut Espoon kaupungin tarpeiden mukaisesti. Tarkempi kuvaus hankinnan sisällöstä on tarjouspyynnön liitteellä 1. \"Hankinnan kohteen kuvaus\". Hankinnan ennakoitu kokonaisarvo neljälle vuodelle ilman arvonlisäveroa on 240 000 €. Espoon kaupunki valitsee kilpailutuksen perusteella yhden (1) toimittajan ja yhden (1) varatoimittajan.",
     "signal_source": "TED 0-Bid Result (387246-2026)",
     "signal_url": "https://ted.europa.eu/en/notice/-/detail/387246-2026",
     "predicted_cpv": "48000000",
     "predicted_category": "CPV 48 (Software packages & information systems)",
     "expected_window_start": "2026-11-28",
     "expected_window_end": "2027-03-02",
-    "expected_lead_days": 48,
-    "historical_lift": 4.33,
+    "expected_lead_days": 58,
+    "historical_lift": 4.5,
     "why_flagged": [
       "City of Espoo's tender (387246-2026) closed on 2026-06-05 with ZERO bids — urgent unfilled demand with zero incumbent.",
       "No replacement call has dropped yet as of 2026-11-28; buyers actively revise specs via Art. 40 dialogue after a 0-bid failure."
@@ -1173,7 +1143,7 @@
     "expected_window_start": "2027-02-02",
     "expected_window_end": "2027-06-02",
     "expected_lead_days": 139,
-    "historical_lift": 7.35,
+    "historical_lift": 8.4,
     "why_flagged": [
       "Current contract (426026-2025, EUR 47,317,083) received ONLY 1 BID when awarded to EMR Murer og Entreprenører A/S | EMR Murer og Entreprenører A/S | Badelement A/S | Mikro Gulve A/S | Invita Unoform | Viebke & West Malerfirma A/S and expires on 2027-07-02 (216 days from today).",
       "No replacement call has dropped yet — prime window for EU Art. 40 market consultation to break single-vendor lock-in."
@@ -1208,8 +1178,8 @@
     "predicted_category": "CPV 72 (IT services: consulting, software dev & cloud)",
     "expected_window_start": "2026-11-28",
     "expected_window_end": "2027-03-01",
-    "expected_lead_days": 84,
-    "historical_lift": 2.13,
+    "expected_lead_days": 79,
+    "historical_lift": 1.73,
     "why_flagged": [
       "Gemeente Delft (en de aan de gemeente Delft gelieerde ondernemingen) published a VEAT Sole-Source Bridge (veat) on 2026-06-04 (385217-2026) in CPV 72 (IT services: consulting, software dev & cloud).",
       "No replacement competitive tender has dropped yet as of 2026-11-28; EU Art. 72 modification caps restrict further non-competed extensions."

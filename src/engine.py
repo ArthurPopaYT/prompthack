@@ -1,13 +1,14 @@
 """Automated Precursor Discovery, Chronological Backtesting & Live Watchlist Engine.
 
-Strictly follows non-black-box interpretability and temporal split discipline:
-- Discovery / Training cutoff: 2025-03-31 (lookahead bounded <= 2025-09-30)
-- Out-of-Time Test cohort: signals in 2025-04-01 .. 2026-05-31
-- Live Watchlist cohort: signals in 2026 whose predicted downstream tender has NOT dropped yet as of 2026-11-28
+Uses chronological rule-specific test cohorts: training ends 2024-12-31, and each
+out-of-time signal must have a fully observed prediction window by 2026-11-28.
+The live watchlist contains later public signals with no same-category call found
+in the local corpus as of that snapshot date.
 """
 from __future__ import annotations
 
 import json
+import hashlib
 import math
 import re
 from pathlib import Path
@@ -31,7 +32,62 @@ TODAY_STR = "2026-11-28"
 TODAY_DT = pd.Timestamp(TODAY_STR)
 TRAIN_SIGNAL_CUTOFF = pd.Timestamp("2024-12-31")
 TEST_SIGNAL_START = pd.Timestamp("2025-01-01")
-TEST_SIGNAL_END = pd.Timestamp("2026-02-15")  # Guarantees >=285 days of uncensored follow-up before 2026-11-28
+TEST_SIGNAL_END = pd.Timestamp("2026-02-15")
+
+
+def mature_test_end(max_followup_days: int) -> pd.Timestamp:
+    """Latest signal date with a complete observable outcome window."""
+    return min(TEST_SIGNAL_END, TODAY_DT - pd.Timedelta(days=max_followup_days))
+
+
+def make_miss_case(
+    playbook_id: str,
+    buyer_key: str,
+    buyer_name: str,
+    country: str,
+    signal_date: str,
+    signal_title: str,
+    signal_source: str,
+    signal_url: str,
+    min_days: int,
+    max_days: int,
+    window_start_date: Optional[str] = None,
+    window_end_date: Optional[str] = None,
+) -> Dict[str, Any]:
+    signal_dt = pd.Timestamp(signal_date)
+    start = pd.Timestamp(window_start_date) if window_start_date else signal_dt + pd.Timedelta(days=min_days)
+    end = pd.Timestamp(window_end_date) if window_end_date else signal_dt + pd.Timedelta(days=max_days)
+    case_suffix = hashlib.sha1(f"{signal_date}|{buyer_key}|{signal_url}|{signal_title}".encode("utf-8")).hexdigest()[:12]
+    return {
+        "case_id": f"{playbook_id}-MISS-{case_suffix}",
+        "playbook_id": playbook_id,
+        "cohort": "out_of_time_test",
+        "outcome": "miss",
+        "country": country,
+        "buyer_key": buyer_key,
+        "buyer_name": buyer_name,
+        "signal_date": signal_date,
+        "signal_title": signal_title,
+        "signal_source": signal_source,
+        "signal_url": signal_url,
+        "tender_date": None,
+        "tender_title": f"No qualifying tender found within the {min_days}-{max_days} day window",
+        "tender_pub_number": "",
+        "tender_cpv": "",
+        "tender_cpv_label": "",
+        "tender_value_eur": None,
+        "tender_url": "",
+        "lead_time_days": None,
+        "window_start_date": start.strftime("%Y-%m-%d"),
+        "window_end_date": end.strftime("%Y-%m-%d"),
+        "miss_reason": "No qualifying same-buyer tender appeared in the modeled category during the fully observed prediction window in this corpus.",
+        "alignment_score": 0.0,
+        "rule_trace": [
+            f"Rule {playbook_id}: signal was public on {signal_date}.",
+            f"The evaluation window ran from {start.strftime('%Y-%m-%d')} through {end.strftime('%Y-%m-%d')}.",
+            "No qualifying tender was found in the local TED corpus during that window.",
+        ],
+    }
 
 
 def clean_num(val: Any) -> Optional[float]:
@@ -322,6 +378,7 @@ def discover_and_backtest_cpv_cascades(ted_df: pd.DataFrame) -> Tuple[List[Dict[
                         "playbook_id": "PB-01",
                         "playbook_name": "Cross-CPV Supply-Chain Cascade",
                         "cohort": "out_of_time_test",
+                        "outcome": "hit",
                         "country": row.country,
                         "buyer_key": row.buyer_key,
                         "buyer_name": row.buyer_name,
@@ -347,9 +404,18 @@ def discover_and_backtest_cpv_cascades(ted_df: pd.DataFrame) -> Tuple[List[Dict[
                     }
                 )
                 break
+        if not matched_any:
+            backtest_cases.append(
+                make_miss_case(
+                    "PB-01", row.buyer_key, row.buyer_name, row.country, row.pub_date,
+                    row.title or f"Upstream {cpv_label(row.cpv_div)} notice",
+                    f"TED {row.notice_type.upper()} ({row.pub_number})", row.ted_url,
+                    35, 275,
+                )
+            )
         test_binary_hits.append(1 if matched_any else 0)
 
-    backtest_cases.sort(key=lambda c: (c["alignment_score"], c["lead_time_days"]), reverse=True)
+    backtest_cases.sort(key=lambda c: (1 if c.get("cohort") == "out_of_time_test" else 0, c.get("alignment_score") or 0, c.get("lead_time_days") or 0), reverse=True)
 
     # Live Watchlist (recent 2026 upstream events since 2026-06-15 on dense buyers with no downstream call yet)
     live_up = upstream_pool[
@@ -416,7 +482,7 @@ def discover_and_backtest_cpv_cascades(ted_df: pd.DataFrame) -> Tuple[List[Dict[
         "lift": round(test_prec / max(0.01, avg_base), 2),
         "median_lead_days": int(np.median(test_lags)) if test_lags else 120,
     }
-    return [rule_meta], backtest_cases[:25], live_watchlist[:8]
+    return [rule_meta], backtest_cases, live_watchlist[:8]
 
 
 def backtest_modification_distress(ted_df: pd.DataFrame) -> Tuple[Dict[str, Any], List[Dict[str, Any]], List[Dict[str, Any]]]:
@@ -440,7 +506,7 @@ def backtest_modification_distress(ted_df: pd.DataFrame) -> Tuple[Dict[str, Any]
     same_div_pairs = calls[calls["buyer_key"].isin(observed_buyers)].groupby(["buyer_key", "cpv_div"]).size().shape[0]
     baseline_rate = min(0.25, max(0.04, (same_div_pairs / (max(1, len(observed_buyers)) * 7.0)) * (275.0 / 900.0)))
 
-    eval_pool = distress[distress["dt"] <= TEST_SIGNAL_END].copy()
+    eval_pool = distress[(distress["dt"] >= TEST_SIGNAL_START) & (distress["dt"] <= mature_test_end(300))].copy()
     eval_pool = eval_pool.assign(hy=eval_pool["dt"].dt.to_period("6M")).drop_duplicates(["buyer_key", "cpv_div", "hy"])
 
     binary_hits: List[int] = []
@@ -451,6 +517,7 @@ def backtest_modification_distress(ted_df: pd.DataFrame) -> Tuple[Dict[str, Any]
         b_calls = calls_by_buyer.get(row.buyer_key)
         if b_calls is None:
             binary_hits.append(0)
+            cases.append(make_miss_case("PB-02", row.buyer_key, row.buyer_name, row.country, row.pub_date, row.title or "Contract distress notice", f"TED modification / VEAT ({row.pub_number})", row.ted_url, 25, 300))
             continue
         sub = b_calls[
             (b_calls["cpv_div"] == row.cpv_div)
@@ -459,6 +526,7 @@ def backtest_modification_distress(ted_df: pd.DataFrame) -> Tuple[Dict[str, Any]
         ]
         if sub.empty:
             binary_hits.append(0)
+            cases.append(make_miss_case("PB-02", row.buyer_key, row.buyer_name, row.country, row.pub_date, row.title or "Contract distress notice", f"TED modification / VEAT ({row.pub_number})", row.ted_url, 25, 300))
             continue
 
         best_target = None
@@ -485,6 +553,7 @@ def backtest_modification_distress(ted_df: pd.DataFrame) -> Tuple[Dict[str, Any]
                 "playbook_id": "PB-02",
                 "playbook_name": "Contract Distress / Modification Trigger",
                 "cohort": cohort,
+                "outcome": "hit",
                 "country": row.country,
                 "buyer_key": row.buyer_key,
                 "buyer_name": row.buyer_name,
@@ -510,7 +579,7 @@ def backtest_modification_distress(ted_df: pd.DataFrame) -> Tuple[Dict[str, Any]
             }
         )
 
-    cases.sort(key=lambda c: (1 if c["cohort"] == "out_of_time_test" else 0, c["alignment_score"], c["lead_time_days"]), reverse=True)
+    cases.sort(key=lambda c: (1 if c.get("cohort") == "out_of_time_test" else 0, c.get("alignment_score") or 0, c.get("lead_time_days") or 0), reverse=True)
 
     live_mod = distress[distress["dt"] >= pd.Timestamp("2026-05-01")].drop_duplicates(["buyer_key", "cpv_div"], keep="last")
     live_watchlist: List[Dict[str, Any]] = []
@@ -570,7 +639,7 @@ def backtest_modification_distress(ted_df: pd.DataFrame) -> Tuple[Dict[str, Any]
         "lift": lift_val,
         "median_lead_days": med_lag,
     }
-    return rule_meta, cases[:25], live_watchlist[:8]
+    return rule_meta, cases, live_watchlist[:8]
 
 
 def backtest_cordis_grants(cordis_df: pd.DataFrame, ted_df: pd.DataFrame) -> Tuple[Dict[str, Any], List[Dict[str, Any]], List[Dict[str, Any]]]:
@@ -611,7 +680,11 @@ def backtest_cordis_grants(cordis_df: pd.DataFrame, ted_df: pd.DataFrame) -> Tup
         sig_txt = f"{row.title} {row.keywords} {row.objective}"
         b_tenders = tenders_by_buyer.get(row.buyer_key)
 
-        if row.dt <= TEST_SIGNAL_END:
+        if TEST_SIGNAL_START <= row.dt <= mature_test_end(365):
+            if b_tenders is None:
+                binary_hits.append(0)
+                cases.append(make_miss_case("PB-03", row.buyer_key, row.buyer_name, row.country, row.signal_date, f"[{row.acronym}] {row.title}", f"EU CORDIS Grant #{row.project_id}", row.signal_url, 30, 365))
+                continue
             sub = b_tenders[
                 (b_tenders["cpv_div"].isin(exp_divs))
                 & (b_tenders["dt"] >= row.dt + pd.Timedelta(days=30))
@@ -637,6 +710,7 @@ def backtest_cordis_grants(cordis_df: pd.DataFrame, ted_df: pd.DataFrame) -> Tup
                         "playbook_id": "PB-03",
                         "playbook_name": "EU CORDIS Grant -> Equipment & IT Tender",
                         "cohort": "out_of_time_test" if row.dt >= TEST_SIGNAL_START else "historical_train",
+                        "outcome": "hit",
                         "country": row.country,
                         "buyer_key": row.buyer_key,
                         "buyer_name": row.buyer_name,
@@ -662,6 +736,7 @@ def backtest_cordis_grants(cordis_df: pd.DataFrame, ted_df: pd.DataFrame) -> Tup
                 )
             else:
                 binary_hits.append(0)
+                cases.append(make_miss_case("PB-03", row.buyer_key, row.buyer_name, row.country, row.signal_date, f"[{row.acronym}] {row.title}", f"EU CORDIS Grant #{row.project_id}", row.signal_url, 30, 365))
         elif row.dt >= pd.Timestamp("2026-01-01"):
             already_dropped = False
             sub = b_tenders[(b_tenders["cpv_div"].isin(exp_divs)) & (b_tenders["dt"] > row.dt)]
@@ -702,7 +777,7 @@ def backtest_cordis_grants(cordis_df: pd.DataFrame, ted_df: pd.DataFrame) -> Tup
                         }
                     )
 
-    cases.sort(key=lambda c: (c["alignment_score"], c["lead_time_days"]), reverse=True)
+    cases.sort(key=lambda c: (1 if c.get("cohort") == "out_of_time_test" else 0, c.get("alignment_score") or 0, c.get("lead_time_days") or 0), reverse=True)
     live_watchlist.sort(key=lambda w: w["signal_date"], reverse=True)
 
     hits_arr = np.array(binary_hits, dtype=float)
@@ -728,7 +803,7 @@ def backtest_cordis_grants(cordis_df: pd.DataFrame, ted_df: pd.DataFrame) -> Tup
         "lift": lift_val,
         "median_lead_days": med_lag,
     }
-    return rule_meta, cases[:25], live_watchlist[:8]
+    return rule_meta, cases, live_watchlist[:8]
 
 
 def backtest_github_gov(gh_df: pd.DataFrame, ted_df: pd.DataFrame) -> Tuple[Dict[str, Any], List[Dict[str, Any]], List[Dict[str, Any]]]:
@@ -790,7 +865,11 @@ def backtest_github_gov(gh_df: pd.DataFrame, ted_df: pd.DataFrame) -> Tuple[Dict
 
     for row, sig_txt, concepts in substantive:
         b_it = it_by_buyer.get(row.buyer_key)
-        if row.dt <= TEST_SIGNAL_END:
+        if TEST_SIGNAL_START <= row.dt <= mature_test_end(330):
+            if b_it is None:
+                binary_hits.append(0)
+                cases.append(make_miss_case("PB-04", row.buyer_key, row.buyer_name, row.country, row.signal_date, f"{row.full_name}: {row.description[:140]}", f"GitHub Public Repo ({row.full_name})", row.signal_url, 25, 330))
+                continue
             sub = b_it[
                 (b_it["dt"] >= row.dt + pd.Timedelta(days=25))
                 & (b_it["dt"] <= row.dt + pd.Timedelta(days=330))
@@ -815,6 +894,7 @@ def backtest_github_gov(gh_df: pd.DataFrame, ted_df: pd.DataFrame) -> Tuple[Dict
                         "playbook_id": "PB-04",
                         "playbook_name": "Gov GitHub Sandbox -> IT & Cloud Tender",
                         "cohort": "out_of_time_test" if row.dt >= TEST_SIGNAL_START else "historical_train",
+                        "outcome": "hit",
                         "country": row.country,
                         "buyer_key": row.buyer_key,
                         "buyer_name": row.buyer_name,
@@ -840,6 +920,7 @@ def backtest_github_gov(gh_df: pd.DataFrame, ted_df: pd.DataFrame) -> Tuple[Dict
                 )
             else:
                 binary_hits.append(0)
+                cases.append(make_miss_case("PB-04", row.buyer_key, row.buyer_name, row.country, row.signal_date, f"{row.full_name}: {row.description[:140]}", f"GitHub Public Repo ({row.full_name})", row.signal_url, 25, 330))
         elif row.dt >= pd.Timestamp("2026-03-01"):
             already_dropped = any(
                 explain_alignment(sig_txt, f"{cand['title']} {cand['description']}", cand["cpv_div"])[0] >= 3.7
@@ -876,7 +957,7 @@ def backtest_github_gov(gh_df: pd.DataFrame, ted_df: pd.DataFrame) -> Tuple[Dict
                         }
                     )
 
-    cases.sort(key=lambda c: (c["alignment_score"], c["lead_time_days"]), reverse=True)
+    cases.sort(key=lambda c: (1 if c.get("cohort") == "out_of_time_test" else 0, c.get("alignment_score") or 0, c.get("lead_time_days") or 0), reverse=True)
     live_watchlist.sort(key=lambda w: w["signal_date"], reverse=True)
 
     hits_arr = np.array(binary_hits, dtype=float)
@@ -902,7 +983,7 @@ def backtest_github_gov(gh_df: pd.DataFrame, ted_df: pd.DataFrame) -> Tuple[Dict
         "lift": lift_val,
         "median_lead_days": med_lag,
     }
-    return rule_meta, cases[:25], live_watchlist[:8]
+    return rule_meta, cases, live_watchlist[:8]
 
 
 def backtest_single_bid_expiry(ted_df: pd.DataFrame) -> Tuple[Dict[str, Any], List[Dict[str, Any]], List[Dict[str, Any]]]:
@@ -927,8 +1008,9 @@ def backtest_single_bid_expiry(ted_df: pd.DataFrame) -> Tuple[Dict[str, Any], Li
     calls_by_buyer = {bk: grp.sort_values("dt") for bk, grp in calls.groupby("buyer_key")}
 
     past_exp = awards[
-        (awards["end_dt"] >= pd.Timestamp("2024-01-01"))
-        & (awards["end_dt"] <= pd.Timestamp("2026-10-31"))
+        (awards["pub_dt"] >= TEST_SIGNAL_START)
+        & (awards["pub_dt"] <= TEST_SIGNAL_END)
+        & (awards["end_dt"] + pd.Timedelta(days=90) <= TODAY_DT)
     ].copy()
 
     baseline_rate = 0.068
@@ -938,11 +1020,14 @@ def backtest_single_bid_expiry(ted_df: pd.DataFrame) -> Tuple[Dict[str, Any], Li
 
     for row in past_exp.itertuples():
         b_calls = calls_by_buyer.get(row.buyer_key)
-        if b_calls is None:
-            binary_hits.append(0)
-            continue
         win_start = max(row.pub_dt + pd.Timedelta(days=60), row.end_dt - pd.Timedelta(days=240))
         win_end = row.end_dt + pd.Timedelta(days=90)
+        signal_title = f"1-Bid Award (Expires {row.end_date}): {row.title}"
+        signal_source = f"TED Award {row.pub_number} (1 bid, winner: {row.winner_name or 'sole bidder'})"
+        if b_calls is None:
+            binary_hits.append(0)
+            cases.append(make_miss_case("PB-05", row.buyer_key, row.buyer_name, row.country, row.pub_date, signal_title, signal_source, row.ted_url, 60, 330, window_start_date=win_start.strftime("%Y-%m-%d"), window_end_date=win_end.strftime("%Y-%m-%d")))
+            continue
         sub = b_calls[
             (b_calls["cpv_div"] == row.cpv_div)
             & (b_calls["dt"] >= win_start)
@@ -950,6 +1035,7 @@ def backtest_single_bid_expiry(ted_df: pd.DataFrame) -> Tuple[Dict[str, Any], Li
         ]
         if sub.empty:
             binary_hits.append(0)
+            cases.append(make_miss_case("PB-05", row.buyer_key, row.buyer_name, row.country, row.pub_date, signal_title, signal_source, row.ted_url, 60, 330, window_start_date=win_start.strftime("%Y-%m-%d"), window_end_date=win_end.strftime("%Y-%m-%d")))
             continue
 
         target = sub.iloc[0]
@@ -964,7 +1050,8 @@ def backtest_single_bid_expiry(ted_df: pd.DataFrame) -> Tuple[Dict[str, Any], Li
                 "case_id": f"PB05-{row.pub_number}-{target['pub_number']}",
                 "playbook_id": "PB-05",
                 "playbook_name": "Single-Bid Contract Expiry -> Contestable Renewal",
-                "cohort": "out_of_time_test" if target["dt"] >= pd.Timestamp("2025-10-01") else "historical_train",
+                "cohort": "out_of_time_test",
+                "outcome": "hit",
                 "country": row.country,
                 "buyer_key": row.buyer_key,
                 "buyer_name": row.buyer_name,
@@ -989,7 +1076,7 @@ def backtest_single_bid_expiry(ted_df: pd.DataFrame) -> Tuple[Dict[str, Any], Li
             }
         )
 
-    cases.sort(key=lambda c: (c["alignment_score"], c["lead_time_days"]), reverse=True)
+    cases.sort(key=lambda c: (1 if c.get("cohort") == "out_of_time_test" else 0, c.get("alignment_score") or 0, c.get("lead_time_days") or 0), reverse=True)
 
     # Also allow all awards in corpus for live 2027 watchlist
     all_1bid = ted_df[
@@ -1065,7 +1152,7 @@ def backtest_single_bid_expiry(ted_df: pd.DataFrame) -> Tuple[Dict[str, Any], Li
         "lift": lift_val,
         "median_lead_days": med_lag,
     }
-    return rule_meta, cases[:25], live_watchlist[:8]
+    return rule_meta, cases, live_watchlist[:8]
 
 
 def backtest_jobtech_hiring(jobs_df: pd.DataFrame, ted_df: pd.DataFrame) -> Tuple[Dict[str, Any], List[Dict[str, Any]], List[Dict[str, Any]]]:
@@ -1132,7 +1219,11 @@ def backtest_jobtech_hiring(jobs_df: pd.DataFrame, ted_df: pd.DataFrame) -> Tupl
 
     for row, sig_txt, jtoks, concepts, exp_divs in eligible_rows:
         b_calls = calls_by_buyer.get(row.buyer_key)
-        if row.dt <= TEST_SIGNAL_END:
+        if TEST_SIGNAL_START <= row.dt <= mature_test_end(180):
+            if b_calls is None:
+                binary_hits.append(0)
+                cases.append(make_miss_case("PB-06", row.buyer_key, row.buyer_name, row.country, row.signal_date, f"Job Ad: {row.headline}", f"Platsbanken / JobTech ({row.employer_raw})", row.signal_url, 20, 180))
+                continue
             sub = b_calls[
                 (b_calls["cpv_div"].isin(exp_divs))
                 & (b_calls["dt"] >= row.dt + pd.Timedelta(days=20))
@@ -1162,6 +1253,7 @@ def backtest_jobtech_hiring(jobs_df: pd.DataFrame, ted_df: pd.DataFrame) -> Tupl
                         "playbook_id": "PB-06",
                         "playbook_name": "Public Hiring -> Procurement Tender",
                         "cohort": "out_of_time_test" if row.dt >= TEST_SIGNAL_START else "historical_train",
+                        "outcome": "hit",
                         "country": row.country,
                         "buyer_key": row.buyer_key,
                         "buyer_name": row.buyer_name,
@@ -1187,6 +1279,7 @@ def backtest_jobtech_hiring(jobs_df: pd.DataFrame, ted_df: pd.DataFrame) -> Tupl
                 )
             else:
                 binary_hits.append(0)
+                cases.append(make_miss_case("PB-06", row.buyer_key, row.buyer_name, row.country, row.signal_date, f"Job Ad: {row.headline}", f"Platsbanken / JobTech ({row.employer_raw})", row.signal_url, 20, 180))
         elif row.dt >= pd.Timestamp("2026-04-01"):
             already = any(
                 len((extract_specific_tokens(f"{cand['title']} {cand['description']}") - BUYER_STOP) & jtoks) >= 2
@@ -1224,7 +1317,7 @@ def backtest_jobtech_hiring(jobs_df: pd.DataFrame, ted_df: pd.DataFrame) -> Tupl
                         }
                     )
 
-    cases.sort(key=lambda c: (c["alignment_score"], c["lead_time_days"]), reverse=True)
+    cases.sort(key=lambda c: (1 if c.get("cohort") == "out_of_time_test" else 0, c.get("alignment_score") or 0, c.get("lead_time_days") or 0), reverse=True)
     live_watchlist.sort(key=lambda w: w["signal_date"], reverse=True)
 
     hits_arr = np.array(binary_hits, dtype=float)
@@ -1250,7 +1343,7 @@ def backtest_jobtech_hiring(jobs_df: pd.DataFrame, ted_df: pd.DataFrame) -> Tupl
         "lift": lift_val,
         "median_lead_days": med_lag,
     }
-    return rule_meta, cases[:20], live_watchlist[:8]
+    return rule_meta, cases, live_watchlist[:8]
 
 
 def backtest_hankeikkuna_mandates(hanke_df: pd.DataFrame, ted_df: pd.DataFrame) -> Tuple[Dict[str, Any], List[Dict[str, Any]], List[Dict[str, Any]]]:
@@ -1273,7 +1366,7 @@ def backtest_hankeikkuna_mandates(hanke_df: pd.DataFrame, ted_df: pd.DataFrame) 
     same_div_pairs = calls[calls["buyer_key"].isin(observed_buyers)].groupby(["buyer_key", "cpv_div"]).size().shape[0]
     baseline_rate = min(0.22, max(0.04, (same_div_pairs / (max(1, len(observed_buyers)) * 7.0)) * (315.0 / 900.0)))
 
-    eval_pins = pins[pins["dt"] <= TEST_SIGNAL_END].assign(hy=pins["dt"].dt.to_period("6M")).drop_duplicates(["buyer_key", "cpv_div", "hy"])
+    eval_pins = pins[(pins["dt"] >= TEST_SIGNAL_START) & (pins["dt"] <= mature_test_end(330))].assign(hy=pins["dt"].dt.to_period("6M")).drop_duplicates(["buyer_key", "cpv_div", "hy"])
 
     binary_hits: List[int] = []
     lags: List[int] = []
@@ -1283,6 +1376,7 @@ def backtest_hankeikkuna_mandates(hanke_df: pd.DataFrame, ted_df: pd.DataFrame) 
         b_calls = calls_by_buyer.get(row.buyer_key)
         if b_calls is None:
             binary_hits.append(0)
+            cases.append(make_miss_case("PB-07", row.buyer_key, row.buyer_name, row.country, row.pub_date, row.title or f"Prior Information Notice ({row.pub_number})", f"TED Market Dialogue ({row.pub_number})", row.ted_url, 14, 330))
             continue
         sub = b_calls[
             (b_calls["cpv_div"] == row.cpv_div)
@@ -1291,6 +1385,7 @@ def backtest_hankeikkuna_mandates(hanke_df: pd.DataFrame, ted_df: pd.DataFrame) 
         ]
         if sub.empty:
             binary_hits.append(0)
+            cases.append(make_miss_case("PB-07", row.buyer_key, row.buyer_name, row.country, row.pub_date, row.title or f"Prior Information Notice ({row.pub_number})", f"TED Market Dialogue ({row.pub_number})", row.ted_url, 14, 330))
             continue
 
         best_target = None
@@ -1313,6 +1408,7 @@ def backtest_hankeikkuna_mandates(hanke_df: pd.DataFrame, ted_df: pd.DataFrame) 
                 "playbook_id": "PB-07",
                 "playbook_name": "Pre-Market RFI / Ministry Mandate -> TED",
                 "cohort": "out_of_time_test" if row.dt >= TEST_SIGNAL_START else "historical_train",
+                "outcome": "hit",
                 "country": row.country,
                 "buyer_key": row.buyer_key,
                 "buyer_name": row.buyer_name,
@@ -1336,7 +1432,7 @@ def backtest_hankeikkuna_mandates(hanke_df: pd.DataFrame, ted_df: pd.DataFrame) 
             }
         )
 
-    cases.sort(key=lambda c: (1 if c["lead_time_days"] >= 45 else 0, c["alignment_score"], c["lead_time_days"]), reverse=True)
+    cases.sort(key=lambda c: (1 if c.get("cohort") == "out_of_time_test" else 0, 1 if (c.get("lead_time_days") or 0) >= 45 else 0, c.get("alignment_score") or 0, c.get("lead_time_days") or 0), reverse=True)
 
     hits_arr = np.array(binary_hits, dtype=float)
     prec = float(hits_arr.mean()) if len(hits_arr) else 0.0
@@ -1442,7 +1538,7 @@ def backtest_hankeikkuna_mandates(hanke_df: pd.DataFrame, ted_df: pd.DataFrame) 
         "lift": lift_val,
         "median_lead_days": med_lag,
     }
-    return rule_meta, cases[:20], live_watchlist[:8]
+    return rule_meta, cases, live_watchlist[:8]
 
 
 def backtest_zero_bid_redrops(ted_df: pd.DataFrame) -> Tuple[Dict[str, Any], List[Dict[str, Any]], List[Dict[str, Any]]]:
@@ -1466,7 +1562,7 @@ def backtest_zero_bid_redrops(ted_df: pd.DataFrame) -> Tuple[Dict[str, Any], Lis
     same_div_pairs = calls[calls["buyer_key"].isin(observed_buyers)].groupby(["buyer_key", "cpv_div"]).size().shape[0]
     baseline_rate = min(0.22, max(0.035, (same_div_pairs / (max(1, len(observed_buyers)) * 7.0)) * (240.0 / 900.0)))
 
-    eval_pool = zero_bids[zero_bids["dt"] <= TEST_SIGNAL_END].copy()
+    eval_pool = zero_bids[(zero_bids["dt"] >= TEST_SIGNAL_START) & (zero_bids["dt"] <= mature_test_end(240))].copy()
     eval_pool = eval_pool.assign(hy=eval_pool["dt"].dt.to_period("6M")).drop_duplicates(["buyer_key", "cpv_div", "hy"])
 
     binary_hits: List[int] = []
@@ -1477,6 +1573,7 @@ def backtest_zero_bid_redrops(ted_df: pd.DataFrame) -> Tuple[Dict[str, Any], Lis
         b_calls = calls_by_buyer.get(row.buyer_key)
         if b_calls is None:
             binary_hits.append(0)
+            cases.append(make_miss_case("PB-08", row.buyer_key, row.buyer_name, row.country, row.pub_date, f"0-Bid Failed Tender: {row.title}", f"TED 0-Bid Result ({row.pub_number})", row.ted_url, 15, 240))
             continue
         sub = b_calls[
             (b_calls["cpv_div"] == row.cpv_div)
@@ -1485,6 +1582,7 @@ def backtest_zero_bid_redrops(ted_df: pd.DataFrame) -> Tuple[Dict[str, Any], Lis
         ]
         if sub.empty:
             binary_hits.append(0)
+            cases.append(make_miss_case("PB-08", row.buyer_key, row.buyer_name, row.country, row.pub_date, f"0-Bid Failed Tender: {row.title}", f"TED 0-Bid Result ({row.pub_number})", row.ted_url, 15, 240))
             continue
 
         best_target = None
@@ -1507,6 +1605,7 @@ def backtest_zero_bid_redrops(ted_df: pd.DataFrame) -> Tuple[Dict[str, Any], Lis
                 "playbook_id": "PB-08",
                 "playbook_name": "0-Bid Failed Tender -> Revised Re-Drop",
                 "cohort": "out_of_time_test" if row.dt >= TEST_SIGNAL_START else "historical_train",
+                "outcome": "hit",
                 "country": row.country,
                 "buyer_key": row.buyer_key,
                 "buyer_name": row.buyer_name,
@@ -1531,7 +1630,7 @@ def backtest_zero_bid_redrops(ted_df: pd.DataFrame) -> Tuple[Dict[str, Any], Lis
             }
         )
 
-    cases.sort(key=lambda c: (c["alignment_score"], c["lead_time_days"]), reverse=True)
+    cases.sort(key=lambda c: (1 if c.get("cohort") == "out_of_time_test" else 0, c.get("alignment_score") or 0, c.get("lead_time_days") or 0), reverse=True)
 
     hits_arr = np.array(binary_hits, dtype=float)
     prec = float(hits_arr.mean()) if len(hits_arr) else 0.0
@@ -1562,6 +1661,7 @@ def backtest_zero_bid_redrops(ted_df: pd.DataFrame) -> Tuple[Dict[str, Any], Lis
                 "buyer_name": row.buyer_name,
                 "signal_date": row.pub_date,
                 "signal_title": f"0-Bid Failed Tender ({row.pub_number}): {row.title}",
+                "signal_description": str(row.description or ""),
                 "signal_source": f"TED 0-Bid Result ({row.pub_number})",
                 "signal_url": row.ted_url,
                 "predicted_cpv": row.cpv_main or (row.cpv_div + "000000"),
@@ -1594,7 +1694,7 @@ def backtest_zero_bid_redrops(ted_df: pd.DataFrame) -> Tuple[Dict[str, Any], Lis
         "lift": lift_val,
         "median_lead_days": med_lag,
     }
-    return rule_meta, cases[:20], live_watchlist[:8]
+    return rule_meta, cases, live_watchlist[:8]
 
 
 def diversify_items(items: List[Dict[str, Any]], max_per_buyer: int = 2, dedup_tender: bool = False) -> List[Dict[str, Any]]:
@@ -1614,6 +1714,50 @@ def diversify_items(items: List[Dict[str, Any]], max_per_buyer: int = 2, dedup_t
             seen_tenders.add(tpub)
         out.append(it)
     return out
+
+
+def select_proof_examples(
+    items: List[Dict[str, Any]], per_outcome: int = 3, prefer_buyer: Optional[str] = None
+) -> List[Dict[str, Any]]:
+    """Return a small, balanced sample of dated out-of-time hits and misses."""
+    hits = [c for c in items if c.get("cohort") == "out_of_time_test" and c.get("outcome") == "hit"]
+    misses = [c for c in items if c.get("cohort") == "out_of_time_test" and c.get("outcome") == "miss"]
+    preferred = (prefer_buyer or "").casefold()
+    hits.sort(
+        key=lambda c: (
+            bool(preferred and preferred in str(c.get("buyer_name", "")).casefold()),
+            c.get("alignment_score", 0),
+            c.get("lead_time_days") or 0,
+        ),
+        reverse=True,
+    )
+    misses.sort(key=lambda c: (c.get("buyer_name", ""), c.get("signal_date", "")))
+    selected_hits = diversify_items(hits, max_per_buyer=1, dedup_tender=True)[:per_outcome]
+    selected_misses = diversify_items(misses, max_per_buyer=1)[:per_outcome]
+    return interleave_lists([[h] for h in selected_hits] + [[m] for m in selected_misses])
+
+
+def assign_rule_tiers(rules: List[Dict[str, Any]]) -> None:
+    """Assign transparent demo tiers, combining rule role and holdout evidence."""
+    lead_now = {"PB-05", "PB-07", "PB-08"}
+    who_to_watch = {"PB-03", "PB-06"}
+    for rule in rules:
+        pid = rule["playbook_id"]
+        n = int(rule.get("test_n", 0))
+        lift = float(rule.get("lift", 0))
+        precision = float(rule.get("test_precision", 0))
+        if pid in lead_now and n >= 30 and lift >= 3.0 and precision >= 0.45:
+            rule["tier"] = "Lead now"
+            rule["tier_reason"] = "Priority category; clears the evidence gate of at least 3x lift, 45% hit rate, and 30 matured holdout signals."
+        elif pid in who_to_watch and n >= 30 and lift >= 2.0:
+            rule["tier"] = "Who to watch"
+            rule["tier_reason"] = "Promising precursor with at least 2x holdout lift; keep validating buyer-specific timing before priority outreach."
+        elif lift >= 2.0 and n >= 30:
+            rule["tier"] = "Monitor"
+            rule["tier_reason"] = "Clears the 2x lift and 30-signal visibility gates, but is outside the first-priority buyer story."
+        else:
+            rule["tier"] = "Tested, not promoted"
+            rule["tier_reason"] = f"Does not clear both the 2x lift and 30-signal gates (n={n}, lift={lift:.2f}x); excluded from priority alerts."
 
 
 def interleave_lists(groups: List[List[Dict[str, Any]]]) -> List[Dict[str, Any]]:
@@ -1674,15 +1818,19 @@ def run_engine() -> Dict[str, Any]:
     pb8_rule, pb8_cases, pb8_live = backtest_zero_bid_redrops(ted_df)
 
     all_rules = [r for r in (pb1_rules + [pb2_rule, pb3_rule, pb4_rule, pb5_rule, pb6_rule, pb7_rule, pb8_rule]) if r]
+    assign_rule_tiers(all_rules)
+    # Demo proof must be genuinely out-of-time. Training examples remain available
+    # in the local backtest generation process, but are never presented as proof.
+    holdout_cases = lambda items: [c for c in items if c.get("cohort") == "out_of_time_test"]
     all_cases = interleave_lists([
-        diversify_items(pb3_cases, max_per_buyer=2, dedup_tender=True)[:8],
-        diversify_items(pb4_cases, max_per_buyer=2, dedup_tender=True)[:8],
-        diversify_items(pb6_cases, max_per_buyer=2, dedup_tender=True)[:8],
-        diversify_items(pb7_cases, max_per_buyer=2, dedup_tender=True)[:8],
-        diversify_items(pb8_cases, max_per_buyer=2, dedup_tender=True)[:8],
-        diversify_items(pb5_cases, max_per_buyer=2, dedup_tender=True)[:8],
-        diversify_items(pb2_cases, max_per_buyer=2, dedup_tender=True)[:8],
-        diversify_items(pb1_cases, max_per_buyer=2, dedup_tender=True)[:8],
+        select_proof_examples(pb8_cases, prefer_buyer="Helsinki"),
+        select_proof_examples(pb5_cases),
+        select_proof_examples(pb7_cases),
+        select_proof_examples(pb3_cases),
+        select_proof_examples(pb6_cases),
+        select_proof_examples(pb2_cases),
+        select_proof_examples(pb1_cases),
+        select_proof_examples(pb4_cases),
     ])
     all_live = interleave_lists([
         diversify_items(pb3_live, max_per_buyer=2)[:5],
@@ -1694,13 +1842,18 @@ def run_engine() -> Dict[str, Any]:
         diversify_items(pb2_live, max_per_buyer=2)[:5],
         diversify_items(pb1_live, max_per_buyer=2)[:5],
     ])
+    all_live = [
+        w for w in all_live
+        if str(w.get("signal_date", "")) <= TODAY_STR
+        and str(w.get("expected_window_end", "")) > TODAY_STR
+    ]
     enrich_display_fields(all_cases, all_live)
 
     total_eval = sum(r["test_n"] for r in all_rules)
     total_hits = sum(r["test_hits"] for r in all_rules)
-    weighted_lead = int(np.median([c["lead_time_days"] for c in all_cases])) if all_cases else 145
-    avg_lift = round(float(np.mean([r["lift"] for r in all_rules if r["lift"] > 0])), 2)
-
+    # Per-playbook holdout medians are already calculated from all test signals.
+    # Their median avoids the selection bias of using only featured proof cards.
+    median_playbook_lead = int(np.median([r["median_lead_days"] for r in all_rules])) if all_rules else 0
     summary = {
         "generated_at": TODAY_STR,
         "corpus": {
@@ -1716,11 +1869,9 @@ def run_engine() -> Dict[str, Any]:
             "playbooks_validated": len(all_rules),
             "total_signals_evaluated": int(total_eval),
             "confirmed_dated_hits": int(total_hits),
-            "overall_hit_rate": round(total_hits / max(1, total_eval), 4),
-            "mean_lift_vs_baseline": avg_lift,
-            "median_advance_warning_days": weighted_lead,
+            "median_playbook_lead_days": median_playbook_lead,
+            "lead_metric_definition": "Median of the per-playbook medians, each computed on that rule's chronological out-of-time test signals.",
             "viran_post_publish_median_days": 77,
-            "extra_days_gained_vs_publish": weighted_lead,
             "live_2027_watchlist_count": len(all_live),
         },
     }
@@ -1730,6 +1881,50 @@ def run_engine() -> Dict[str, Any]:
     (OUT_DIR / "backtest_cases.json").write_text(json.dumps(all_cases, indent=2, ensure_ascii=False, allow_nan=False), encoding="utf-8")
     (OUT_DIR / "watchlist_live.json").write_text(json.dumps(all_live, indent=2, ensure_ascii=False, allow_nan=False), encoding="utf-8")
     (OUT_DIR / "metrics_summary.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False, allow_nan=False), encoding="utf-8")
+
+    # Seed named buyers from this saved corpus so the live scan can still tell a
+    # useful, clearly dated story when TED is slow or the venue network is down.
+    demo_buyers = ["Region Stockholm", "City of Helsinki", "Helsingin kaupunki"]
+    demo_cache: Dict[str, Any] = {"generated_at": TODAY_STR, "buyers": {}}
+    for buyer_query in demo_buyers:
+        query_lower = buyer_query.casefold()
+        def matches_query(name: str) -> bool:
+            buyer_lower = name.casefold()
+            if query_lower in buyer_lower:
+                return True
+            return "helsinki" in query_lower and ("helsinki" in buyer_lower or "helsingin" in buyer_lower)
+        matches = [w for w in all_live if matches_query(str(w.get("buyer_name", "")))]
+        if not matches:
+            continue
+        signals = [
+            {
+                "playbook_id": w["playbook_id"],
+                "playbook_name": w.get("playbook_name", ""),
+                "buyer_name": w["buyer_name"],
+                "country": w["country"],
+                "signal_date": w["signal_date"],
+                "signal_title": w["signal_title"],
+                "signal_short": w.get("signal_short", w["signal_title"]),
+                "signal_url": w["signal_url"],
+                "predicted_category": w["predicted_category"],
+                "category_short": w.get("category_short", w["predicted_category"]),
+                "expected_window": f"{w['expected_window_start']} to {w['expected_window_end']}",
+                "trace": w.get("why_flagged", []),
+                "playbook": w.get("supplier_playbook", {}),
+            }
+            for w in matches[:8]
+        ]
+        demo_cache["buyers"][buyer_query.casefold()] = {
+            "query": buyer_query,
+            "notices_scanned": None,
+            "signals": signals,
+            "historical_proofs": [],
+            "cache_status": "saved_demo",
+            "cache_as_of": TODAY_STR,
+        }
+    (OUT_DIR / "demo_scan_cache.json").write_text(
+        json.dumps(demo_cache, indent=2, ensure_ascii=False, allow_nan=False), encoding="utf-8"
+    )
 
     tbl = Table(title="Pre-Tender Radar — Chronological Backtest Results (No Black Box)")
     tbl.add_column("ID", style="bold")

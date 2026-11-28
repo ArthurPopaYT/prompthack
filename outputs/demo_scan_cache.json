@@ -1,0 +1,135 @@
+{
+  "generated_at": "2026-11-28",
+  "buyers": {
+    "region stockholm": {
+      "query": "Region Stockholm",
+      "notices_scanned": null,
+      "signals": [
+        {
+          "playbook_id": "PB-08",
+          "playbook_name": "0-Bid Failed Tender -> Revised Re-Drop",
+          "buyer_name": "Region Stockholm",
+          "country": "SWE",
+          "signal_date": "2026-05-28",
+          "signal_title": "0-Bid Failed Tender (364562-2026): Sweden – Accumulators, primary cells and primary batteries – Batterier SLL145",
+          "signal_short": "Sweden – Accumulators, primary cells and primary batteries – Batterier SLL145",
+          "signal_url": "https://ted.europa.eu/en/notice/-/detail/364562-2026",
+          "predicted_category": "CPV 31 (Electrical machinery & apparatus)",
+          "category_short": "Electrical Systems",
+          "expected_window": "2026-11-28 to 2027-02-22",
+          "trace": [
+            "Region Stockholm's tender (364562-2026) closed on 2026-05-28 with ZERO bids — urgent unfilled demand with zero incumbent.",
+            "No replacement call has dropped yet as of 2026-11-28; buyers actively revise specs via Art. 40 dialogue after a 0-bid failure."
+          ],
+          "playbook": {
+            "strategy_name": "Zero-Bid Specification Rescue",
+            "why_winnable": "The prior tender at Region Stockholm (Sweden – Accumulators, primary cells and primary batteries – Batterier SLL145) closed with ZERO bids — zero incumbent lock-in and immediate buyer urgency to re-tender.",
+            "eu_legal_basis": "EU Directive 2014/24/EU Art. 40 (Preliminary Market Consultations)",
+            "recommended_lead_days": "30–180 days before tender publication",
+            "action_steps": [
+              "Day 1–10: Download the failed tender's specs and identify the exact blocker (unrealistic SLA, cap price, or restrictive certification).",
+              "Week 2–4: Contact the procurement officer under EU Art. 40 to explain why the market stayed away and propose viable commercial terms.",
+              "Re-drop positioning: Prepare a compliant bid for the revised CPV 31 (Electrical machinery & apparatus) call expected within 30–180 days."
+            ]
+          }
+        }
+      ],
+      "historical_proofs": [],
+      "cache_status": "saved_demo",
+      "cache_as_of": "2026-11-28"
+    },
+    "city of helsinki": {
+      "query": "City of Helsinki",
+      "notices_scanned": null,
+      "signals": [
+        {
+          "playbook_id": "PB-08",
+          "playbook_name": "0-Bid Failed Tender -> Revised Re-Drop",
+          "buyer_name": "City of Helsinki",
+          "country": "FIN",
+          "signal_date": "2026-04-28",
+          "signal_title": "0-Bid Failed Tender (291675-2026): Finland – Restaurant and food-serving services – Tietokujan lisätilan ravintolapalvelujen suorahankinta lukuvuodelle 2026-2027",
+          "signal_short": "Finland – Restaurant and food-serving services – Tietokujan lisätilan ravintolapalvel…",
+          "signal_url": "https://ted.europa.eu/en/notice/-/detail/291675-2026",
+          "predicted_category": "CPV 55 (Hotel, restaurant & canteen services)",
+          "category_short": "Hospitality",
+          "expected_window": "2026-11-28 to 2027-01-23",
+          "trace": [
+            "City of Helsinki's tender (291675-2026) closed on 2026-04-28 with ZERO bids — urgent unfilled demand with zero incumbent.",
+            "No replacement call has dropped yet as of 2026-11-28; buyers actively revise specs via Art. 40 dialogue after a 0-bid failure."
+          ],
+          "playbook": {
+            "strategy_name": "Zero-Bid Specification Rescue",
+            "why_winnable": "The prior tender at City of Helsinki (Finland – Restaurant and food-serving services – Tietokujan lisätilan ravintolapalvelujen ) closed with ZERO bids — zero incumbent lock-in and immediate buyer urgency to re-tender.",
+            "eu_legal_basis": "EU Directive 2014/24/EU Art. 40 (Preliminary Market Consultations)",
+            "recommended_lead_days": "30–180 days before tender publication",
+            "action_steps": [
+              "Day 1–10: Download the failed tender's specs and identify the exact blocker (unrealistic SLA, cap price, or restrictive certification).",
+              "Week 2–4: Contact the procurement officer under EU Art. 40 to explain why the market stayed away and propose viable commercial terms.",
+              "Re-drop positioning: Prepare a compliant bid for the revised CPV 55 (Hotel, restaurant & canteen services) call expected within 30–180 days."
+            ]
+          }
+        },
+        {
+          "playbook_id": "PB-04",
+          "playbook_name": "Gov GitHub Sandbox -> IT & Cloud Tender",
+          "buyer_name": "City of Helsinki",
+          "country": "FIN",
+          "signal_date": "2026-09-14",
+          "signal_title": "City-of-Helsinki/vety-guardian-portal-front — Frontend for Esiopetuksen ilmoittautuminen",
+          "signal_short": "City-of-Helsinki/vety-guardian-portal-front — Frontend for Esiopetuksen ilmoittautumi…",
+          "signal_url": "https://github.com/City-of-Helsinki/vety-guardian-portal-front",
+          "predicted_category": "CPV 72 (IT services: consulting, software dev & cloud)",
+          "category_short": "IT & Cloud",
+          "expected_window": "2026-11-28 to 2027-07-11",
+          "trace": [
+            "City of Helsinki initialized public application repository 'City-of-Helsinki/vety-guardian-portal-front' on 2026-09-14 (TypeScript, domain: energy-hydrogen-battery).",
+            "Internal PoCs and sandboxes precede external development/maintenance tenders; no matching TED call published as of 2026-11-28."
+          ],
+          "playbook": {
+            "strategy_name": "Open-Source Stack Alignment (Gov GitHub Sandbox)",
+            "why_winnable": "City of Helsinki's internal engineering team already selected their stack in public GitHub (City-of-Helsinki/vety-guardian-portal-front: Frontend for Esiopetuksen ilmoittautuminen). Suppliers who wait for the TED notice 77 days before contract start miss months of stack decisions.",
+            "eu_legal_basis": "EU Directive 2014/24/EU Art. 40 (Preliminary Market Consultations)",
+            "recommended_lead_days": "60–270 days before tender publication",
+            "action_steps": [
+              "Immediate: Inspect the public repository's stack, dependencies, open issues, and decision records.",
+              "60–180 days pre-tender: Assemble consultant CVs certified in the exact stack visible in the repo (often 40–60% of quality scoring in Nordic/EU IT tenders).",
+              "Engage early: Contribute constructive issue feedback or join City of Helsinki's vendor market dialogues under Art. 40."
+            ]
+          }
+        },
+        {
+          "playbook_id": "PB-08",
+          "playbook_name": "0-Bid Failed Tender -> Revised Re-Drop",
+          "buyer_name": "City of Helsinki",
+          "country": "FIN",
+          "signal_date": "2026-06-03",
+          "signal_title": "0-Bid Failed Tender (379611-2026): Finland – Paving stones – Karamzininranta, kivienhankinta",
+          "signal_short": "Finland – Paving stones – Karamzininranta, kivienhankinta",
+          "signal_url": "https://ted.europa.eu/en/notice/-/detail/379611-2026",
+          "predicted_category": "CPV 44 (Construction structures & materials)",
+          "category_short": "Building Structures",
+          "expected_window": "2026-11-28 to 2027-02-28",
+          "trace": [
+            "City of Helsinki's tender (379611-2026) closed on 2026-06-03 with ZERO bids — urgent unfilled demand with zero incumbent.",
+            "No replacement call has dropped yet as of 2026-11-28; buyers actively revise specs via Art. 40 dialogue after a 0-bid failure."
+          ],
+          "playbook": {
+            "strategy_name": "Zero-Bid Specification Rescue",
+            "why_winnable": "The prior tender at City of Helsinki (Finland – Paving stones – Karamzininranta, kivienhankinta) closed with ZERO bids — zero incumbent lock-in and immediate buyer urgency to re-tender.",
+            "eu_legal_basis": "EU Directive 2014/24/EU Art. 40 (Preliminary Market Consultations)",
+            "recommended_lead_days": "30–180 days before tender publication",
+            "action_steps": [
+              "Day 1–10: Download the failed tender's specs and identify the exact blocker (unrealistic SLA, cap price, or restrictive certification).",
+              "Week 2–4: Contact the procurement officer under EU Art. 40 to explain why the market stayed away and propose viable commercial terms.",
+              "Re-drop positioning: Prepare a compliant bid for the revised CPV 44 (Construction structures & materials) call expected within 30–180 days."
+            ]
+          }
+        }
+      ],
+      "historical_proofs": [],
+      "cache_status": "saved_demo",
+      "cache_as_of": "2026-11-28"
+    }
+  }
+}

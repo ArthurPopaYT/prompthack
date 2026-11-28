@@ -1,0 +1,10 @@
+{
+  "name": "signalbefore-local-viewer",
+  "private": true,
+  "scripts": {
+    "build:css": "tailwindcss -c tailwind.config.js -i styles/tailwind.input.css -o viewer/assets/tailwind.css --minify"
+  },
+  "devDependencies": {
+    "tailwindcss": "3.4.17"
+  }
+}

@@ -13,6 +13,7 @@ import json
 import mimetypes
 import sys
 import urllib.parse
+from datetime import datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from typing import Any, Dict, List
@@ -43,7 +44,7 @@ def live_buyer_scan(buyer_query: str) -> Dict[str, Any]:
         return {"query": "", "notices_scanned": 0, "signals": []}
 
     ted_q = f'buyer-name ~ "{q_clean}" AND PD >= 20240101'
-    with httpx.Client(timeout=15.0, follow_redirects=True) as client:
+    with httpx.Client(timeout=4.5, follow_redirects=True) as client:
         rows = fetch_ted_query(client, ted_q, max_notices=200, tag="live-scan")
 
     if not rows:
@@ -207,6 +208,108 @@ def live_buyer_scan(buyer_query: str) -> Dict[str, Any]:
     }
 
 
+def cached_live_buyer_scan(buyer_query: str) -> Dict[str, Any]:
+    """Try TED first; return a recent live cache or dated demo snapshot on failure."""
+    query = buyer_query.replace('"', "").strip()
+    norm = query.casefold()
+    if not norm:
+        return {"query": "", "notices_scanned": 0, "signals": [], "cache_status": "live"}
+
+    cache_path = OUT_DIR / "live_scan_cache.json"
+    try:
+        cache = json.loads(cache_path.read_text(encoding="utf-8")) if cache_path.exists() else {}
+    except (OSError, json.JSONDecodeError):
+        cache = {}
+    error_text = ""
+    try:
+        result = live_buyer_scan(query)
+        result["cache_status"] = "live"
+        result["cache_as_of"] = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+        cache[norm] = {"saved_at": datetime.now(timezone.utc).isoformat(), "result": result}
+        tmp_path = cache_path.with_suffix(".tmp")
+        tmp_path.write_text(json.dumps(cache, indent=2, ensure_ascii=False), encoding="utf-8")
+        tmp_path.replace(cache_path)
+        return result
+    except Exception as exc:
+        error_text = f"{type(exc).__name__}: {exc}"
+
+    cached_empty_result = None
+    saved = cache.get(norm)
+    if isinstance(saved, dict) and isinstance(saved.get("result"), dict):
+        try:
+            saved_at = datetime.fromisoformat(saved.get("saved_at", ""))
+            if saved_at.tzinfo is None:
+                saved_at = saved_at.replace(tzinfo=timezone.utc)
+            age = datetime.now(timezone.utc) - saved_at
+            if age <= timedelta(days=30):
+                result = dict(saved["result"])
+                result.update({"cache_status": "cached", "cache_as_of": saved_at.strftime("%Y-%m-%d %H:%M UTC"), "error": error_text})
+                if result.get("signals"):
+                    return result
+                cached_empty_result = result
+        except (ValueError, TypeError):
+            pass
+
+    demo_path = OUT_DIR / "demo_scan_cache.json"
+    try:
+        demo = json.loads(demo_path.read_text(encoding="utf-8"))
+        result = demo.get("buyers", {}).get(norm)
+        if result:
+            result = dict(result)
+            result.update({"cache_status": "saved_demo", "error": error_text})
+            return result
+    except (OSError, json.JSONDecodeError, AttributeError):
+        pass
+    if cached_empty_result:
+        return cached_empty_result
+    return {"query": query, "notices_scanned": 0, "signals": [], "historical_proofs": [], "cache_status": "unavailable", "error": error_text}
+
+
+def local_maritime_demo_alert(agent_name: str) -> Dict[str, Any]:
+    """Run the saved maritime persona filters locally, without claiming a cloud sweep."""
+    profiles_path = OUT_DIR / "maritime_agents.json"
+    watchlist_path = OUT_DIR / "watchlist_live.json"
+    try:
+        profiles = json.loads(profiles_path.read_text(encoding="utf-8"))
+        watchlist = json.loads(watchlist_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        return {"ok": False, "mode": "local_demo", "reply": f"Saved agent profile or lead data is unavailable: {exc}"}
+    profile = next((p for p in profiles if p.get("name") == agent_name), None)
+    if not profile:
+        return {"ok": False, "mode": "local_demo", "reply": f"No saved profile for {agent_name}."}
+    countries = set(profile.get("countries", []))
+    rules = set(profile.get("rules", []))
+    cpvs = set(profile.get("cpvs", []))
+    candidates = [
+        w for w in watchlist
+        if w.get("country") in countries
+        and w.get("playbook_id") in rules
+        and str(w.get("predicted_cpv", ""))[:2] in cpvs
+        and str(w.get("signal_date", "")) <= "2026-11-28"
+    ]
+    candidates.sort(key=lambda w: (w.get("signal_date", ""), w.get("expected_window_start", "")), reverse=True)
+    if not candidates:
+        return {"ok": False, "mode": "local_demo", "reply": f"No current saved lead matches {profile.get('label', agent_name)}'s country, rule, and CPV filters."}
+    lead = candidates[0]
+    alert = {
+        "agent_name": profile["name"],
+        "agent_label": profile.get("label", profile["name"]),
+        "buyer_name": lead["buyer_name"],
+        "country": lead["country"],
+        "playbook_id": lead["playbook_id"],
+        "signal_date": lead["signal_date"],
+        "signal_title": lead["signal_title"],
+        "signal_url": lead["signal_url"],
+        "expected_window_start": lead["expected_window_start"],
+        "expected_window_end": lead["expected_window_end"],
+        "supplier_playbook": lead.get("supplier_playbook", {}),
+        "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
+    }
+    alert_path = OUT_DIR / "maritime_demo_alert.json"
+    alert_path.write_text(json.dumps(alert, indent=2, ensure_ascii=False), encoding="utf-8")
+    return {"ok": True, "mode": "local_demo", "alert": alert, "reply": "Local demo alert raised from saved structured signals; no Maritime Cloud call was made."}
+
+
 def cmd_summary() -> None:
     summary = json.loads((OUT_DIR / "metrics_summary.json").read_text(encoding="utf-8"))
     rules = json.loads((OUT_DIR / "rules.json").read_text(encoding="utf-8"))
@@ -218,9 +321,8 @@ def cmd_summary() -> None:
         Panel(
             f"[bold]Corpus:[/bold] {summary['corpus']['ted_notices']:,} TED notices ({summary['corpus']['countries']} countries, {summary['corpus']['distinct_buyers']:,} buyers) "
             f"+ {summary['corpus']['github_gov_repos']:,} Gov GitHub repos + {summary['corpus']['cordis_grants']:,} EU CORDIS grants\n"
-            f"[bold]Backtest Proof:[/bold] {hm['confirmed_dated_hits']:,} dated X->Y hits across {hm['total_signals_evaluated']:,} signals "
-            f"({hm['mean_lift_vs_baseline']}x mean lift over buyer baseline)\n"
-            f"[bold]Advance Warning:[/bold] +{hm['median_advance_warning_days']} days median lead time BEFORE tender publication (vs. 77 days post-publication)\n"
+            f"[bold]Backtest Proof:[/bold] {hm['confirmed_dated_hits']:,} dated hits across rule-specific chronological tests; inspect each rule's hit rate and baseline below.\n"
+            f"[bold]Advance Warning:[/bold] +{hm['median_playbook_lead_days']} days median of rule-level median leads (not a pooled estimate).\n"
             f"[bold]Live 2027 Watchlist:[/bold] {hm['live_2027_watchlist_count']} upcoming public purchases flagged from signals public right now",
             title="SignalBefore — Pre-Tender Intelligence Scorecard",
             border_style="cyan",
@@ -234,7 +336,13 @@ def cmd_summary() -> None:
     t.add_column("Date Y (Tender)")
     t.add_column("Lead Gained", justify="right", style="green")
     for c in cases[:10]:
-        t.add_row(c["playbook_id"], c["buyer_name"][:28], f"{c['signal_date']} ({c['signal_source'][:26]})", f"{c['tender_date']} ({c['tender_pub_number']})", f"+{c['lead_time_days']}d")
+        if c.get("outcome") == "miss":
+            tender = f"No qualifying tender through {c.get('window_end_date', '')}"
+            lead = "MISS"
+        else:
+            tender = f"{c['tender_date']} ({c['tender_pub_number']})"
+            lead = f"+{c['lead_time_days']}d"
+        t.add_row(c["playbook_id"], c["buyer_name"][:28], f"{c['signal_date']} ({c['signal_source'][:26]})", tender, lead)
     console.print(t)
 
     tl = Table(title="Sample Live 2027 Watchlist (Signals Public Today -> Tender Not Yet Published)")
@@ -281,7 +389,7 @@ class DemoHandler(BaseHTTPRequestHandler):
         if parsed.path == "/api/scan":
             qs = urllib.parse.parse_qs(parsed.query)
             q = (qs.get("q") or [""])[0]
-            payload = json.dumps(live_buyer_scan(q), ensure_ascii=False).encode("utf-8")
+            payload = json.dumps(cached_live_buyer_scan(q), ensure_ascii=False).encode("utf-8")
             self.send_response(200)
             self.send_header("Content-Type", "application/json; charset=utf-8")
             self.send_header("Cache-Control", "no-store")
@@ -329,6 +437,8 @@ class DemoHandler(BaseHTTPRequestHandler):
         if action == "set_key":
             save_maritime_key(str(body.get("apiKey") or ""))
             res = get_watchdog_status()
+        elif action == "demo_sweep":
+            res = local_maritime_demo_alert(agent_name)
         elif action == "deploy":
             res = deploy_watchdog(str(body.get("country") or "ALL"), str(body.get("rule") or "ALL"))
         elif action == "sweep":

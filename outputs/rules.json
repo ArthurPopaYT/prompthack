@@ -94,7 +94,9 @@
     ],
     "baseline_rate": 0.2107,
     "lift": 1.9,
-    "median_lead_days": 82
+    "median_lead_days": 82,
+    "tier": "Tested, not promoted",
+    "tier_reason": "Does not clear both the 2x lift and 30-signal gates (n=594, lift=1.90x); excluded from priority alerts."
   },
   {
     "playbook_id": "PB-02",
@@ -102,16 +104,18 @@
     "category": "Contract Lifecycle Signal (TED Modifications & VEAT)",
     "trigger_formula": "IF Buyer B files a Contract Modification (can-modif) or Bridge VEAT (veat) in CPV_D on Date X THEN expect competitive re-tender (cn-standard) in CPV_D within [25, 300] days",
     "causal_mechanism": "EU Directive 2014/24/EU Art. 72 caps mid-contract value and scope modifications. Scope overruns, emergency extensions, and stopgap VEAT bridges precede full competitive re-tendering and expose incumbent friction.",
-    "test_n": 1524,
-    "test_hits": 429,
-    "test_precision": 0.2815,
+    "test_n": 618,
+    "test_hits": 141,
+    "test_precision": 0.2282,
     "ci_95": [
-      0.2572,
-      0.3045
+      0.1942,
+      0.2605
     ],
     "baseline_rate": 0.1322,
-    "lift": 2.13,
-    "median_lead_days": 84
+    "lift": 1.73,
+    "median_lead_days": 79,
+    "tier": "Tested, not promoted",
+    "tier_reason": "Does not clear both the 2x lift and 30-signal gates (n=618, lift=1.73x); excluded from priority alerts."
   },
   {
     "playbook_id": "PB-03",
@@ -119,16 +123,18 @@
     "category": "External Non-Procurement Signal (EU Grants)",
     "trigger_formula": "IF Public Buyer B secures EU CORDIS Grant >= EUR 350k on Date X with lab/medtech/compute scope THEN expect domain-aligned TED tender in [30, 365] days",
     "causal_mechanism": "Grant awards precede procurement by 3–11 months: once Brussels signs the grant agreement, public universities, hospitals, and cities have ring-fenced CAPEX that legally must be tendered via TED.",
-    "test_n": 151,
-    "test_hits": 119,
-    "test_precision": 0.7881,
+    "test_n": 34,
+    "test_hits": 33,
+    "test_precision": 0.9706,
     "ci_95": [
-      0.7219,
-      0.8543
+      0.9118,
+      1.0
     ],
     "baseline_rate": 0.092,
-    "lift": 8.57,
-    "median_lead_days": 136
+    "lift": 10.55,
+    "median_lead_days": 124,
+    "tier": "Who to watch",
+    "tier_reason": "Promising precursor with at least 2x holdout lift; keep validating buyer-specific timing before priority outreach."
   },
   {
     "playbook_id": "PB-04",
@@ -136,16 +142,18 @@
     "category": "External Engineering Signal (Gov GitHub)",
     "trigger_formula": "IF Public Agency B's GitHub org creates a non-fork domain application repository on Date X THEN expect domain-aligned CPV 72/48 tender in [25, 330] days",
     "causal_mechanism": "Digital agencies (City of Helsinki, HSL, NAV, Digdir, PagoPA, THL) prototype service sandboxes in public GitHub months before tendering external software development, cloud hosting, or support.",
-    "test_n": 105,
-    "test_hits": 50,
-    "test_precision": 0.4762,
+    "test_n": 43,
+    "test_hits": 27,
+    "test_precision": 0.6279,
     "ci_95": [
-      0.381,
-      0.5714
+      0.4651,
+      0.7674
     ],
     "baseline_rate": 0.3048,
-    "lift": 1.56,
-    "median_lead_days": 136
+    "lift": 2.06,
+    "median_lead_days": 87,
+    "tier": "Monitor",
+    "tier_reason": "Clears the 2x lift and 30-signal visibility gates, but is outside the first-priority buyer story."
   },
   {
     "playbook_id": "PB-05",
@@ -153,16 +161,18 @@
     "category": "Contestability & Renewal Calendar (TED Award Metadata)",
     "trigger_formula": "IF Award Notice A has received_submissions == 1 AND explicit contract_end_date E THEN flag Buyer B 180–240 days before E for contestable re-tender in CPV_D",
     "causal_mechanism": "1 in 4 EU tenders gets a single bid. Expiring fixed-term contracts legally cannot auto-renew indefinitely, and buyers stuck with a sole bidder welcome Art. 40 challenger consultations.",
-    "test_n": 114,
-    "test_hits": 57,
-    "test_precision": 0.5,
+    "test_n": 56,
+    "test_hits": 32,
+    "test_precision": 0.5714,
     "ci_95": [
-      0.4121,
-      0.5965
+      0.4464,
+      0.7143
     ],
     "baseline_rate": 0.068,
-    "lift": 7.35,
-    "median_lead_days": 154
+    "lift": 8.4,
+    "median_lead_days": 126,
+    "tier": "Lead now",
+    "tier_reason": "Priority category; clears the evidence gate of at least 3x lift, 45% hit rate, and 30 matured holdout signals."
   },
   {
     "playbook_id": "PB-06",
@@ -170,16 +180,18 @@
     "category": "External Workforce Signal (Platsbanken / JobTech)",
     "trigger_formula": "IF Public Buyer B posts a technical/project-lead job ad on Date X THEN expect TED call sharing >=2 domain terms in [20, 180] days",
     "causal_mechanism": "Agencies hire programme leads, system architects, and procurement specialists months before publishing the external tender they are hired to scope and run.",
-    "test_n": 165,
-    "test_hits": 56,
-    "test_precision": 0.3394,
+    "test_n": 30,
+    "test_hits": 8,
+    "test_precision": 0.2667,
     "ci_95": [
-      0.2727,
-      0.4121
+      0.1333,
+      0.4333
     ],
     "baseline_rate": 0.0485,
-    "lift": 7.0,
-    "median_lead_days": 73
+    "lift": 5.5,
+    "median_lead_days": 57,
+    "tier": "Who to watch",
+    "tier_reason": "Promising precursor with at least 2x holdout lift; keep validating buyer-specific timing before priority outreach."
   },
   {
     "playbook_id": "PB-07",
@@ -187,16 +199,18 @@
     "category": "Policy & Pre-Market Signal (Valtioneuvosto + TED PIN)",
     "trigger_formula": "IF Buyer B files a Prior Information Notice (PIN) OR Ministry launches a Hankeikkuna mandate M on Date X THEN expect TED Call in [14, 330] days",
     "causal_mechanism": "National ministry mandates (Hankeikkuna) and EU Prior Information Notices (PINs) reveal scoped budgets and technical dialogues months before the formal Call for Competition.",
-    "test_n": 636,
-    "test_hits": 553,
-    "test_precision": 0.8695,
+    "test_n": 193,
+    "test_hits": 179,
+    "test_precision": 0.9275,
     "ci_95": [
-      0.8428,
-      0.8947
+      0.8911,
+      0.9637
     ],
     "baseline_rate": 0.1515,
-    "lift": 5.74,
-    "median_lead_days": 63
+    "lift": 6.12,
+    "median_lead_days": 44,
+    "tier": "Lead now",
+    "tier_reason": "Priority category; clears the evidence gate of at least 3x lift, 45% hit rate, and 30 matured holdout signals."
   },
   {
     "playbook_id": "PB-08",
@@ -204,15 +218,17 @@
     "category": "Unfilled Demand Signal (TED 0-Bid Notices)",
     "trigger_formula": "IF TED Award/Result Notice A has received_submissions == 0 in CPV_D on Date X THEN expect revised competitive call in CPV_D within [15, 240] days",
     "causal_mechanism": "When an EU tender fails with zero bids, the buyer still has the budget and operational need — and is unusually receptive to Art. 40 supplier feedback to fix overly restrictive specs.",
-    "test_n": 228,
-    "test_hits": 114,
-    "test_precision": 0.5,
+    "test_n": 183,
+    "test_hits": 95,
+    "test_precision": 0.5191,
     "ci_95": [
-      0.4386,
-      0.5658
+      0.4481,
+      0.5956
     ],
     "baseline_rate": 0.1154,
-    "lift": 4.33,
-    "median_lead_days": 48
+    "lift": 4.5,
+    "median_lead_days": 58,
+    "tier": "Lead now",
+    "tier_reason": "Priority category; clears the evidence gate of at least 3x lift, 45% hit rate, and 30 matured holdout signals."
   }
 ]

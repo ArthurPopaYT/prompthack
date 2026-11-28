@@ -11,13 +11,11 @@
   },
   "headline_metrics": {
     "playbooks_validated": 8,
-    "total_signals_evaluated": 3517,
-    "confirmed_dated_hits": 1616,
-    "overall_hit_rate": 0.4595,
-    "mean_lift_vs_baseline": 4.82,
-    "median_advance_warning_days": 186,
+    "total_signals_evaluated": 1751,
+    "confirmed_dated_hits": 753,
+    "median_playbook_lead_days": 80,
+    "lead_metric_definition": "Median of the per-playbook medians, each computed on that rule's chronological out-of-time test signals.",
     "viran_post_publish_median_days": 77,
-    "extra_days_gained_vs_publish": 186,
-    "live_2027_watchlist_count": 36
+    "live_2027_watchlist_count": 35
   }
 }

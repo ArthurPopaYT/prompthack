@@ -22,7 +22,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SignalBefore — Pre-Tender Intelligence</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/assets/tailwind.css" />
   <style>
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
@@ -60,24 +60,56 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         <span class="text-sm font-bold tracking-tight text-[#0F172A]">SignalBefore</span>
       </div>
       <nav class="flex items-center gap-6 h-full overflow-x-auto" role="tablist">
-        <button class="tab-btn h-full text-sm whitespace-nowrap transition-colors" role="tab" aria-selected="true" data-tab="watchlist">2027 Watchlist</button>
-        <button class="tab-btn h-full text-sm whitespace-nowrap transition-colors" role="tab" aria-selected="false" data-tab="proof">Past Proof (X → Y)</button>
+        <button class="tab-btn h-full text-sm whitespace-nowrap transition-colors" role="tab" aria-selected="true" data-tab="story">Live Story</button>
+        <button class="tab-btn h-full text-sm whitespace-nowrap transition-colors" role="tab" aria-selected="false" data-tab="watchlist">More Leads</button>
+        <button class="tab-btn h-full text-sm whitespace-nowrap transition-colors" role="tab" aria-selected="false" data-tab="proof">Past Proof (hits + misses)</button>
         <button class="tab-btn h-full text-sm whitespace-nowrap transition-colors" role="tab" aria-selected="false" data-tab="rules">Rules</button>
-        <button class="tab-btn h-full text-sm whitespace-nowrap transition-colors" role="tab" aria-selected="false" data-tab="live">Live Scan &amp; Agent</button>
+        <button class="tab-btn h-full text-sm whitespace-nowrap transition-colors" role="tab" aria-selected="false" data-tab="live">Live TED Scan</button>
+        <button class="tab-btn h-full text-sm whitespace-nowrap transition-colors" role="tab" aria-selected="false" data-tab="maritime">Maritime demo</button>
       </nav>
     </div>
   </header>
 
   <main class="max-w-5xl mx-auto px-6 py-8">
-    <!-- Compact Hero + 4 Minimal Telemetry Tiles -->
+    <!-- Compact, corpus-scoped introduction -->
     <section class="mb-8">
-      <h1 class="text-2xl font-bold tracking-tight text-[#0F172A] mb-1">Spot public purchases before the tender drops.</h1>
-      <p class="text-sm text-[#64748B] mb-5">Early signals across 8 public-sector streams, verified on dated historical cases.</p>
-      <div id="stat-grid" class="grid grid-cols-2 md:grid-cols-4 gap-3"></div>
+      <h1 class="text-2xl font-bold tracking-tight text-[#0F172A] mb-1">Find the next procurement window while it is still open.</h1>
+      <p class="text-sm text-[#64748B] mb-2">Start with one dated public signal, inspect the notice, then compare the rule against both hits and misses.</p>
+      <p id="corpus-note" class="text-xs text-[#64748B]"></p>
     </section>
 
-    <!-- TAB 1: 2027 WATCHLIST (DEFAULT) -->
-    <section id="panel-watchlist" class="tab-panel">
+    <!-- TAB 1: LIVE STORY (DEFAULT) -->
+    <section id="panel-story" class="tab-panel">
+      <article class="border border-slate-200 rounded-2xl overflow-hidden bg-white">
+        <div class="px-6 py-5 bg-[#F8FAFC] border-b border-slate-200">
+          <div class="flex items-center gap-2 mb-2"><span class="text-[10px] uppercase tracking-wider font-semibold text-emerald-800 bg-emerald-100 rounded-full px-2 py-1">Live lead · source-linked</span><span id="story-rule-label" class="text-xs text-[#64748B]"></span></div>
+          <h2 id="story-title" class="text-xl font-bold tracking-tight text-[#0F172A]"></h2>
+          <p id="story-summary" class="text-sm text-[#475569] mt-2 mb-0 max-w-3xl"></p>
+        </div>
+        <div class="p-6">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-5" id="story-metrics"></div>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div>
+              <h3 class="text-xs font-semibold uppercase tracking-wide text-[#64748B] mb-2">What the source says</h3>
+              <p id="story-description" class="text-sm text-[#334155] mb-3"></p>
+              <div class="flex flex-wrap gap-3 items-center">
+                <a id="story-source-link" href="#" target="_blank" rel="noopener" class="inline-flex items-center bg-[#0F172A] text-white hover:bg-black px-3.5 py-2 rounded-lg text-xs font-medium">Open TED notice · specs + buyer contact ↗</a>
+                <button id="story-proof-btn" type="button" class="text-xs underline text-[#0F172A]">See this rule's hits and misses</button>
+              </div>
+              <p class="text-xs text-[#64748B] mt-3 mb-0">The local corpus has the notice description, not the attached tender documents or parsed contact fields. Open the TED record for the full specification and the current official buyer contact or consultation route.</p>
+            </div>
+            <div class="border border-slate-200 rounded-xl p-4 bg-white">
+              <div class="text-xs font-semibold uppercase tracking-wide text-[#64748B] mb-2">Comparable past proof</div>
+              <div id="story-comparison" class="text-sm text-[#334155]"></div>
+            </div>
+          </div>
+          <div id="story-next-step" class="mt-5 border-t border-slate-200 pt-4 text-sm text-[#334155]"></div>
+        </div>
+      </article>
+    </section>
+
+    <!-- TAB 2: WATCHLIST -->
+    <section id="panel-watchlist" class="tab-panel hidden">
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
         <div id="watch-chips" class="flex flex-wrap items-center gap-1.5"></div>
         <input id="watch-search" type="text" placeholder="Search buyer or signal" class="w-full md:w-56 bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-sm text-[#0F172A] focus:outline-none focus:border-[#0F172A]" />
@@ -97,6 +129,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 
     <!-- TAB 2: PAST PROOF (X -> Y) -->
     <section id="panel-proof" class="tab-panel hidden">
+      <p class="text-xs text-[#64748B] mb-3">Each rule shows dated out-of-time hits and misses with fully observed windows. A miss means no qualifying event appeared in this local corpus during the stated window; it does not prove no activity happened elsewhere.</p>
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
         <div id="proof-chips" class="flex flex-wrap items-center gap-1.5"></div>
         <input id="proof-search" type="text" placeholder="Search buyer or tender" class="w-full md:w-56 bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-sm text-[#0F172A] focus:outline-none focus:border-[#0F172A]" />
@@ -106,8 +139,8 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         <div class="hidden md:grid grid-cols-12 gap-4 px-5 py-2.5 bg-[#F8FAFC] border-b border-slate-200 text-xs font-medium text-[#64748B]">
           <div class="col-span-3">Buyer</div>
           <div class="col-span-4">Signal (Date X)</div>
-          <div class="col-span-1 text-center">Lead</div>
-          <div class="col-span-4">Tender (Date Y)</div>
+          <div class="col-span-1 text-center">Outcome</div>
+          <div class="col-span-4">Tender / observed window</div>
         </div>
         <div id="proof-rows" class="divide-y divide-slate-200"></div>
       </div>
@@ -116,11 +149,12 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 
     <!-- TAB 3: EXPLICIT RULES -->
     <section id="panel-rules" class="tab-panel hidden">
+      <p class="text-xs text-[#64748B] mb-3">Tiers combine rule role with dated out-of-time results. Hit rate appears beside the rule baseline and lift; sample size and confidence interval are in each rule. Rule totals can overlap.</p>
       <div class="border border-slate-200 rounded-2xl overflow-hidden bg-white mb-6">
         <div class="hidden md:grid grid-cols-12 gap-4 px-5 py-2.5 bg-[#F8FAFC] border-b border-slate-200 text-xs font-medium text-[#64748B]">
           <div class="col-span-2">Rule</div>
-          <div class="col-span-5">Public Stream → Tender Target</div>
-          <div class="col-span-2 text-right">Hit Rate</div>
+          <div class="col-span-5">Playbook name</div>
+          <div class="col-span-2 text-right">Hit / baseline</div>
           <div class="col-span-1 text-right">Lift</div>
           <div class="col-span-2 text-right">Median Lead</div>
         </div>
@@ -149,32 +183,35 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       </div>
     </section>
 
-    <!-- TAB 4: LIVE SCAN & 24/7 MARITIME AGENT -->
+    <!-- TAB 4: LIVE TED SCAN -->
     <section id="panel-live" class="tab-panel hidden space-y-6">
       <!-- Live TED Buyer Scan -->
       <div class="border border-slate-200 rounded-2xl p-6 bg-white">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 mb-4">
           <div>
             <h2 class="text-base font-semibold tracking-tight text-[#0F172A]">Live TED Buyer Scan</h2>
-            <p class="text-xs text-[#64748B] mb-0">Query api.ted.europa.eu on the spot and execute SignalBefore rules live.</p>
+            <p class="text-xs text-[#64748B] mb-0">Try TED live first; preset buyers have dated local snapshots if the API or venue network is slow.</p>
           </div>
           <div class="flex flex-wrap gap-3 text-xs text-[#64748B]">
-            <button type="button" class="scan-preset underline hover:text-[#0F172A]" data-q="Turun kaupunki">Turun kaupunki</button>
             <button type="button" class="scan-preset underline hover:text-[#0F172A]" data-q="Region Stockholm">Region Stockholm</button>
-            <button type="button" class="scan-preset underline hover:text-[#0F172A]" data-q="Helsingin kaupunki">Helsinki</button>
-            <button type="button" class="scan-preset underline hover:text-[#0F172A]" data-q="HUS">HUS</button>
-            <button type="button" class="scan-preset underline hover:text-[#0F172A]" data-q="PagoPA">PagoPA</button>
+            <button type="button" class="scan-preset underline hover:text-[#0F172A]" data-q="City of Helsinki">City of Helsinki</button>
+            <button type="button" class="scan-preset underline hover:text-[#0F172A]" data-q="Helsingin kaupunki">Helsingin kaupunki</button>
           </div>
         </div>
 
         <form id="scan-form" class="flex gap-2.5 mb-3">
-          <input id="scan-input" type="text" value="Turun kaupunki" placeholder="Enter European public buyer name" class="flex-1 bg-white border border-slate-200 rounded-lg px-3.5 py-2 text-sm text-[#0F172A] focus:outline-none focus:border-[#0F172A]" />
+          <input id="scan-input" type="text" value="Region Stockholm" placeholder="Enter European public buyer name" class="flex-1 bg-white border border-slate-200 rounded-lg px-3.5 py-2 text-sm text-[#0F172A] focus:outline-none focus:border-[#0F172A]" />
           <button type="submit" class="bg-[#0F172A] text-white hover:bg-black px-4 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap">Scan TED</button>
         </form>
         <div id="scan-status" class="text-xs text-[#64748B]"></div>
         <div id="scan-results" class="mt-4 divide-y divide-slate-200 border border-slate-200 rounded-xl overflow-hidden hidden"></div>
       </div>
 
+    </section>
+
+    <!-- TAB 5: OPTIONAL MARITIME DEMO -->
+    <section id="panel-maritime" class="tab-panel hidden space-y-6">
+      <p class="text-xs text-[#64748B]">Separate prototype; this feature is not part of the Viran challenge evidence or score. The local alert runs saved supplier rules and does not claim a Maritime Cloud call.</p>
       <!-- 24/7 Watchdog Agent on Maritime -->
       <div class="border border-slate-200 rounded-2xl p-6 bg-[#F8FAFC]">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
@@ -213,6 +250,13 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         </div>
         <div id="mar-reply" class="hidden bg-white border border-slate-200 rounded-xl p-4 text-sm text-[#334155] whitespace-pre-line leading-relaxed"></div>
       </div>
+      <div class="border border-slate-200 rounded-2xl p-5 bg-white">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div><h2 class="text-sm font-semibold text-[#0F172A] mb-1">One local watchdog alert</h2><p class="text-xs text-[#64748B] mb-0">A deterministic sweep of saved signals filtered through the selected supplier profile.</p></div>
+          <button id="mar-demo-sweep-btn" type="button" class="bg-[#0F172A] text-white hover:bg-black px-3.5 py-2 rounded-lg text-xs font-medium">Run local demo alert</button>
+        </div>
+        <div id="mar-demo-alert" class="hidden mt-4 border border-slate-200 rounded-xl p-4 bg-[#F8FAFC]"></div>
+      </div>
     </section>
   </main>
 
@@ -235,6 +279,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     const RULES = __RULES_JSON__;
     const CASES = __CASES_JSON__;
     const WATCHLIST = __WATCHLIST_JSON__;
+    document.getElementById("corpus-note").textContent = `Current structured-event corpus: ${SUMMARY.corpus.ted_notices.toLocaleString()} TED notices across ${SUMMARY.corpus.countries} countries and ${SUMMARY.corpus.distinct_buyers.toLocaleString()} buyers. Extracted tender-document text is not included in this build.`;
 
     const STREAMS = [
       ["ALL", "All"],
@@ -247,6 +292,50 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       ["PB-02", "Distress"],
       ["PB-01", "Cascades"],
     ];
+
+    const SUPPLIER_NEXT_STEP = {
+      "PB-01": "Use the upstream award to map likely dependencies, then monitor the buyer's published plans, PINs, and open market consultations. Prepare relevant capability and delivery evidence.",
+      "PB-02": "Review the public modification or VEAT record and track the buyer's procurement notices. Prepare continuity and migration evidence; engage through an official market consultation if one is offered.",
+      "PB-03": "Use the grant record to understand the funded project and likely needs. Prepare technical fit and budgetary evidence, and monitor for a published PIN or open consultation.",
+      "PB-04": "Map the public repository's stack to your delivery evidence and references. Monitor the buyer's procurement plans and participate only through published or open engagement channels.",
+      "PB-05": "Review the published award and contract term, then prepare a differentiated, interoperable offer. Use any public market consultation to explain viable alternatives fairly.",
+      "PB-06": "Map the public role or programme scope to your capabilities. Track the buyer's published plans and prepare to respond to any open market engagement.",
+      "PB-07": "Follow the public mandate or PIN timeline, prepare relevant delivery evidence, and contribute through announced hearings or open consultations.",
+      "PB-08": "Read the failed tender and result notice to understand participation barriers. Monitor for a corrected call and provide feedback only through an official consultation."
+    };
+
+    function renderStory() {
+      const lead = WATCHLIST.find(w => w.playbook_id === "PB-08" && /stockholm/i.test(w.buyer_name))
+        || WATCHLIST.find(w => w.playbook_id === "PB-08");
+      const rule = RULES.find(r => r.playbook_id === "PB-08");
+      const comparison = CASES.find(c => c.playbook_id === "PB-08" && c.outcome === "hit" && /city of helsinki/i.test(c.buyer_name))
+        || CASES.find(c => c.playbook_id === "PB-08" && c.outcome === "hit" && /helsinki/i.test(c.buyer_name))
+        || CASES.find(c => c.playbook_id === "PB-08" && c.outcome === "hit");
+      if (!lead) {
+        document.getElementById("story-title").textContent = "No current zero-bid lead is available in this snapshot.";
+        document.getElementById("story-summary").textContent = "Open More Leads or run a TED scan to inspect the saved public signals.";
+        return;
+      }
+      const windowText = `${lead.expected_window_start} to ${lead.expected_window_end}`;
+      document.getElementById("story-rule-label").textContent = `${lead.playbook_id} · ${lead.buyer_name} · signal ${lead.signal_date}`;
+      const tenderLabel = /stockholm/i.test(lead.buyer_name) ? "battery framework tender" : `${lead.category_short || "public tender"} procurement`;
+      document.getElementById("story-title").textContent = `${lead.buyer_name}'s ${tenderLabel} closed with zero bids.`;
+      document.getElementById("story-summary").textContent = `The result notice was published ${lead.signal_date}. The local TED corpus has no later same-category call from this buyer as of ${SUMMARY.generated_at}; the modeled watch window is ${windowText}. This is an open lead, not a claim that a replacement is certain.`;
+      document.getElementById("story-description").textContent = (lead.signal_description || lead.signal_title).split(" | ")[0].trim();
+      document.getElementById("story-source-link").href = lead.signal_url;
+      const hitRate = rule ? (rule.test_precision * 100).toFixed(1) : "—";
+      const baseline = rule ? (rule.baseline_rate * 100).toFixed(1) : "—";
+      const lift = rule ? `${Number(rule.lift).toFixed(2)}×` : "—";
+      document.getElementById("story-metrics").innerHTML = `
+        <div class="border border-slate-200 rounded-xl p-4"><div class="text-2xl font-bold text-[#0F172A]">${hitRate}%</div><div class="text-xs text-[#64748B]">Holdout hit rate · ${rule ? `${rule.test_hits}/${rule.test_n} signals` : "sample unavailable"}</div></div>
+        <div class="border border-slate-200 rounded-xl p-4"><div class="text-2xl font-bold text-[#0F172A]">${baseline}%</div><div class="text-xs text-[#64748B]">Rule baseline comparator</div></div>
+        <div class="border border-slate-200 rounded-xl p-4"><div class="text-2xl font-bold text-[#0F172A]">${lift}</div><div class="text-xs text-[#64748B]">Lift vs baseline · PB-08</div></div>`;
+      document.getElementById("story-next-step").innerHTML = `<strong class="text-[#0F172A]">What to do next:</strong> ${esc(SUPPLIER_NEXT_STEP[lead.playbook_id] || "Review the notice and monitor the buyer's published procurement channels.")}`;
+      const comparisonEl = document.getElementById("story-comparison");
+      comparisonEl.innerHTML = comparison
+        ? `<p><strong>${esc(comparison.buyer_name)}</strong> had a comparable zero-bid signal on ${esc(comparison.signal_date)}, followed by a same-category tender on ${esc(comparison.tender_date)} (${Number(comparison.lead_time_days)} days later).</p><a class="text-xs underline text-[#0F172A]" href="${esc(comparison.tender_url)}" target="_blank" rel="noopener">Open the later TED notice ${esc(comparison.tender_pub_number)} ↗</a><p class="text-xs text-[#64748B] mt-2 mb-0">This is a separate historical buyer example, not the future outcome of the Stockholm lead.</p>`
+        : `<p>No PB-08 hit example was selected for this snapshot. Open Past Proof to inspect the full test sample.</p>`;
+    }
 
     let watchFilter = "ALL";
     let watchShowAll = false;
@@ -265,26 +354,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       return `${m[Number(s[1])-1]} '${s[0].slice(2)} – ${m[Number(e[1])-1]} '${e[0].slice(2)}`;
     }
 
-    // 1. Minimal 4-Tile Telemetry Strip
-    const hm = SUMMARY.headline_metrics;
-    document.getElementById("stat-grid").innerHTML = `
-      <div class="bg-[#0F172A] text-white rounded-xl px-4 py-3.5">
-        <div class="text-xl font-bold tracking-tight">+${hm.median_advance_warning_days}d</div>
-        <div class="text-xs text-slate-300 whitespace-nowrap">Median lead before drop</div>
-      </div>
-      <div class="bg-[#F8FAFC] border border-slate-200 rounded-xl px-4 py-3.5">
-        <div class="text-xl font-bold tracking-tight text-[#0F172A]">${hm.mean_lift_vs_baseline}×</div>
-        <div class="text-xs text-[#64748B] whitespace-nowrap">Lift over baseline</div>
-      </div>
-      <div class="bg-[#F8FAFC] border border-slate-200 rounded-xl px-4 py-3.5">
-        <div class="text-xl font-bold tracking-tight text-[#0F172A]">${hm.confirmed_dated_hits.toLocaleString()}</div>
-        <div class="text-xs text-[#64748B] whitespace-nowrap">Dated X→Y hits proven</div>
-      </div>
-      <div class="bg-[#F8FAFC] border border-slate-200 rounded-xl px-4 py-3.5">
-        <div class="text-xl font-bold tracking-tight text-[#0F172A]">${WATCHLIST.length}</div>
-        <div class="text-xs text-[#64748B] whitespace-nowrap">Open 2027 leads</div>
-      </div>
-    `;
+    // Metrics are rendered per rule below, with each rule baseline beside its holdout rate.
 
     function buildChips(containerId, currentVal, onSelect) {
       const el = document.getElementById(containerId);
@@ -368,11 +438,11 @@ HTML_TEMPLATE = """<!DOCTYPE html>
               <div class="text-xs text-[#64748B] whitespace-nowrap">${esc(c.signal_date)}</div>
             </div>
             <div class="md:col-span-1 flex md:justify-center">
-              <span class="text-xs font-semibold text-[#0F172A] bg-[#F8FAFC] border border-slate-200 rounded-md px-2 py-0.5 whitespace-nowrap">+${c.lead_time_days}d</span>
+              <span class="text-xs font-semibold ${c.outcome === "miss" ? "text-rose-800" : "text-[#0F172A]"} bg-[#F8FAFC] border border-slate-200 rounded-md px-2 py-0.5 whitespace-nowrap">${c.outcome === "miss" ? `MISS · through ${esc(c.window_end_date)}` : `HIT · +${c.lead_time_days}d`}</span>
             </div>
             <div class="md:col-span-4 min-w-0">
-              <div class="text-sm text-[#0F172A] truncate">${esc(c.tender_short || c.tender_title)}</div>
-              <div class="text-xs text-[#64748B] whitespace-nowrap">${esc(c.tender_date)} · ${esc(c.category_short || "")}</div>
+              <div class="text-sm text-[#0F172A] truncate">${c.outcome === "miss" ? "No qualifying tender in local corpus" : esc(c.tender_short || c.tender_title)}</div>
+              <div class="text-xs text-[#64748B] whitespace-nowrap">${c.outcome === "miss" ? `Observed window ${esc(c.window_start_date)} to ${esc(c.window_end_date)}` : `${esc(c.tender_date)} · ${esc(c.category_short || "")}`}</div>
             </div>
           </button>`;
         }).join("");
@@ -388,15 +458,20 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 
     // 4. Rules Table Renderer
     function renderRules() {
-      document.getElementById("rules-rows").innerHTML = RULES.map((r, idx) => `
+      const tierOrder = {"Lead now": 0, "Who to watch": 1, "Monitor": 2, "Tested, not promoted": 3};
+      const orderedRules = [...RULES].sort((a, b) => (tierOrder[a.tier] ?? 4) - (tierOrder[b.tier] ?? 4) || a.playbook_id.localeCompare(b.playbook_id));
+      document.getElementById("rules-rows").innerHTML = orderedRules.map(r => {
+        const idx = RULES.indexOf(r);
+        return `
         <button type="button" onclick="openRuleModal(${idx})" class="w-full text-left px-5 py-3.5 hover:bg-[#F8FAFC] transition-colors grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-4 items-center">
-          <div class="md:col-span-2 text-xs font-semibold text-[#0F172A] whitespace-nowrap">${esc(r.playbook_id)}</div>
+          <div class="md:col-span-2"><div class="text-xs font-semibold text-[#0F172A] whitespace-nowrap">${esc(r.playbook_id)}</div><span class="inline-flex mt-1 text-[10px] font-medium rounded-full px-2 py-0.5 ${r.tier === "Lead now" ? "bg-emerald-100 text-emerald-900" : r.tier === "Who to watch" ? "bg-blue-100 text-blue-900" : r.tier === "Monitor" ? "bg-amber-100 text-amber-900" : "bg-slate-100 text-slate-700"}">${esc(r.tier || "Monitor")}</span></div>
           <div class="md:col-span-5 text-sm font-medium text-[#0F172A] truncate">${esc(r.name)}</div>
-          <div class="md:col-span-2 md:text-right text-sm text-[#334155] whitespace-nowrap">${(r.test_precision * 100).toFixed(1)}% <span class="text-xs text-[#64748B]">(${r.test_hits}/${r.test_n})</span></div>
+          <div class="md:col-span-2 md:text-right text-sm text-[#334155] whitespace-nowrap">${(r.test_precision * 100).toFixed(1)}% <span class="text-xs text-[#64748B]">(${r.test_hits}/${r.test_n}; base ${(r.baseline_rate * 100).toFixed(1)}%)</span></div>
           <div class="md:col-span-1 md:text-right text-sm font-semibold text-[#0F172A] whitespace-nowrap">${r.lift}×</div>
           <div class="md:col-span-2 md:text-right text-sm text-[#475569] whitespace-nowrap">+${r.median_lead_days}d →</div>
         </button>
-      `).join("");
+      `;
+      }).join("");
 
       const pb1 = RULES.find(r => r.playbook_id === "PB-01");
       const subs = (pb1 && pb1.subrules_discovered) || [];
@@ -447,8 +522,9 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 
     window.openProofModal = function(idx) {
       const c = CASES[idx];
-      document.getElementById("modal-meta").textContent = `${c.playbook_id} · ${c.buyer_name} (${c.country}) · +${c.lead_time_days}d lead`;
-      document.getElementById("modal-title").textContent = `${c.signal_date} → ${c.tender_date}`;
+      const isMiss = c.outcome === "miss";
+      document.getElementById("modal-meta").textContent = `Out-of-time test · ${c.playbook_id} · ${c.buyer_name} (${c.country}) · ${isMiss ? "MISS" : `+${c.lead_time_days}d lead`}`;
+      document.getElementById("modal-title").textContent = isMiss ? `${c.signal_date} · no qualifying tender by ${c.window_end_date}` : `${c.signal_date} → ${c.tender_date}`;
       const steps = (c.rule_trace || []).map(st => `<li>✓ ${esc(st)}</li>`).join("");
       document.getElementById("modal-body").innerHTML = `
         <div>
@@ -456,15 +532,16 @@ HTML_TEMPLATE = """<!DOCTYPE html>
           <p class="mb-1">${esc(c.signal_title)}</p>
           <a href="${esc(c.signal_url)}" target="_blank" rel="noopener" class="text-xs underline text-[#0F172A]">Open source (${esc(c.signal_source)}) ↗</a>
         </div>
-        <div>
-          <div class="font-semibold text-[#0F172A] mb-1">TED Tender (Date Y: ${esc(c.tender_date)})</div>
-          <p class="mb-1">${esc(c.tender_title)}</p>
-          <a href="${esc(c.tender_url)}" target="_blank" rel="noopener" class="text-xs underline text-[#0F172A]">Open TED ${esc(c.tender_pub_number)} ↗</a>
-        </div>
+        ${isMiss ? `<div class="border border-rose-200 bg-rose-50 rounded-xl p-3"><div class="font-semibold text-rose-900 mb-1">Miss · fully observed window</div><p class="mb-1">${esc(c.miss_reason || "No qualifying same-buyer tender was found in this corpus during the stated window.")}</p><p class="text-xs mb-0">${esc(c.window_start_date)} to ${esc(c.window_end_date)} · no future outcome is implied beyond this window.</p></div>` : `<div><div class="font-semibold text-[#0F172A] mb-1">TED Tender (Date Y: ${esc(c.tender_date)})</div><p class="mb-1">${esc(c.tender_title)}</p><a href="${esc(c.tender_url)}" target="_blank" rel="noopener" class="text-xs underline text-[#0F172A]">Open TED ${esc(c.tender_pub_number)} ↗</a></div>`}
         <div class="pt-3 border-t border-slate-200">
           <div class="font-semibold text-[#0F172A] mb-1.5">Traceable Rule Steps</div>
           <ul class="space-y-1 text-[#475569]">${steps}</ul>
         </div>
+        ${isMiss ? "" : `<div class="pt-3 border-t border-slate-200">
+          <div class="font-semibold text-[#0F172A] mb-1">Potential supplier next step</div>
+          <p class="mb-0 text-[#475569]">${esc(SUPPLIER_NEXT_STEP[c.playbook_id] || "Monitor published procurement information and prepare a compliant response.")}</p>
+          <p class="mt-2 mb-0 text-xs text-[#64748B]">Use public plans and open consultation channels; this is a lead, not evidence that a tender is certain.</p>
+        </div>`}
       `;
       modal.classList.remove("hidden");
       modal.classList.add("flex");
@@ -476,11 +553,14 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       document.getElementById("modal-meta").textContent = `${r.playbook_id} · ${r.category}`;
       document.getElementById("modal-title").textContent = r.name;
       document.getElementById("modal-body").innerHTML = `
+        <div class="border border-slate-200 rounded-xl p-3 bg-[#F8FAFC]"><span class="font-semibold text-[#0F172A]">${esc(r.tier || "Monitor")}</span><p class="text-xs mt-1 mb-0">${esc(r.tier_reason || "Tier pending evidence review.")}</p></div>
         <div class="bg-[#F8FAFC] border border-slate-200 rounded-xl p-3.5 text-xs font-mono text-[#0F172A]">${esc(r.trigger_formula)}</div>
         <p class="mb-0">${esc(r.causal_mechanism)}</p>
         <div class="pt-3 border-t border-slate-200 flex flex-wrap gap-6 text-xs text-[#475569]">
           <span>Hit rate: <strong class="text-[#0F172A]">${(r.test_precision*100).toFixed(1)}%</strong> (${(ci[0]*100).toFixed(1)}–${(ci[1]*100).toFixed(1)}% CI)</span>
+          <span>Holdout: <strong class="text-[#0F172A]">${r.test_hits}/${r.test_n}</strong></span>
           <span>Lift: <strong class="text-[#0F172A]">${r.lift}×</strong></span>
+          <span>Baseline: <strong class="text-[#0F172A]">${(r.baseline_rate*100).toFixed(1)}%</strong></span>
           <span>Median lead: <strong class="text-[#0F172A]">+${r.median_lead_days}d</strong></span>
         </div>
       `;
@@ -517,8 +597,14 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         const target = btn.dataset.tab;
         document.querySelectorAll(".tab-btn").forEach(b => b.setAttribute("aria-selected", b === btn ? "true" : "false"));
         document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("hidden", p.id !== `panel-${target}`));
-        if (target === "live") refreshMaritimeStatus();
+        if (target === "maritime") refreshMaritimeStatus();
       });
+    });
+    document.getElementById("story-proof-btn").addEventListener("click", () => {
+      proofFilter = "PB-08";
+      proofShowAll = false;
+      renderProofs();
+      document.querySelector('.tab-btn[data-tab="proof"]').click();
     });
 
     // 7. Live TED Scan
@@ -533,7 +619,9 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         if (!r.ok) throw new Error("Unavailable");
         const data = await r.json();
         lastScanSignals = data.signals || [];
-        statusEl.textContent = `Scanned ${data.notices_scanned} live TED notices for "${data.query}" · ${lastScanSignals.length} open triggers · ${(data.historical_proofs || []).length} historical pairs.`;
+        const sourceLabel = data.cache_status === "saved_demo" ? `Saved demo snapshot as of ${data.cache_as_of}` : data.cache_status === "cached" ? `Cached TED result from ${data.cache_as_of}` : data.cache_status === "live" ? "Fresh TED query" : "TED result";
+        const countLabel = data.notices_scanned == null ? "saved corpus" : `${data.notices_scanned} TED notices`;
+        statusEl.textContent = `${sourceLabel} · ${countLabel} for "${data.query}" · ${lastScanSignals.length} open triggers · ${(data.historical_proofs || []).length} historical pairs.${data.error ? ` Live API note: ${data.error}` : ""}`;
         if (!lastScanSignals.length) return;
         resEl.innerHTML = lastScanSignals.map((s, idx) => `
           <button type="button" onclick="openScanModal(${idx})" class="w-full text-left px-4 py-3 hover:bg-[#F8FAFC] transition-colors grid grid-cols-1 md:grid-cols-12 gap-2 items-center">
@@ -545,7 +633,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         `).join("");
         resEl.classList.remove("hidden");
       } catch (e) {
-        statusEl.textContent = `Start local server with "uv run python radar.py serve" to run live TED queries.`;
+        statusEl.textContent = `Scan unavailable. Start the local server or choose a saved demo buyer. ${e.message || ""}`;
       }
     }
 
@@ -553,6 +641,20 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       e.preventDefault();
       const q = document.getElementById("scan-input").value.trim();
       if (q) runScan(q);
+    });
+
+    document.getElementById("mar-demo-sweep-btn").addEventListener("click", async () => {
+      const box = document.getElementById("mar-demo-alert");
+      box.classList.remove("hidden");
+      box.textContent = `Checking saved signals for ${selectedMaritimeAgent}…`;
+      try {
+        const r = await fetch("/api/maritime/action", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({action: "demo_sweep", agentName: selectedMaritimeAgent})});
+        const d = await r.json();
+        if (!d.ok || !d.alert) { box.textContent = d.reply || d.error || "No matching saved signal."; return; }
+        const a = d.alert;
+        const steps = (a.supplier_playbook?.action_steps || []).slice(0, 3).map(s => `<li>${esc(s)}</li>`).join("");
+        box.innerHTML = `<div class="flex items-center gap-2 mb-2"><span class="text-[10px] uppercase tracking-wider font-semibold text-amber-900 bg-amber-100 rounded-full px-2 py-1">Local demo agent · no cloud call</span><span class="text-xs text-[#64748B]">${esc(a.agent_label)}</span></div><h3 class="text-sm font-semibold text-[#0F172A] mb-1">${esc(a.buyer_name)} · ${esc(a.playbook_id)}</h3><p class="text-sm text-[#334155] mb-2">${esc(a.signal_title)}</p><p class="text-xs text-[#64748B] mb-3">${esc(a.country)} · signal date ${esc(a.signal_date)} · expected ${esc(a.expected_window_start)} to ${esc(a.expected_window_end)}</p><a class="text-xs underline text-[#0F172A]" href="${esc(a.signal_url)}" target="_blank" rel="noopener">Open the public signal source ↗</a><div class="mt-3 text-xs text-[#334155]"><strong>Next step</strong><ul class="list-disc pl-5 mt-1 space-y-1">${steps}</ul></div>`;
+      } catch (e) { box.textContent = `Local alert failed: ${e.message || "server unavailable"}`; }
     });
     document.querySelectorAll(".scan-preset").forEach(b => {
       b.addEventListener("click", () => {
@@ -648,6 +750,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     renderWatchlist();
     renderProofs();
     renderRules();
+    renderStory();
   </script>
 </body>
 </html>

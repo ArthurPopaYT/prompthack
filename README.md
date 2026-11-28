@@ -1,38 +1,33 @@
-# SignalBefore — Pre-Tender Intelligence Engine
+# SignalBefore — local Viran challenge demo
 
-Built for **PromptHack 05 — Viran Partner Challenge ("Win before the tender drops")** & **Maritime 24/7 Agent Challenge**.
+This isolated local copy focuses the three-minute demo on one source-linked live lead, then shows the rule's holdout hit rate beside its baseline and both hits and misses. All displayed proof examples come from chronological out-of-time cohorts with a fully observed outcome window. A miss means no qualifying notice was found in this local corpus during that window; rule totals can overlap.
 
-**SignalBefore** detects European public purchases **2 to 10 months before tender publication** using explicit, traceable rules across **8 public-sector event streams**:
+The current structured-event corpus is smaller than Viran's full starter dataset and does not include the 5,877 extracted tender documents or parsed contact fields. Read the linked TED notice for the full specification and current buyer contact. Treat every open lead as something to investigate, not as a certain future tender.
 
-1. **`PB-03` — EU Research & Infrastructure Grants (`CORDIS → TED`)**: Signed EU Horizon grants at universities, hospitals, and cities preceding lab instrument, drone, medical device, and compute tenders.
-2. **`PB-05` — Uncontested Single-Bid Contract Expiry (`1-Bid Award → Contestable Renewal`)**: Expiring contracts won with only 1 bid, giving challengers a 6–9 month EU Art. 40 market-consultation window.
-3. **`PB-08` — Zero-Bid Failed Tender Re-Drop (`0-Bid Result → Revised Tender`)**: Unfilled tenders that closed with 0 bids, flagging urgent spec-revision outreach with zero incumbent.
-4. **`PB-07` — Pre-Market Consultations & Ministry Mandates (`TED PIN / Hankeikkuna → Agency TED`)**: Prior Information Notices (`pin-only`, `pin-rtl`) and Finnish government reform mandates (`api.hankeikkuna.fi`) preceding agency tenders.
-5. **`PB-06` — Public-Sector Hiring Precursor (`Platsbanken / JobTech → TED`)**: Technical, system-architect, and project-lead job ads at public agencies preceding aligned procurements.
-6. **`PB-02` — Mid-Contract Distress & Bridge Notices (`can-modif` / `veat` → Re-Tender)**: EU Art. 72 contract modifications and sole-source VEAT bridge notices preceding competitive replacements.
-7. **`PB-01` — Automated Cross-CPV Supply-Chain Cascade Miner (`Upstream CPV_A → Downstream CPV_B`)**: Statistically high-lift category cascades learned on historical training splits.
-8. **`PB-04` — Public-Sector GitHub Sandboxes (`Gov GitHub → IT & Cloud Tender`)**: Open-source repositories created by European digital agencies preceding external IT tenders.
+## Run the local demo
 
----
-
-## Quick Start & Live Demo Commands
+This checkout has no GitHub remote and runs alongside the original checkout on port 8765:
 
 ```powershell
-# 1. Launch the minimalist evidence viewer + live TED API scanner + 24/7 Maritime Watchdog
-uv run python radar.py serve
-
-# 2. Print backtest scorecard, dated X -> Y proofs & live 2027 watchlist
-uv run python radar.py summary
-
-# 3. Run a real-time TED API scan for ANY European buyer
-uv run python radar.py scan "Turun kaupunki"
-uv run python radar.py scan "Region Stockholm"
-
-# 4. Inspect, sweep, or chat with the 3 persistent 24/7 Maritime supplier agents
-uv run python radar.py maritime --status
-uv run python radar.py maritime --sweep --agent watchdog-nordic-cloud
-uv run python radar.py maritime --chat "Which Finnish buyers have open 2027 leads?" --agent watchdog-nordic-cloud
-
-# 5. Re-run rule discovery, chronological backtesting & rebuild viewer/index.html
-uv run python radar.py build
+uv sync
+npm ci
+npm run build:css
+uv run python radar.py serve --port 8766
 ```
+
+Open [http://127.0.0.1:8766/](http://127.0.0.1:8766/). The first tab opens on the Region Stockholm zero-bid battery tender, with its TED notice, modeled watch window, PB-08 holdout hit rate, baseline comparator, and one clearly labeled historical comparison.
+
+The saved stylesheet is served locally from `viewer/assets/tailwind.css`, so the page's layout does not depend on Tailwind's CDN. The Live TED Scan tries TED first, saves successful responses under `outputs/live_scan_cache.json`, and falls back to a recent exact-query result or a clearly dated saved demo snapshot when TED is unavailable. The page labels which source supplied the results.
+
+## Refresh the saved evidence
+
+```powershell
+uv run python radar.py build
+npm run build:css
+```
+
+The build refreshes per-rule metrics, selected hit/miss proof examples, the tier labels, the watchlist, the saved demo scan snapshots, and the HTML page. The local data and output should be reviewed before making claims beyond its coverage.
+
+## Maritime demo
+
+Maritime remains on its own tab and outside the Viran evidence path. **Run local demo alert** filters saved leads through the selected Maritime supplier profile and displays one public TED signal. The label explicitly says this local deterministic alert did not call Maritime Cloud; the existing cloud controls remain separate.

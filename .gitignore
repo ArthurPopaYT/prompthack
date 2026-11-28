@@ -10,3 +10,10 @@ wheels/
 .venv
 .env
 data/hf/
+node_modules/
+.npm-cache/
+_tailwind-tooling/
+outputs/live_scan_cache.json
+outputs/maritime_demo_alert.json
+outputs/serve.log
+outputs/serve-error.log
