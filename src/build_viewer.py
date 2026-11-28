@@ -99,7 +99,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       <div id="story-card" class="border border-slate-200 rounded-2xl p-6 bg-white"></div>
       <article class="border border-slate-200 rounded-2xl overflow-hidden bg-white">
         <div class="px-6 py-5 bg-[#F8FAFC] border-b border-slate-200">
-          <div class="flex items-center gap-2 mb-2"><span class="text-[10px] uppercase tracking-wider font-semibold text-emerald-800 bg-emerald-100 rounded-full px-2 py-1">Live lead · source-linked</span><span id="story-rule-label" class="text-xs text-[#64748B]"></span></div>
+          <div class="flex items-center gap-2 mb-2"><span class="text-[10px] uppercase tracking-wider font-semibold text-emerald-800 bg-emerald-100 rounded-full px-2 py-1">2 · Second example · engine numbers</span><span id="story-rule-label" class="text-xs text-[#64748B]"></span></div>
           <h2 id="story-title" class="text-xl font-bold tracking-tight text-[#0F172A]"></h2>
           <p id="story-summary" class="text-sm text-[#475569] mt-2 mb-0 max-w-3xl"></p>
         </div>
@@ -333,6 +333,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     };
 
     function renderLiveStory() {
+      const lead = WATCHLIST.find(w => w.playbook_id === "PB-08" && /stockholm/i.test(w.buyer_name))
         || WATCHLIST.find(w => w.playbook_id === "PB-08");
       const rule = RULES.find(r => r.playbook_id === "PB-08");
       const comparison = CASES.find(c => c.playbook_id === "PB-08" && c.outcome === "hit" && /city of helsinki/i.test(c.buyer_name))
@@ -578,6 +579,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       }
       const val = s.value ? `${s.currency} ${Number(s.value).toLocaleString()}` : "";
       card.innerHTML = `
+        <div class="flex items-center gap-2 mb-2"><span class="text-[10px] uppercase tracking-wider font-semibold text-white bg-[#0F172A] rounded-full px-2 py-1">1 · Lead story</span><span class="text-xs text-[#64748B]">Numbers: placebo-tested (analysis/)</span></div>
         <div class="text-xs text-[#64748B] mb-1">${esc(s.country)} · Closed with no winner on ${esc(s.signal_date)}${val ? " · " + esc(val) : ""}</div>
         <h2 class="text-xl font-bold tracking-tight text-[#0F172A] mb-4">${esc(s.buyer)}: ${esc(s.title)}</h2>
         <ol class="space-y-2 text-sm text-[#334155] mb-5 list-decimal pl-5">${(s.pitch || []).map(p => `<li>${esc(p)}</li>`).join("")}</ol>

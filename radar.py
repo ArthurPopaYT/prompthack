@@ -270,8 +270,11 @@ def cached_buyer_scan(buyer_query: str, offline: bool = False, time_limit_s: flo
         _cache_path(q_clean).write_text(json.dumps(saved, ensure_ascii=False, indent=2), encoding="utf-8")
         return live
 
+    # Fallback order: a saved per-buyer scan that has open signals, then the dated demo snapshot,
+    # then a saved per-buyer scan even if it has 0 signals (still an honest "nothing open" answer).
     cached = _read_scan_cache(q_clean)
-    if cached:
+    demo_result = _read_demo_scan_cache(q_clean)
+    if cached and (cached.get("signals") or not (demo_result and demo_result.get("signals"))):
         cached["cache_status"] = "cached"
         cached["cache_as_of"] = cached.get("cached_at")
         cached["fallback_reason"] = "offline mode" if offline else (error or "live TED scan returned no notices")
@@ -279,7 +282,6 @@ def cached_buyer_scan(buyer_query: str, offline: bool = False, time_limit_s: flo
             cached["error"] = error
         return cached
 
-    demo_result = _read_demo_scan_cache(q_clean)
     if demo_result:
         demo_result["cached"] = True
         demo_result["cached_at"] = demo_result.get("cache_as_of")
