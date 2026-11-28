@@ -1,0 +1,218 @@
+[
+  {
+    "playbook_id": "PB-01",
+    "name": "Automated Cross-CPV Supply-Chain Cascade",
+    "category": "Automated Discovery (Procurement Graph)",
+    "trigger_formula": "IF Buyer B publishes Upstream CPV_A on Date X (where Lift(CPV_A -> CPV_B) >= 1.8x on train split) THEN expect Downstream CPV_B call in [35, 275] days",
+    "causal_mechanism": "Capital projects procure sequentially: architectural & engineering design precedes construction, which precedes lab instruments, AV, furniture, and maintenance contracts.",
+    "subrules_discovered": [
+      {
+        "upstream_div": "30",
+        "downstream_div": "72",
+        "mechanism": "Computing hardware refresh precedes IT integration, support & cloud services",
+        "train_n": 96,
+        "train_hits": 58,
+        "train_precision": 0.6042,
+        "baseline_rate": 0.2774,
+        "train_lift": 2.18,
+        "lag_p25": 50,
+        "lag_median": 94,
+        "lag_p75": 154
+      },
+      {
+        "upstream_div": "34",
+        "downstream_div": "50",
+        "mechanism": "Fleet/transit vehicle acquisition precedes maintenance & servicing tender",
+        "train_n": 135,
+        "train_hits": 54,
+        "train_precision": 0.4,
+        "baseline_rate": 0.1252,
+        "train_lift": 3.19,
+        "lag_p25": 52,
+        "lag_median": 78,
+        "lag_p75": 155
+      },
+      {
+        "upstream_div": "73",
+        "downstream_div": "38",
+        "mechanism": "R&D feasibility contract precedes specialized laboratory instrument tender",
+        "train_n": 68,
+        "train_hits": 36,
+        "train_precision": 0.5294,
+        "baseline_rate": 0.2357,
+        "train_lift": 2.25,
+        "lag_p25": 45,
+        "lag_median": 73,
+        "lag_p75": 124
+      },
+      {
+        "upstream_div": "45",
+        "downstream_div": "50",
+        "mechanism": "Infrastructure construction precedes technical repair & maintenance contract",
+        "train_n": 203,
+        "train_hits": 71,
+        "train_precision": 0.3498,
+        "baseline_rate": 0.1252,
+        "train_lift": 2.79,
+        "lag_p25": 56,
+        "lag_median": 100,
+        "lag_p75": 180
+      },
+      {
+        "upstream_div": "48",
+        "downstream_div": "72",
+        "mechanism": "Core software package acquisition precedes custom integration & support tender",
+        "train_n": 158,
+        "train_hits": 82,
+        "train_precision": 0.519,
+        "baseline_rate": 0.2774,
+        "train_lift": 1.87,
+        "lag_p25": 51,
+        "lag_median": 91,
+        "lag_p75": 140
+      },
+      {
+        "upstream_div": "79",
+        "downstream_div": "72",
+        "mechanism": "Management/IT strategy advisory precedes IT implementation & cloud tender",
+        "train_n": 256,
+        "train_hits": 129,
+        "train_precision": 0.5039,
+        "baseline_rate": 0.2774,
+        "train_lift": 1.82,
+        "lag_p25": 50,
+        "lag_median": 92,
+        "lag_p75": 162
+      }
+    ],
+    "test_n": 594,
+    "test_hits": 238,
+    "test_precision": 0.4007,
+    "ci_95": [
+      0.3636,
+      0.4411
+    ],
+    "baseline_rate": 0.2107,
+    "lift": 1.9,
+    "median_lead_days": 82
+  },
+  {
+    "playbook_id": "PB-02",
+    "name": "Mid-Contract Modification & Bridge VEAT Distress",
+    "category": "Contract Lifecycle Signal (TED Modifications & VEAT)",
+    "trigger_formula": "IF Buyer B files a Contract Modification (can-modif) or Bridge VEAT (veat) in CPV_D on Date X THEN expect competitive re-tender (cn-standard) in CPV_D within [25, 300] days",
+    "causal_mechanism": "EU Directive 2014/24/EU Art. 72 caps mid-contract value and scope modifications. Scope overruns, emergency extensions, and stopgap VEAT bridges precede full competitive re-tendering and expose incumbent friction.",
+    "test_n": 1524,
+    "test_hits": 429,
+    "test_precision": 0.2815,
+    "ci_95": [
+      0.2572,
+      0.3045
+    ],
+    "baseline_rate": 0.1322,
+    "lift": 2.13,
+    "median_lead_days": 84
+  },
+  {
+    "playbook_id": "PB-03",
+    "name": "EU Research & Infrastructure Grant Award (CORDIS -> TED)",
+    "category": "External Non-Procurement Signal (EU Grants)",
+    "trigger_formula": "IF Public Buyer B secures EU CORDIS Grant >= EUR 350k on Date X with lab/medtech/compute scope THEN expect domain-aligned TED tender in [30, 365] days",
+    "causal_mechanism": "Grant awards precede procurement by 3–11 months: once Brussels signs the grant agreement, public universities, hospitals, and cities have ring-fenced CAPEX that legally must be tendered via TED.",
+    "test_n": 151,
+    "test_hits": 119,
+    "test_precision": 0.7881,
+    "ci_95": [
+      0.7219,
+      0.8543
+    ],
+    "baseline_rate": 0.092,
+    "lift": 8.57,
+    "median_lead_days": 136
+  },
+  {
+    "playbook_id": "PB-04",
+    "name": "Public-Sector GitHub Sandbox / PoC -> IT Services Tender",
+    "category": "External Engineering Signal (Gov GitHub)",
+    "trigger_formula": "IF Public Agency B's GitHub org creates a non-fork domain application repository on Date X THEN expect domain-aligned CPV 72/48 tender in [25, 330] days",
+    "causal_mechanism": "Digital agencies (City of Helsinki, HSL, NAV, Digdir, PagoPA, THL) prototype service sandboxes in public GitHub months before tendering external software development, cloud hosting, or support.",
+    "test_n": 105,
+    "test_hits": 50,
+    "test_precision": 0.4762,
+    "ci_95": [
+      0.381,
+      0.5714
+    ],
+    "baseline_rate": 0.3048,
+    "lift": 1.56,
+    "median_lead_days": 136
+  },
+  {
+    "playbook_id": "PB-05",
+    "name": "Uncontested Single-Bid Contract Expiry Radar",
+    "category": "Contestability & Renewal Calendar (TED Award Metadata)",
+    "trigger_formula": "IF Award Notice A has received_submissions == 1 AND explicit contract_end_date E THEN flag Buyer B 180–240 days before E for contestable re-tender in CPV_D",
+    "causal_mechanism": "1 in 4 EU tenders gets a single bid. Expiring fixed-term contracts legally cannot auto-renew indefinitely, and buyers stuck with a sole bidder welcome Art. 40 challenger consultations.",
+    "test_n": 114,
+    "test_hits": 57,
+    "test_precision": 0.5,
+    "ci_95": [
+      0.4121,
+      0.5965
+    ],
+    "baseline_rate": 0.068,
+    "lift": 7.35,
+    "median_lead_days": 154
+  },
+  {
+    "playbook_id": "PB-06",
+    "name": "Public-Sector Hiring Precursor (JobTech -> TED)",
+    "category": "External Workforce Signal (Platsbanken / JobTech)",
+    "trigger_formula": "IF Public Buyer B posts a technical/project-lead job ad on Date X THEN expect TED call sharing >=2 domain terms in [20, 180] days",
+    "causal_mechanism": "Agencies hire programme leads, system architects, and procurement specialists months before publishing the external tender they are hired to scope and run.",
+    "test_n": 165,
+    "test_hits": 56,
+    "test_precision": 0.3394,
+    "ci_95": [
+      0.2727,
+      0.4121
+    ],
+    "baseline_rate": 0.0485,
+    "lift": 7.0,
+    "median_lead_days": 73
+  },
+  {
+    "playbook_id": "PB-07",
+    "name": "Pre-Market Consultations & Ministry Mandates (PIN / Hankeikkuna -> TED)",
+    "category": "Policy & Pre-Market Signal (Valtioneuvosto + TED PIN)",
+    "trigger_formula": "IF Buyer B files a Prior Information Notice (PIN) OR Ministry launches a Hankeikkuna mandate M on Date X THEN expect TED Call in [14, 330] days",
+    "causal_mechanism": "National ministry mandates (Hankeikkuna) and EU Prior Information Notices (PINs) reveal scoped budgets and technical dialogues months before the formal Call for Competition.",
+    "test_n": 636,
+    "test_hits": 553,
+    "test_precision": 0.8695,
+    "ci_95": [
+      0.8428,
+      0.8947
+    ],
+    "baseline_rate": 0.1515,
+    "lift": 5.74,
+    "median_lead_days": 63
+  },
+  {
+    "playbook_id": "PB-08",
+    "name": "Zero-Bid Failed Tender Re-Drop Radar",
+    "category": "Unfilled Demand Signal (TED 0-Bid Notices)",
+    "trigger_formula": "IF TED Award/Result Notice A has received_submissions == 0 in CPV_D on Date X THEN expect revised competitive call in CPV_D within [15, 240] days",
+    "causal_mechanism": "When an EU tender fails with zero bids, the buyer still has the budget and operational need — and is unusually receptive to Art. 40 supplier feedback to fix overly restrictive specs.",
+    "test_n": 228,
+    "test_hits": 114,
+    "test_precision": 0.5,
+    "ci_95": [
+      0.4386,
+      0.5658
+    ],
+    "baseline_rate": 0.1154,
+    "lift": 4.33,
+    "median_lead_days": 48
+  }
+]

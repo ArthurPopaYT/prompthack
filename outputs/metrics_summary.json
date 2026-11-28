@@ -1,0 +1,23 @@
+{
+  "generated_at": "2026-11-28",
+  "corpus": {
+    "ted_notices": 27317,
+    "countries": 10,
+    "distinct_buyers": 2957,
+    "github_gov_repos": 1061,
+    "cordis_grants": 728,
+    "jobtech_public_jobs": 1148,
+    "hankeikkuna_mandates": 96
+  },
+  "headline_metrics": {
+    "playbooks_validated": 8,
+    "total_signals_evaluated": 3517,
+    "confirmed_dated_hits": 1616,
+    "overall_hit_rate": 0.4595,
+    "mean_lift_vs_baseline": 4.82,
+    "median_advance_warning_days": 186,
+    "viran_post_publish_median_days": 77,
+    "extra_days_gained_vs_publish": 186,
+    "live_2027_watchlist_count": 36
+  }
+}

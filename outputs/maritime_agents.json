@@ -1,0 +1,74 @@
+[
+  {
+    "name": "watchdog-nordic-cloud",
+    "agent_id": "53550327-85cd-4d98-90b3-df6ea3ac730a",
+    "external_id": "supplier-nordic-cloud",
+    "label": "Nordic Cloud & AI",
+    "cpvs": [
+      "72",
+      "48"
+    ],
+    "countries": [
+      "FIN",
+      "SWE",
+      "NOR",
+      "DNK"
+    ],
+    "rules": [
+      "PB-04",
+      "PB-06",
+      "PB-05",
+      "PB-07"
+    ],
+    "cron": "0 */6 * * *",
+    "seeded_leads": 12
+  },
+  {
+    "name": "watchdog-medtech-lab",
+    "agent_id": "c0b04919-5625-4e3e-92e2-201f42a5b7c3",
+    "external_id": "supplier-medtech-lab",
+    "label": "MedTech & Lab",
+    "cpvs": [
+      "33",
+      "38"
+    ],
+    "countries": [
+      "FIN",
+      "SWE",
+      "DNK",
+      "NOR"
+    ],
+    "rules": [
+      "PB-03",
+      "PB-02",
+      "PB-08"
+    ],
+    "cron": "0 */6 * * *",
+    "seeded_leads": 12
+  },
+  {
+    "name": "watchdog-infra-energy",
+    "agent_id": "78b82659-778a-4830-b55f-de986a7736a6",
+    "external_id": "supplier-infra-energy",
+    "label": "Infra & Energy",
+    "cpvs": [
+      "45",
+      "71",
+      "09",
+      "50"
+    ],
+    "countries": [
+      "FIN",
+      "SWE",
+      "DNK",
+      "NLD"
+    ],
+    "rules": [
+      "PB-01",
+      "PB-07",
+      "PB-05"
+    ],
+    "cron": "0 */6 * * *",
+    "seeded_leads": 12
+  }
+]

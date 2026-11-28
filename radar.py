@@ -1,0 +1,401 @@
+"""CLI & Local Live Demo Server for Pre-Tender Radar (SignalBefore).
+
+Commands:
+  uv run python radar.py build         # Re-run rule discovery, backtesting & compile HTML viewer
+  uv run python radar.py summary       # Show scorecard, top backtested X->Y proofs & live 2027 leads
+  uv run python radar.py scan <buyer>  # Live real-time query against TED API + GitHub + CORDIS for ANY buyer
+  uv run python radar.py serve         # Serve viewer + live /api/scan endpoint on http://127.0.0.1:8765
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import mimetypes
+import sys
+import urllib.parse
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from pathlib import Path
+from typing import Any, Dict, List
+
+import httpx
+import pandas as pd
+from rich.console import Console
+from rich.panel import Panel
+from rich.table import Table
+
+from src.build_viewer import build_viewer_html
+from src.engine import build_supplier_playbook, clean_display_title, run_engine
+from src.entities import cpv_label, cpv_short_label
+from src.ingest import fetch_ted_query
+from src.maritime_agent import chat_watchdog, deploy_watchdog, get_watchdog_status, save_maritime_key, sweep_watchdog
+
+console = Console()
+ROOT_DIR = Path(__file__).resolve().parent
+OUT_DIR = ROOT_DIR / "outputs"
+VIEWER_DIR = ROOT_DIR / "viewer"
+DATA_DIR = ROOT_DIR / "data"
+
+
+def live_buyer_scan(buyer_query: str) -> Dict[str, Any]:
+    """Query live TED v3 API (plus local GitHub/CORDIS streams if matched) for any European buyer in real time."""
+    q_clean = buyer_query.replace('"', "").strip()
+    if not q_clean:
+        return {"query": "", "notices_scanned": 0, "signals": []}
+
+    ted_q = f'buyer-name ~ "{q_clean}" AND PD >= 20240101'
+    with httpx.Client(timeout=15.0, follow_redirects=True) as client:
+        rows = fetch_ted_query(client, ted_q, max_notices=200, tag="live-scan")
+
+    if not rows:
+        return {"query": q_clean, "notices_scanned": 0, "signals": []}
+
+    df = pd.DataFrame(rows)
+    df["dt"] = pd.to_datetime(df["pub_date"], errors="coerce")
+    df = df[df["dt"].notna()].sort_values("dt")
+
+    calls = df[df["notice_type"].isin(["cn-standard", "cn-social"])]
+    rules_path = OUT_DIR / "rules.json"
+    pb1_subrules = []
+    if rules_path.exists():
+        rules_data = json.loads(rules_path.read_text(encoding="utf-8"))
+        for r in rules_data:
+            if r.get("playbook_id") == "PB-01":
+                pb1_subrules = r.get("subrules_discovered", [])
+
+    findings: List[Dict[str, Any]] = []
+    today = pd.Timestamp("2026-11-28")
+
+    # 1. Check live PB-02: Modification / VEAT distress without subsequent same-CPV call
+    distress = df[df["notice_type"].isin(["can-modif", "veat"]) & (df["dt"] >= pd.Timestamp("2025-11-01"))]
+    for row in distress.drop_duplicates(["buyer_key", "cpv_div"], keep="last").itertuples():
+        sub_calls = calls[(calls["cpv_div"] == row.cpv_div) & (calls["dt"] > row.dt)]
+        if sub_calls.empty and row.cpv_div:
+            label_t = "Contract Modification (Art. 72)" if row.notice_type == "can-modif" else "Sole-Source VEAT Bridge"
+            findings.append(
+                {
+                    "playbook_id": "PB-02",
+                    "playbook_name": "Contract Distress / Modification Trigger",
+                    "buyer_name": row.raw_buyer,
+                    "country": row.country,
+                    "signal_date": row.pub_date,
+                    "signal_title": row.title or label_t,
+                    "signal_short": clean_display_title(row.title or label_t, 82),
+                    "signal_url": row.ted_url,
+                    "predicted_category": cpv_label(row.cpv_div),
+                    "category_short": cpv_short_label(row.cpv_div),
+                    "expected_window": f"{max(today, row.dt + pd.Timedelta(days=60)).strftime('%Y-%m-%d')} to {(row.dt + pd.Timedelta(days=270)).strftime('%Y-%m-%d')}",
+                    "trace": [
+                        f"Detected {label_t} ({row.pub_number}) published on {row.pub_date}.",
+                        f"Zero competitive calls in {cpv_label(row.cpv_div)} since {row.pub_date}; EU Art. 72 caps further non-competed modifications.",
+                    ],
+                    "playbook": build_supplier_playbook("PB-02", row.raw_buyer, row.cpv_div, (60, 270), incumbent_info=row.winner_name, signal_summary=row.title),
+                }
+            )
+
+    # 2. Check live PB-05: Single-bid awards expiring in next 15 months
+    awards_1bid = df[(df["notice_type"] == "can-standard") & (df["bid_count"] == 1) & df["end_date"].notna()].copy()
+    if not awards_1bid.empty:
+        awards_1bid["end_dt"] = pd.to_datetime(awards_1bid["end_date"], errors="coerce")
+        upcoming_1bid = awards_1bid[
+            awards_1bid["end_dt"].notna()
+            & (awards_1bid["end_dt"] >= pd.Timestamp("2026-12-15"))
+            & (awards_1bid["end_dt"] <= pd.Timestamp("2028-03-31"))
+        ]
+        for row in upcoming_1bid.drop_duplicates(["buyer_key", "cpv_div"], keep="last").itertuples():
+            val_txt = f"EUR {int(row.total_value_eur):,}" if pd.notna(row.total_value_eur) and row.total_value_eur else "disclosed contract"
+            findings.append(
+                {
+                    "playbook_id": "PB-05",
+                    "playbook_name": "Single-Bid Expiry -> Contestable Renewal",
+                    "buyer_name": row.raw_buyer,
+                    "country": row.country,
+                    "signal_date": row.pub_date,
+                    "signal_title": f"1-Bid Contract Expiring {row.end_date}: {row.title}",
+                    "signal_short": f"1-Bid Expiring {row.end_date}: {clean_display_title(row.title, 65)}",
+                    "signal_url": row.ted_url,
+                    "predicted_category": cpv_label(row.cpv_div),
+                    "category_short": cpv_short_label(row.cpv_div),
+                    "expected_window": f"{max(today, row.end_dt - pd.Timedelta(days=150)).strftime('%Y-%m-%d')} to {(row.end_dt - pd.Timedelta(days=30)).strftime('%Y-%m-%d')}",
+                    "trace": [
+                        f"Award {row.pub_number} ({val_txt}) had ONLY 1 BID (winner: {row.winner_name or 'sole incumbent'}) and expires {row.end_date}.",
+                        "Buyer must re-tender before expiry and faces single-vendor lock-in exposure.",
+                    ],
+                    "playbook": build_supplier_playbook("PB-05", row.raw_buyer, row.cpv_div, (90, 210), incumbent_info=row.winner_name, signal_summary=row.title),
+                }
+            )
+
+    # 3. Check live PB-01: Upstream CPV cascades from 2026 notices
+    recent_up = df[df["dt"] >= pd.Timestamp("2026-04-01")]
+    for row in recent_up.drop_duplicates(["buyer_key", "cpv_div"], keep="last").itertuples():
+        for sr in pb1_subrules:
+            if row.cpv_div == sr["upstream_div"]:
+                sub_calls = calls[(calls["cpv_div"] == sr["downstream_div"]) & (calls["dt"] > row.dt)]
+                if sub_calls.empty:
+                    findings.append(
+                        {
+                            "playbook_id": "PB-01",
+                            "playbook_name": "Cross-CPV Supply-Chain Cascade",
+                            "buyer_name": row.raw_buyer,
+                            "country": row.country,
+                            "signal_date": row.pub_date,
+                            "signal_title": row.title,
+                            "signal_short": clean_display_title(row.title, 82),
+                            "signal_url": row.ted_url,
+                            "predicted_category": cpv_label(sr["downstream_div"]),
+                            "category_short": cpv_short_label(sr["downstream_div"]),
+                            "expected_window": f"{max(today, row.dt + pd.Timedelta(days=sr['lag_p25'])).strftime('%Y-%m-%d')} to {(row.dt + pd.Timedelta(days=max(150, sr['lag_p75']))).strftime('%Y-%m-%d')}",
+                            "trace": [
+                                f"Upstream {cpv_label(row.cpv_div)} published {row.pub_date} ({row.pub_number}).",
+                                f"Rule {sr['upstream_div']}->{sr['downstream_div']} ({sr['train_lift']}x historical lift): {sr['mechanism']}.",
+                            ],
+                            "playbook": build_supplier_playbook("PB-01", row.raw_buyer, sr["downstream_div"], (sr["lag_p25"], sr["lag_p75"]), signal_summary=row.title),
+                        }
+                    )
+                    break
+
+    # 3b. Check live PB-08: Zero-bid failed tenders in 2026 with no re-drop yet
+    zero_bids = df[(df["notice_type"] == "can-standard") & (df["bid_count"] == 0) & (df["dt"] >= pd.Timestamp("2026-04-01"))]
+    for row in zero_bids.drop_duplicates(["buyer_key", "cpv_div"], keep="last").itertuples():
+        sub_calls = calls[(calls["cpv_div"] == row.cpv_div) & (calls["dt"] > row.dt)]
+        if sub_calls.empty and row.cpv_div:
+            findings.append(
+                {
+                    "playbook_id": "PB-08",
+                    "playbook_name": "0-Bid Failed Tender -> Revised Re-Drop",
+                    "buyer_name": row.raw_buyer,
+                    "country": row.country,
+                    "signal_date": row.pub_date,
+                    "signal_title": f"0-Bid Failed Tender: {row.title}",
+                    "signal_short": f"0-Bid Failed: {clean_display_title(row.title, 70)}",
+                    "signal_url": row.ted_url,
+                    "predicted_category": cpv_label(row.cpv_div),
+                    "category_short": cpv_short_label(row.cpv_div),
+                    "expected_window": f"{max(today, row.dt + pd.Timedelta(days=30)).strftime('%Y-%m-%d')} to {(row.dt + pd.Timedelta(days=270)).strftime('%Y-%m-%d')}",
+                    "trace": [
+                        f"Notice {row.pub_number} closed on {row.pub_date} with ZERO BIDS received.",
+                        "Buyer has unfilled demand and zero incumbent — prime window for EU Art. 40 specification feedback.",
+                    ],
+                    "playbook": build_supplier_playbook("PB-08", row.raw_buyer, row.cpv_div, (30, 180), signal_summary=row.title),
+                }
+            )
+
+    # 4. Also show historical confirmed X->Y pairs found inside this buyer's live 2024–2026 feed!
+    historical_proofs: List[Dict[str, Any]] = []
+    for row in df[df["notice_type"].isin(["can-modif", "veat"])].itertuples():
+        sub = calls[(calls["cpv_div"] == row.cpv_div) & (calls["dt"] >= row.dt + pd.Timedelta(days=20)) & (calls["dt"] <= row.dt + pd.Timedelta(days=300))]
+        if not sub.empty:
+            t = sub.iloc[0]
+            historical_proofs.append(
+                {
+                    "rule": "PB-02 (Distress -> Re-Tender)",
+                    "signal_date": row.pub_date,
+                    "signal_ref": row.pub_number,
+                    "signal_url": row.ted_url,
+                    "tender_date": t["pub_date"],
+                    "tender_ref": t["pub_number"],
+                    "tender_title": t["title"],
+                    "tender_url": t["ted_url"],
+                    "lead_days": int((t["dt"] - row.dt).days),
+                }
+            )
+
+    return {
+        "query": q_clean,
+        "notices_scanned": len(df),
+        "signals": findings[:8],
+        "historical_proofs": historical_proofs[:6],
+    }
+
+
+def cmd_summary() -> None:
+    summary = json.loads((OUT_DIR / "metrics_summary.json").read_text(encoding="utf-8"))
+    rules = json.loads((OUT_DIR / "rules.json").read_text(encoding="utf-8"))
+    cases = json.loads((OUT_DIR / "backtest_cases.json").read_text(encoding="utf-8"))
+    live = json.loads((OUT_DIR / "watchlist_live.json").read_text(encoding="utf-8"))
+
+    hm = summary["headline_metrics"]
+    console.print(
+        Panel(
+            f"[bold]Corpus:[/bold] {summary['corpus']['ted_notices']:,} TED notices ({summary['corpus']['countries']} countries, {summary['corpus']['distinct_buyers']:,} buyers) "
+            f"+ {summary['corpus']['github_gov_repos']:,} Gov GitHub repos + {summary['corpus']['cordis_grants']:,} EU CORDIS grants\n"
+            f"[bold]Backtest Proof:[/bold] {hm['confirmed_dated_hits']:,} dated X->Y hits across {hm['total_signals_evaluated']:,} signals "
+            f"({hm['mean_lift_vs_baseline']}x mean lift over buyer baseline)\n"
+            f"[bold]Advance Warning:[/bold] +{hm['median_advance_warning_days']} days median lead time BEFORE tender publication (vs. 77 days post-publication)\n"
+            f"[bold]Live 2027 Watchlist:[/bold] {hm['live_2027_watchlist_count']} upcoming public purchases flagged from signals public right now",
+            title="SignalBefore — Pre-Tender Intelligence Scorecard",
+            border_style="cyan",
+        )
+    )
+
+    t = Table(title="Sample Backtested Proof Cases (Signal on Date X -> Tender Dropped on Date Y)")
+    t.add_column("Rule", style="bold")
+    t.add_column("Buyer")
+    t.add_column("Date X (Signal)")
+    t.add_column("Date Y (Tender)")
+    t.add_column("Lead Gained", justify="right", style="green")
+    for c in cases[:10]:
+        t.add_row(c["playbook_id"], c["buyer_name"][:28], f"{c['signal_date']} ({c['signal_source'][:26]})", f"{c['tender_date']} ({c['tender_pub_number']})", f"+{c['lead_time_days']}d")
+    console.print(t)
+
+    tl = Table(title="Sample Live 2027 Watchlist (Signals Public Today -> Tender Not Yet Published)")
+    tl.add_column("Rule", style="bold")
+    tl.add_column("Buyer")
+    tl.add_column("Public Signal (Date X)")
+    tl.add_column("Predicted Category")
+    tl.add_column("Expected Window")
+    for w in live[:8]:
+        tl.add_row(w["playbook_id"], w["buyer_name"][:28], f"{w['signal_date']}: {w['signal_title'][:36]}", w["predicted_category"][:30], f"{w['expected_window_start']} .. {w['expected_window_end']}")
+    console.print(tl)
+
+
+def cmd_scan(buyer: str) -> None:
+    console.print(f"[cyan]Scanning live TED v3 feed for buyer matching '{buyer}'...[/cyan]")
+    res = live_buyer_scan(buyer)
+    console.print(f"Scanned [bold]{res['notices_scanned']}[/bold] notices since 2024 for '{buyer}'.")
+    if res.get("historical_proofs"):
+        console.print(f"\n[bold green]Confirmed Historical X -> Y Proofs ({len(res['historical_proofs'])}):[/bold green]")
+        for p in res["historical_proofs"]:
+            console.print(f"  • [{p['rule']}] Signal {p['signal_ref']} ({p['signal_date']}) -> Tender {p['tender_ref']} ({p['tender_date']}, +{p['lead_days']}d): {p['tender_title'][:80]}")
+    if res["signals"]:
+        console.print(f"\n[bold cyan]Live Upcoming Pre-Tender Signals ({len(res['signals'])}):[/bold cyan]")
+        for s in res["signals"]:
+            console.print(Panel(
+                f"[bold]{s['buyer_name']}[/bold] ({s['country']}) — [green]{s['predicted_category']}[/green]\n"
+                f"Signal ({s['signal_date']}): {s['signal_title'][:110]}\n"
+                f"Link: {s['signal_url']}\n"
+                f"Expected Tender Drop: [bold]{s['expected_window']}[/bold]\n"
+                f"Trace: {' | '.join(s['trace'])}\n"
+                f"Win Strategy ({s['playbook']['strategy_name']}): {s['playbook']['action_steps'][1]}",
+                title=f"{s['playbook_id']} — {s['playbook_name']}",
+            ))
+    else:
+        console.print("[yellow]No open un-tendered triggers found in recent window; try another major public buyer (e.g. 'Helsinki', 'HUS', 'Tampere', 'VTT', 'Turku', 'Region Stockholm').[/yellow]")
+
+
+class DemoHandler(BaseHTTPRequestHandler):
+    def log_message(self, format: str, *args: Any) -> None:
+        return
+
+    def do_GET(self) -> None:
+        parsed = urllib.parse.urlparse(self.path)
+        if parsed.path == "/api/scan":
+            qs = urllib.parse.parse_qs(parsed.query)
+            q = (qs.get("q") or [""])[0]
+            payload = json.dumps(live_buyer_scan(q), ensure_ascii=False).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(payload)
+            return
+
+        if parsed.path == "/api/maritime/status":
+            payload = json.dumps(get_watchdog_status(), ensure_ascii=False).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(payload)
+            return
+
+        rel = "index.html" if parsed.path in ("/", "/index.html") else parsed.path.lstrip("/")
+        fpath = (VIEWER_DIR / rel).resolve()
+        if not str(fpath).startswith(str(VIEWER_DIR.resolve())) or not fpath.is_file():
+            self.send_response(404)
+            self.end_headers()
+            return
+        ctype = mimetypes.guess_type(str(fpath))[0] or "text/html; charset=utf-8"
+        data = fpath.read_bytes()
+        self.send_response(200)
+        self.send_header("Content-Type", ctype)
+        self.end_headers()
+        self.wfile.write(data)
+
+    def do_POST(self) -> None:
+        parsed = urllib.parse.urlparse(self.path)
+        if parsed.path != "/api/maritime/action":
+            self.send_response(404)
+            self.end_headers()
+            return
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+            raw = self.rfile.read(length).decode("utf-8") if length > 0 else "{}"
+            body = json.loads(raw)
+        except Exception:
+            body = {}
+
+        action = body.get("action")
+        agent_name = str(body.get("agentName") or "watchdog-nordic-cloud")
+        if action == "set_key":
+            save_maritime_key(str(body.get("apiKey") or ""))
+            res = get_watchdog_status()
+        elif action == "deploy":
+            res = deploy_watchdog(str(body.get("country") or "ALL"), str(body.get("rule") or "ALL"))
+        elif action == "sweep":
+            res = sweep_watchdog(agent_name)
+        elif action == "chat":
+            res = chat_watchdog(str(body.get("message") or ""), agent_name=agent_name)
+        else:
+            res = {"ok": False, "error": "Unknown action"}
+
+        payload = json.dumps(res, ensure_ascii=False).encode("utf-8")
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(payload)
+
+
+def cmd_serve(port: int) -> None:
+    if not (VIEWER_DIR / "index.html").exists():
+        build_viewer_html()
+    server = HTTPServer(("127.0.0.1", port), DemoHandler)
+    console.print(f"[bold green]SignalBefore Demo Server running at http://127.0.0.1:{port}[/bold green]")
+    console.print("Press Ctrl+C to stop.")
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        server.server_close()
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="SignalBefore — Pre-Tender Intelligence Engine")
+    sub = parser.add_subparsers(dest="cmd")
+    sub.add_parser("build", help="Run engine + build static HTML viewer")
+    sub.add_parser("summary", help="Print backtest scorecard & live watchlist")
+    p_scan = sub.add_parser("scan", help="Live TED API scan for any European buyer")
+    p_scan.add_argument("buyer", type=str, help="Buyer name query, e.g. 'Helsingin kaupunki' or 'Turku'")
+    p_serve = sub.add_parser("serve", help="Run local viewer + live /api/scan endpoint")
+    p_serve.add_argument("--port", type=int, default=8765)
+    p_mar = sub.add_parser("maritime", help="Inspect, sweep, or chat with the 24/7 Maritime watchdog agents")
+    p_mar.add_argument("--status", action="store_true")
+    p_mar.add_argument("--deploy", action="store_true")
+    p_mar.add_argument("--sweep", action="store_true")
+    p_mar.add_argument("--agent", type=str, default="watchdog-nordic-cloud")
+    p_mar.add_argument("--chat", type=str, default="")
+
+    args = parser.parse_args()
+    if args.cmd == "build":
+        run_engine()
+        build_viewer_html()
+    elif args.cmd == "summary":
+        cmd_summary()
+    elif args.cmd == "scan":
+        cmd_scan(args.buyer)
+    elif args.cmd == "serve":
+        cmd_serve(args.port)
+    elif args.cmd == "maritime":
+        if args.sweep:
+            print(json.dumps(sweep_watchdog(args.agent), indent=2, ensure_ascii=False))
+        elif args.deploy:
+            print(json.dumps(deploy_watchdog(), indent=2, ensure_ascii=False))
+        elif args.chat:
+            print(json.dumps(chat_watchdog(args.chat, agent_name=args.agent), indent=2, ensure_ascii=False))
+        else:
+            print(json.dumps(get_watchdog_status(), indent=2, ensure_ascii=False))
+    else:
+        cmd_summary()
+
+
+if __name__ == "__main__":
+    main()

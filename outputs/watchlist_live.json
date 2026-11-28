@@ -1,0 +1,1267 @@
+[
+  {
+    "watch_id": "LIVE-PB03-101344241",
+    "playbook_id": "PB-03",
+    "playbook_name": "EU CORDIS Grant -> Equipment & IT Tender",
+    "country": "FIN",
+    "buyer_name": "University of Oulu",
+    "signal_date": "2026-11-20",
+    "signal_title": "[SATERN] Effective Video Transmission in Ultra-Low Bandwidth using Semantic Communication for Healthcare Monitoring (EUR 1,861,200)",
+    "signal_source": "EU CORDIS Grant #101344241",
+    "signal_url": "https://cordis.europa.eu/project/id/101344241",
+    "predicted_cpv": "33000000",
+    "predicted_category": "CPV 33 (Medical, imaging & hospital devices)",
+    "expected_window_start": "2027-02-18",
+    "expected_window_end": "2027-11-20",
+    "expected_lead_days": 136,
+    "historical_lift": 8.57,
+    "why_flagged": [
+      "University of Oulu received EUR 1,861,200 EU grant (SATERN) on 2026-11-20 requiring health-ehr-fhir.",
+      "Public universities & hospitals must competitively tender grant-funded equipment/compute above EU thresholds; no matching tender published yet as of 2026-11-28."
+    ],
+    "supplier_playbook": {
+      "strategy_name": "Grant-Funded Specification Co-Design (Horizon / EU Grant)",
+      "why_winnable": "University of Oulu secured dedicated EU grant funding (SATERN: Effective Video Transmission in Ultra-Low Bandwidth using Semantic Communication for Healthc), meaning budget is ring-fenced and equipment/services must be procured on schedule to meet grant deliverables.",
+      "eu_legal_basis": "EU Directive 2014/24/EU Art. 40 (Preliminary Market Consultations)",
+      "recommended_lead_days": "90–330 days before tender publication",
+      "action_steps": [
+        "Week 1–3: Identify the Principal Investigator / Project Coordinator named on the CORDIS grant record (they draft the technical spec, not central procurement).",
+        "Month 2–5 post-grant: Share technical benchmark data, application notes, and budgetary quotes required for their internal procurement requisition.",
+        "Ensure non-restrictive performance parameters (resolution, throughput, open APIs) matching your CPV 33 (Medical, imaging & hospital devices) strengths are benchmarked during market consultation."
+      ]
+    },
+    "stream_label": "EU Grant",
+    "signal_short": "[SATERN] Effective Video Transmission in Ultra-Low Bandwidth using Semantic Communica…",
+    "category_short": "Medical Devices"
+  },
+  {
+    "watch_id": "LIVE-PB04-pagopa-dp-GPD-pagopa-by-the-numbers",
+    "playbook_id": "PB-04",
+    "playbook_name": "Gov GitHub Sandbox -> IT & Cloud Tender",
+    "country": "ITA",
+    "buyer_name": "PagoPA S.p.A.",
+    "signal_date": "2026-11-24",
+    "signal_title": "pagopa/dp-GPD-pagopa-by-the-numbers — Creazione Dashboard BI prodotti pagoPa",
+    "signal_source": "GitHub (pagopa/dp-GPD-pagopa-by-the-numbers)",
+    "signal_url": "https://github.com/pagopa/dp-GPD-pagopa-by-the-numbers",
+    "predicted_cpv": "72200000",
+    "predicted_category": "CPV 72 (IT services: consulting, software dev & cloud)",
+    "expected_window_start": "2027-01-23",
+    "expected_window_end": "2027-09-20",
+    "expected_lead_days": 136,
+    "historical_lift": 1.56,
+    "why_flagged": [
+      "PagoPA S.p.A. initialized public application repository 'pagopa/dp-GPD-pagopa-by-the-numbers' on 2026-11-24 (Python, domain: payments-einvoicing).",
+      "Internal PoCs and sandboxes precede external development/maintenance tenders; no matching TED call published as of 2026-11-28."
+    ],
+    "supplier_playbook": {
+      "strategy_name": "Open-Source Stack Alignment (Gov GitHub Sandbox)",
+      "why_winnable": "PagoPA S.p.A.'s internal engineering team already selected their stack in public GitHub (pagopa/dp-GPD-pagopa-by-the-numbers: Creazione Dashboard BI prodotti pagoPa). Suppliers who wait for the TED notice 77 days before contract start miss months of stack decisions.",
+      "eu_legal_basis": "EU Directive 2014/24/EU Art. 40 (Preliminary Market Consultations)",
+      "recommended_lead_days": "60–270 days before tender publication",
+      "action_steps": [
+        "Immediate: Inspect the public repository's stack, dependencies, open issues, and decision records.",
+        "60–180 days pre-tender: Assemble consultant CVs certified in the exact stack visible in the repo (often 40–60% of quality scoring in Nordic/EU IT tenders).",
+        "Engage early: Contribute constructive issue feedback or join PagoPA S.p.A.'s vendor market dialogues under Art. 40."
+      ]
+    },
+    "stream_label": "GitHub",
+    "signal_short": "pagopa/dp-GPD-pagopa-by-the-numbers — Creazione Dashboard BI prodotti pagoPa",
+    "category_short": "IT & Cloud"
+  },
+  {
+    "watch_id": "LIVE-PB06-JOB-LIVE::31788559",
+    "playbook_id": "PB-06",
+    "playbook_name": "Public Hiring -> Procurement Tender",
+    "country": "SWE",
+    "buyer_name": "Trafikverket",
+    "signal_date": "2026-11-27",
+    "signal_title": "Hiring: Underhållsingenjör Bana till Sydöstra Regionen",
+    "signal_source": "JobTech (Trafikverket)",
+    "signal_url": "https://arbetsformedlingen.se/platsbanken/annonser/31788559",
+    "predicted_cpv": "32000000",
+    "predicted_category": "CPV 32 (Radio, telecom & AV equipment)",
+    "expected_window_start": "2027-01-11",
+    "expected_window_end": "2027-07-25",
+    "expected_lead_days": 73,
+    "historical_lift": 7.0,
+    "why_flagged": [
+      "Trafikverket posted 'Underhållsingenjör Bana till Sydöstra Regionen' on 2026-11-27 (concepts: construction-campus-renovation, mobility-transit-ticketing).",
+      "Project leads and system architects typically scope external procurement within 1–6 months; no matching TED tender dropped yet as of 2026-11-28."
+    ],
+    "supplier_playbook": {
+      "strategy_name": "Pre-Specification Hiring Outreach",
+      "why_winnable": "Trafikverket just posted a technical/project-lead role (Underhållsingenjör Bana till Sydöstra Regionen) before any tender exists. New programme leads and system architects spend their first 60–120 days writing the procurement scope.",
+      "eu_legal_basis": "EU Directive 2014/24/EU Art. 40 (Preliminary Market Consultations)",
+      "recommended_lead_days": "45–180 days before tender publication",
+      "action_steps": [
+        "Week 1–2: Track the hiring department or unit named in the job posting — that unit owns the upcoming requirement.",
+        "Month 2–4: Request a 30-minute EU Directive 2014/24/EU Art. 40 market briefing once the new lead starts.",
+        "Spec-shaping move: Share reference architectures, open standards, and TCO benchmarks for CPV 32 (Radio, telecom & AV equipment) before the RFP is drafted."
+      ]
+    },
+    "stream_label": "Hiring",
+    "signal_short": "Hiring: Underhållsingenjör Bana till Sydöstra Regionen",
+    "category_short": "Telecom & AV"
+  },
+  {
+    "watch_id": "LIVE-PB07-HANKE-STM088:00/2026",
+    "playbook_id": "PB-07",
+    "playbook_name": "Pre-Market RFI / Ministry Mandate -> TED",
+    "country": "FIN",
+    "buyer_name": "Finnish Institute for Health and Welfare (THL)",
+    "signal_date": "2027-01-01",
+    "signal_title": "[STM088:00/2026] Työllisyysrahaston hallintoneuvosto",
+    "signal_source": "Hankeikkuna (STM088:00/2026)",
+    "signal_url": "https://valtioneuvosto.fi/hanke?tunnus=STM088:00/2026",
+    "predicted_cpv": "48000000",
+    "predicted_category": "CPV 48 (Software packages & information systems)",
+    "expected_window_start": "2027-04-01",
+    "expected_window_end": "2028-01-01",
+    "expected_lead_days": 150,
+    "historical_lift": 5.74,
+    "why_flagged": [
+      "Finnish Ministry (STM) launched project mandate STM088:00/2026 on 2027-01-01, mapping to Finnish Institute for Health and Welfare (THL).",
+      "Policy & digitalisation mandates precede executing-agency TED tenders; no matching call published yet as of 2026-11-28."
+    ],
+    "supplier_playbook": {
+      "strategy_name": "Ministry Mandate Early Consultation",
+      "why_winnable": "The Finnish Government formally launched project mandate STM088:00/2026: Työllisyysrahaston hallintoneuvosto, requiring Finnish Institute for Health and Welfare (THL) to implement new digital/sector infrastructure.",
+      "eu_legal_basis": "EU Directive 2014/24/EU Art. 40 (Preliminary Market Consultations)",
+      "recommended_lead_days": "90–300 days before tender publication",
+      "action_steps": [
+        "Immediate: Pull the official Valtioneuvosto project timeline and working-group members from the Hankeikkuna record.",
+        "90–180 days pre-tender: Join public stakeholder hearings and submit Art. 40 technical capability briefs on interoperability and delivery risk.",
+        "Bid prep: Align reference projects and Finnish/EU security certifications to the mandate's target CPV 48 (Software packages & information systems) scope."
+      ]
+    },
+    "stream_label": "Policy & RFI",
+    "signal_short": "[STM088:00/2026] Työllisyysrahaston hallintoneuvosto",
+    "category_short": "Software Systems"
+  },
+  {
+    "watch_id": "LIVE-PB08-269339-2026",
+    "playbook_id": "PB-08",
+    "playbook_name": "0-Bid Failed Tender -> Revised Re-Drop",
+    "country": "FIN",
+    "buyer_name": "Finnish Institute for Health and Welfare (THL)",
+    "signal_date": "2026-04-20",
+    "signal_title": "0-Bid Failed Tender (269339-2026): Finland – Medical equipments, pharmaceuticals and personal care products – Laboratorio- ja terveydenhuoltotarvikkeiden kilpailutus 2025-2027 (2028-2029)",
+    "signal_source": "TED 0-Bid Result (269339-2026)",
+    "signal_url": "https://ted.europa.eu/en/notice/-/detail/269339-2026",
+    "predicted_cpv": "33000000",
+    "predicted_category": "CPV 33 (Medical, imaging & hospital devices)",
+    "expected_window_start": "2026-11-28",
+    "expected_window_end": "2027-01-15",
+    "expected_lead_days": 48,
+    "historical_lift": 4.33,
+    "why_flagged": [
+      "Finnish Institute for Health and Welfare (THL)'s tender (269339-2026) closed on 2026-04-20 with ZERO bids — urgent unfilled demand with zero incumbent.",
+      "No replacement call has dropped yet as of 2026-11-28; buyers actively revise specs via Art. 40 dialogue after a 0-bid failure."
+    ],
+    "supplier_playbook": {
+      "strategy_name": "Zero-Bid Specification Rescue",
+      "why_winnable": "The prior tender at Finnish Institute for Health and Welfare (THL) (Finland – Medical equipments, pharmaceuticals and personal care products – Laboratorio- ja) closed with ZERO bids — zero incumbent lock-in and immediate buyer urgency to re-tender.",
+      "eu_legal_basis": "EU Directive 2014/24/EU Art. 40 (Preliminary Market Consultations)",
+      "recommended_lead_days": "30–180 days before tender publication",
+      "action_steps": [
+        "Day 1–10: Download the failed tender's specs and identify the exact blocker (unrealistic SLA, cap price, or restrictive certification).",
+        "Week 2–4: Contact the procurement officer under EU Art. 40 to explain why the market stayed away and propose viable commercial terms.",
+        "Re-drop positioning: Prepare a compliant bid for the revised CPV 33 (Medical, imaging & hospital devices) call expected within 30–180 days."
+      ]
+    },
+    "stream_label": "0-Bid Rescue",
+    "signal_short": "Finland – Medical equipments, pharmaceuticals and personal care products – Laboratori…",
+    "category_short": "Medical Devices"
+  },
+  {
+    "watch_id": "LIVE-PB05-425668-2025",
+    "playbook_id": "PB-05",
+    "playbook_name": "Single-Bid Contract Expiry -> Contestable Renewal",
+    "country": "NOR",
+    "buyer_name": "NORGES BANK",
+    "signal_date": "2025-07-01",
+    "signal_title": "Expiring 1-Bid Contract (2027-07-01, EUR 190,000,000): Norway – Software supply services – Software licences - Framework agreement",
+    "signal_source": "TED 1-Bid Award (425668-2025)",
+    "signal_url": "https://ted.europa.eu/en/notice/-/detail/425668-2025",
+    "predicted_cpv": "72268000",
+    "predicted_category": "CPV 72 (IT services: consulting, software dev & cloud)",
+    "expected_window_start": "2027-02-01",
+    "expected_window_end": "2027-06-01",
+    "expected_lead_days": 138,
+    "historical_lift": 7.35,
+    "why_flagged": [
+      "Current contract (425668-2025, EUR 190,000,000) received ONLY 1 BID when awarded to Crayon AS and expires on 2027-07-01 (215 days from today).",
+      "No replacement call has dropped yet — prime window for EU Art. 40 market consultation to break single-vendor lock-in."
+    ],
+    "supplier_playbook": {
+      "strategy_name": "Uncontested Single-Bid Incumbent Displacement",
+      "why_winnable": "Prior contract had only 1 bidder (Crayon AS (won with 1 bid, EUR 190,000,000)). Public procurement officers dislike single-bid renewals because audit authorities flag vendor lock-in.",
+      "eu_legal_basis": "EU Directive 2014/24/EU Art. 40 (Preliminary Market Consultations)",
+      "recommended_lead_days": "90–210 days before tender publication",
+      "action_steps": [
+        "Day 1–14: Request the current contract & SLA annexes under national open-records rules from NORGES BANK.",
+        "Month 6–9 before expiry: Request a 30-min Preliminary Market Consultation (explicitly permitted under EU Directive 2014/24/EU Art. 40).",
+        "Spec-shaping move: Show NORGES BANK which proprietary lock-in clause blocked 2nd bids last cycle and share vendor-neutral functional equivalents for CPV 72 (IT services: consulting, software dev & cloud).",
+        "Pre-bid prep: Line up local reference cases and interoperability proof before the call for competition drops."
+      ]
+    },
+    "stream_label": "1-Bid Expiry",
+    "signal_short": "Norway – Software supply services – Software licences - Framework agreement",
+    "category_short": "IT & Cloud"
+  },
+  {
+    "watch_id": "LIVE-PB02-310830-2026",
+    "playbook_id": "PB-02",
+    "playbook_name": "Contract Distress / Modification Trigger",
+    "country": "DNK",
+    "buyer_name": "Technical University of Denmark (DTU)",
+    "signal_date": "2026-05-06",
+    "signal_title": "Denmark – Research services – Purchase of Formulation development and GMP manufacture of tablets for early clinical development",
+    "signal_source": "TED VEAT Sole-Source Bridge (veat) (310830-2026)",
+    "signal_url": "https://ted.europa.eu/en/notice/-/detail/310830-2026",
+    "predicted_cpv": "73110000",
+    "predicted_category": "CPV 73 (R&D and research consultancy services)",
+    "expected_window_start": "2026-11-28",
+    "expected_window_end": "2027-01-31",
+    "expected_lead_days": 84,
+    "historical_lift": 2.13,
+    "why_flagged": [
+      "Technical University of Denmark (DTU) published a VEAT Sole-Source Bridge (veat) on 2026-05-06 (310830-2026) in CPV 73 (R&D and research consultancy services).",
+      "No replacement competitive tender has dropped yet as of 2026-11-28; EU Art. 72 modification caps restrict further non-competed extensions."
+    ],
+    "supplier_playbook": {
+      "strategy_name": "Mid-Contract Distress / Scope-Ceiling Intervention",
+      "why_winnable": "Technical University of Denmark (DTU) filed a formal modification or sole-source VEAT notice (Denmark – Research services – Purchase of Formulation development and GMP manufacture of t). Under EU Art. 72 modification caps (max 50% value bump), buyers hitting modification limits are legally forced into a fresh open tender.",
+      "eu_legal_basis": "EU Directive 2014/24/EU Art. 40 (Preliminary Market Consultations)",
+      "recommended_lead_days": "60–270 days before tender publication",
+      "action_steps": [
+        "Immediate: Pull the modification/VEAT justification for Technical University of Denmark (DTU) to pinpoint whether the pain is cost overrun, missing capability, or capacity ceiling.",
+        "60–150 days pre-tender: Pitch a multi-vendor lot structure during Art. 40 market dialogue so the buyer avoids single-vendor bottlenecking.",
+        "Positioning: Offer fixed-price migration and SLA guarantees addressing the exact bottleneck in CPV 73 (R&D and research consultancy services)."
+      ]
+    },
+    "stream_label": "Distress",
+    "signal_short": "Purchase of Formulation development and GMP manufacture of tablets for early clinical…",
+    "category_short": "R&D Services"
+  },
+  {
+    "watch_id": "LIVE-PB01-416047-2026",
+    "playbook_id": "PB-01",
+    "playbook_name": "Cross-CPV Supply-Chain Cascade",
+    "country": "SWE",
+    "buyer_name": "KTH Royal Institute of Technology",
+    "signal_date": "2026-06-17",
+    "signal_title": "Sweden – Security services – Bevakningstjänster",
+    "signal_source": "TED CAN-STANDARD (416047-2026)",
+    "signal_url": "https://ted.europa.eu/en/notice/-/detail/416047-2026",
+    "predicted_cpv": "72000000",
+    "predicted_category": "CPV 72 (IT services: consulting, software dev & cloud)",
+    "expected_window_start": "2026-11-28",
+    "expected_window_end": "2027-01-10",
+    "expected_lead_days": 92,
+    "historical_lift": 1.82,
+    "why_flagged": [
+      "Management/IT strategy advisory precedes IT implementation & cloud tender (trained on 256 procedures, 1.82x lift).",
+      "Upstream CPV 79 (Business, management & legal consulting) published on 2026-06-17 (416047-2026); no CPV 72 (IT services: consulting, software dev & cloud) call published yet as of 2026-11-28."
+    ],
+    "supplier_playbook": {
+      "strategy_name": "Upstream Project Cascade Positioning",
+      "why_winnable": "Upstream procurement at KTH Royal Institute of Technology (Sweden – Security services – Bevakningstjänster) triggers downstream CPV 72 (IT services: consulting, software dev & cloud) demand in 50–162 days.",
+      "eu_legal_basis": "EU Directive 2014/24/EU Art. 40 (Preliminary Market Consultations)",
+      "recommended_lead_days": "50–162 days before tender publication",
+      "action_steps": [
+        "Immediate: Map the upstream prime contractor / engineering firm awarded Stage 1 at KTH Royal Institute of Technology — they frequently draft downstream equipment & sub-system specs.",
+        "90–180 days pre-tender: Share BIM objects, technical dimensions, and lifecycle TCO benchmarks with KTH Royal Institute of Technology's project office under Art. 40 market dialogue.",
+        "Monitor Prior Information Notices (PINs) and pre-stage required certifications before tender publication."
+      ]
+    },
+    "stream_label": "Cascade",
+    "signal_short": "Bevakningstjänster",
+    "category_short": "IT & Cloud"
+  },
+  {
+    "watch_id": "LIVE-PB03-101301190",
+    "playbook_id": "PB-03",
+    "playbook_name": "EU CORDIS Grant -> Equipment & IT Tender",
+    "country": "DNK",
+    "buyer_name": "Technical University of Denmark (DTU)",
+    "signal_date": "2026-11-20",
+    "signal_title": "[SHECO2] Sustainable and Highly Efficient Electrochemical Direct Air Capture of CO2 for Carbon Neutrality (EUR 1,499,169)",
+    "signal_source": "EU CORDIS Grant #101301190",
+    "signal_url": "https://cordis.europa.eu/project/id/101301190",
+    "predicted_cpv": "09000000",
+    "predicted_category": "CPV 09 (Energy, fuels & electricity)",
+    "expected_window_start": "2027-02-18",
+    "expected_window_end": "2027-11-20",
+    "expected_lead_days": 136,
+    "historical_lift": 8.57,
+    "why_flagged": [
+      "Technical University of Denmark (DTU) received EUR 1,499,169 EU grant (SHECO2) on 2026-11-20 requiring energy-hydrogen-battery.",
+      "Public universities & hospitals must competitively tender grant-funded equipment/compute above EU thresholds; no matching tender published yet as of 2026-11-28."
+    ],
+    "supplier_playbook": {
+      "strategy_name": "Grant-Funded Specification Co-Design (Horizon / EU Grant)",
+      "why_winnable": "Technical University of Denmark (DTU) secured dedicated EU grant funding (SHECO2: Sustainable and Highly Efficient Electrochemical Direct Air Capture of CO2 for Carbon Neutra), meaning budget is ring-fenced and equipment/services must be procured on schedule to meet grant deliverables.",
+      "eu_legal_basis": "EU Directive 2014/24/EU Art. 40 (Preliminary Market Consultations)",
+      "recommended_lead_days": "90–330 days before tender publication",
+      "action_steps": [
+        "Week 1–3: Identify the Principal Investigator / Project Coordinator named on the CORDIS grant record (they draft the technical spec, not central procurement).",
+        "Month 2–5 post-grant: Share technical benchmark data, application notes, and budgetary quotes required for their internal procurement requisition.",
+        "Ensure non-restrictive performance parameters (resolution, throughput, open APIs) matching your CPV 09 (Energy, fuels & electricity) strengths are benchmarked during market consultation."
+      ]
+    },
+    "stream_label": "EU Grant",
+    "signal_short": "[SHECO2] Sustainable and Highly Efficient Electrochemical Direct Air Capture of CO2 f…",
+    "category_short": "Clean Energy"
+  },
+  {
+    "watch_id": "LIVE-PB04-pagopa-pagopa-nodo-observability",
+    "playbook_id": "PB-04",
+    "playbook_name": "Gov GitHub Sandbox -> IT & Cloud Tender",
+    "country": "ITA",
+    "buyer_name": "PagoPA S.p.A.",
+    "signal_date": "2026-11-05",
+    "signal_title": "pagopa/pagopa-nodo-observability — Strumento di osservabilità del Nodo dei Pagamenti",
+    "signal_source": "GitHub (pagopa/pagopa-nodo-observability)",
+    "signal_url": "https://github.com/pagopa/pagopa-nodo-observability",
+    "predicted_cpv": "72200000",
+    "predicted_category": "CPV 72 (IT services: consulting, software dev & cloud)",
+    "expected_window_start": "2027-01-04",
+    "expected_window_end": "2027-09-01",
+    "expected_lead_days": 136,
+    "historical_lift": 1.56,
+    "why_flagged": [
+      "PagoPA S.p.A. initialized public application repository 'pagopa/pagopa-nodo-observability' on 2026-11-05 (Cloud/Web, domain: payments-einvoicing).",
+      "Internal PoCs and sandboxes precede external development/maintenance tenders; no matching TED call published as of 2026-11-28."
+    ],
+    "supplier_playbook": {
+      "strategy_name": "Open-Source Stack Alignment (Gov GitHub Sandbox)",
+      "why_winnable": "PagoPA S.p.A.'s internal engineering team already selected their stack in public GitHub (pagopa/pagopa-nodo-observability: Strumento di osservabilità del Nodo dei Pagamenti). Suppliers who wait for the TED notice 77 days before contract start miss months of stack decisions.",
+      "eu_legal_basis": "EU Directive 2014/24/EU Art. 40 (Preliminary Market Consultations)",
+      "recommended_lead_days": "60–270 days before tender publication",
+      "action_steps": [
+        "Immediate: Inspect the public repository's stack, dependencies, open issues, and decision records.",
+        "60–180 days pre-tender: Assemble consultant CVs certified in the exact stack visible in the repo (often 40–60% of quality scoring in Nordic/EU IT tenders).",
+        "Engage early: Contribute constructive issue feedback or join PagoPA S.p.A.'s vendor market dialogues under Art. 40."
+      ]
+    },
+    "stream_label": "GitHub",
+    "signal_short": "pagopa/pagopa-nodo-observability — Strumento di osservabilità del Nodo dei Pagamenti",
+    "category_short": "IT & Cloud"
+  },
+  {
+    "watch_id": "LIVE-PB06-JOB-LIVE::31788324",
+    "playbook_id": "PB-06",
+    "playbook_name": "Public Hiring -> Procurement Tender",
+    "country": "SWE",
+    "buyer_name": "Trafikverket",
+    "signal_date": "2026-11-27",
+    "signal_title": "Hiring: Kvalitetsansvarig Testledare för komplexa järnvägssystem",
+    "signal_source": "JobTech (Trafikverket)",
+    "signal_url": "https://arbetsformedlingen.se/platsbanken/annonser/31788324",
+    "predicted_cpv": "32000000",
+    "predicted_category": "CPV 32 (Radio, telecom & AV equipment)",
+    "expected_window_start": "2027-01-11",
+    "expected_window_end": "2027-07-25",
+    "expected_lead_days": 73,
+    "historical_lift": 7.0,
+    "why_flagged": [
+      "Trafikverket posted 'Kvalitetsansvarig Testledare för komplexa järnvägssystem' on 2026-11-27 (concepts: mobility-transit-ticketing).",
+      "Project leads and system architects typically scope external procurement within 1–6 months; no matching TED tender dropped yet as of 2026-11-28."
+    ],
+    "supplier_playbook": {
+      "strategy_name": "Pre-Specification Hiring Outreach",
+      "why_winnable": "Trafikverket just posted a technical/project-lead role (Kvalitetsansvarig Testledare för komplexa järnvägssystem) before any tender exists. New programme leads and system architects spend their first 60–120 days writing the procurement scope.",
+      "eu_legal_basis": "EU Directive 2014/24/EU Art. 40 (Preliminary Market Consultations)",
+      "recommended_lead_days": "45–180 days before tender publication",
+      "action_steps": [
+        "Week 1–2: Track the hiring department or unit named in the job posting — that unit owns the upcoming requirement.",
+        "Month 2–4: Request a 30-minute EU Directive 2014/24/EU Art. 40 market briefing once the new lead starts.",
+        "Spec-shaping move: Share reference architectures, open standards, and TCO benchmarks for CPV 32 (Radio, telecom & AV equipment) before the RFP is drafted."
+      ]
+    },
+    "stream_label": "Hiring",
+    "signal_short": "Hiring: Kvalitetsansvarig Testledare för komplexa järnvägssystem",
+    "category_short": "Telecom & AV"
+  },
+  {
+    "watch_id": "LIVE-PB07-HANKE-VM136:00/2026",
+    "playbook_id": "PB-07",
+    "playbook_name": "Pre-Market RFI / Ministry Mandate -> TED",
+    "country": "FIN",
+    "buyer_name": "Digital & Population Data Services Agency (DVV)",
+    "signal_date": "2026-11-18",
+    "signal_title": "[VM136:00/2026] Kansallinen tekoälyalusta",
+    "signal_source": "Hankeikkuna (VM136:00/2026)",
+    "signal_url": "https://valtioneuvosto.fi/hanke?tunnus=VM136:00/2026",
+    "predicted_cpv": "48000000",
+    "predicted_category": "CPV 48 (Software packages & information systems)",
+    "expected_window_start": "2027-02-16",
+    "expected_window_end": "2027-11-18",
+    "expected_lead_days": 150,
+    "historical_lift": 5.74,
+    "why_flagged": [
+      "Finnish Ministry (VM) launched project mandate VM136:00/2026 on 2026-11-18, mapping to Digital & Population Data Services Agency (DVV).",
+      "Policy & digitalisation mandates precede executing-agency TED tenders; no matching call published yet as of 2026-11-28."
+    ],
+    "supplier_playbook": {
+      "strategy_name": "Ministry Mandate Early Consultation",
+      "why_winnable": "The Finnish Government formally launched project mandate VM136:00/2026: Kansallinen tekoälyalusta, requiring Digital & Population Data Services Agency (DVV) to implement new digital/sector infrastructure.",
+      "eu_legal_basis": "EU Directive 2014/24/EU Art. 40 (Preliminary Market Consultations)",
+      "recommended_lead_days": "90–300 days before tender publication",
+      "action_steps": [
+        "Immediate: Pull the official Valtioneuvosto project timeline and working-group members from the Hankeikkuna record.",
+        "90–180 days pre-tender: Join public stakeholder hearings and submit Art. 40 technical capability briefs on interoperability and delivery risk.",
+        "Bid prep: Align reference projects and Finnish/EU security certifications to the mandate's target CPV 48 (Software packages & information systems) scope."
+      ]
+    },
+    "stream_label": "Policy & RFI",
+    "signal_short": "[VM136:00/2026] Kansallinen tekoälyalusta",
+    "category_short": "Software Systems"
+  },
+  {
+    "watch_id": "LIVE-PB08-291675-2026",
+    "playbook_id": "PB-08",
+    "playbook_name": "0-Bid Failed Tender -> Revised Re-Drop",
+    "country": "FIN",
+    "buyer_name": "City of Helsinki",
+    "signal_date": "2026-04-28",
+    "signal_title": "0-Bid Failed Tender (291675-2026): Finland – Restaurant and food-serving services – Tietokujan lisätilan ravintolapalvelujen suorahankinta lukuvuodelle 2026-2027",
+    "signal_source": "TED 0-Bid Result (291675-2026)",
+    "signal_url": "https://ted.europa.eu/en/notice/-/detail/291675-2026",
+    "predicted_cpv": "55300000",
+    "predicted_category": "CPV 55 (Hotel, restaurant & canteen services)",
+    "expected_window_start": "2026-11-28",
+    "expected_window_end": "2027-01-23",
+    "expected_lead_days": 48,
+    "historical_lift": 4.33,
+    "why_flagged": [
+      "City of Helsinki's tender (291675-2026) closed on 2026-04-28 with ZERO bids — urgent unfilled demand with zero incumbent.",
+      "No replacement call has dropped yet as of 2026-11-28; buyers actively revise specs via Art. 40 dialogue after a 0-bid failure."
+    ],
+    "supplier_playbook": {
+      "strategy_name": "Zero-Bid Specification Rescue",
+      "why_winnable": "The prior tender at City of Helsinki (Finland – Restaurant and food-serving services – Tietokujan lisätilan ravintolapalvelujen ) closed with ZERO bids — zero incumbent lock-in and immediate buyer urgency to re-tender.",
+      "eu_legal_basis": "EU Directive 2014/24/EU Art. 40 (Preliminary Market Consultations)",
+      "recommended_lead_days": "30–180 days before tender publication",
+      "action_steps": [
+        "Day 1–10: Download the failed tender's specs and identify the exact blocker (unrealistic SLA, cap price, or restrictive certification).",
+        "Week 2–4: Contact the procurement officer under EU Art. 40 to explain why the market stayed away and propose viable commercial terms.",
+        "Re-drop positioning: Prepare a compliant bid for the revised CPV 55 (Hotel, restaurant & canteen services) call expected within 30–180 days."
+      ]
+    },
+    "stream_label": "0-Bid Rescue",
+    "signal_short": "Finland – Restaurant and food-serving services – Tietokujan lisätilan ravintolapalvel…",
+    "category_short": "Hospitality"
+  },
+  {
+    "watch_id": "LIVE-PB05-438987-2025",
+    "playbook_id": "PB-05",
+    "playbook_name": "Single-Bid Contract Expiry -> Contestable Renewal",
+    "country": "SWE",
+    "buyer_name": "Sveriges geologiska undersökning",
+    "signal_date": "2025-07-07",
+    "signal_title": "Expiring 1-Bid Contract (2027-09-01, EUR 150,000,000): Sweden – Software package and information systems – Licenspartner",
+    "signal_source": "TED 1-Bid Award (438987-2025)",
+    "signal_url": "https://ted.europa.eu/en/notice/-/detail/438987-2025",
+    "predicted_cpv": "48000000",
+    "predicted_category": "CPV 48 (Software packages & information systems)",
+    "expected_window_start": "2027-04-04",
+    "expected_window_end": "2027-08-02",
+    "expected_lead_days": 200,
+    "historical_lift": 7.35,
+    "why_flagged": [
+      "Current contract (438987-2025, EUR 150,000,000) received ONLY 1 BID when awarded to Atea Sverige AB and expires on 2027-09-01 (277 days from today).",
+      "No replacement call has dropped yet — prime window for EU Art. 40 market consultation to break single-vendor lock-in."
+    ],
+    "supplier_playbook": {
+      "strategy_name": "Uncontested Single-Bid Incumbent Displacement",
+      "why_winnable": "Prior contract had only 1 bidder (Atea Sverige AB (won with 1 bid, EUR 150,000,000)). Public procurement officers dislike single-bid renewals because audit authorities flag vendor lock-in.",
+      "eu_legal_basis": "EU Directive 2014/24/EU Art. 40 (Preliminary Market Consultations)",
+      "recommended_lead_days": "90–210 days before tender publication",
+      "action_steps": [
+        "Day 1–14: Request the current contract & SLA annexes under national open-records rules from Sveriges geologiska undersökning.",
+        "Month 6–9 before expiry: Request a 30-min Preliminary Market Consultation (explicitly permitted under EU Directive 2014/24/EU Art. 40).",
+        "Spec-shaping move: Show Sveriges geologiska undersökning which proprietary lock-in clause blocked 2nd bids last cycle and share vendor-neutral functional equivalents for CPV 48 (Software packages & information systems).",
+        "Pre-bid prep: Line up local reference cases and interoperability proof before the call for competition drops."
+      ]
+    },
+    "stream_label": "1-Bid Expiry",
+    "signal_short": "Sweden – Software package and information systems – Licenspartner",
+    "category_short": "Software Systems"
+  },
+  {
+    "watch_id": "LIVE-PB02-319026-2026",
+    "playbook_id": "PB-02",
+    "playbook_name": "Contract Distress / Modification Trigger",
+    "country": "FIN",
+    "buyer_name": "Fintraffic / Finnish Transport Infrastructure",
+    "signal_date": "2026-05-08",
+    "signal_title": "Finland – Software package and information systems – Tampereen sähköradan kaukokäytön käytönvalvontajärjestelmän ohjelmistopäivitys ja elinkaariuusinta",
+    "signal_source": "TED VEAT Sole-Source Bridge (veat) (319026-2026)",
+    "signal_url": "https://ted.europa.eu/en/notice/-/detail/319026-2026",
+    "predicted_cpv": "48000000",
+    "predicted_category": "CPV 48 (Software packages & information systems)",
+    "expected_window_start": "2026-11-28",
+    "expected_window_end": "2027-02-02",
+    "expected_lead_days": 84,
+    "historical_lift": 2.13,
+    "why_flagged": [
+      "Fintraffic / Finnish Transport Infrastructure published a VEAT Sole-Source Bridge (veat) on 2026-05-08 (319026-2026) in CPV 48 (Software packages & information systems).",
+      "No replacement competitive tender has dropped yet as of 2026-11-28; EU Art. 72 modification caps restrict further non-competed extensions."
+    ],
+    "supplier_playbook": {
+      "strategy_name": "Mid-Contract Distress / Scope-Ceiling Intervention",
+      "why_winnable": "Fintraffic / Finnish Transport Infrastructure filed a formal modification or sole-source VEAT notice (Finland – Software package and information systems – Tampereen sähköradan kaukokäytön käyt). Under EU Art. 72 modification caps (max 50% value bump), buyers hitting modification limits are legally forced into a fresh open tender.",
+      "eu_legal_basis": "EU Directive 2014/24/EU Art. 40 (Preliminary Market Consultations)",
+      "recommended_lead_days": "60–270 days before tender publication",
+      "action_steps": [
+        "Immediate: Pull the modification/VEAT justification for Fintraffic / Finnish Transport Infrastructure to pinpoint whether the pain is cost overrun, missing capability, or capacity ceiling.",
+        "60–150 days pre-tender: Pitch a multi-vendor lot structure during Art. 40 market dialogue so the buyer avoids single-vendor bottlenecking.",
+        "Positioning: Offer fixed-price migration and SLA guarantees addressing the exact bottleneck in CPV 48 (Software packages & information systems)."
+      ]
+    },
+    "stream_label": "Distress",
+    "signal_short": "Tampereen sähköradan kaukokäytön käytönvalvontajärjestelmän ohjelmistopäivitys ja eli…",
+    "category_short": "Software Systems"
+  },
+  {
+    "watch_id": "LIVE-PB01-420075-2026",
+    "playbook_id": "PB-01",
+    "playbook_name": "Cross-CPV Supply-Chain Cascade",
+    "country": "FIN",
+    "buyer_name": "Tampere University",
+    "signal_date": "2026-06-18",
+    "signal_title": "Finland – Printing and related services – Painatuspalvelut",
+    "signal_source": "TED CAN-STANDARD (420075-2026)",
+    "signal_url": "https://ted.europa.eu/en/notice/-/detail/420075-2026",
+    "predicted_cpv": "72000000",
+    "predicted_category": "CPV 72 (IT services: consulting, software dev & cloud)",
+    "expected_window_start": "2026-11-28",
+    "expected_window_end": "2027-01-11",
+    "expected_lead_days": 92,
+    "historical_lift": 1.82,
+    "why_flagged": [
+      "Management/IT strategy advisory precedes IT implementation & cloud tender (trained on 256 procedures, 1.82x lift).",
+      "Upstream CPV 79 (Business, management & legal consulting) published on 2026-06-18 (420075-2026); no CPV 72 (IT services: consulting, software dev & cloud) call published yet as of 2026-11-28."
+    ],
+    "supplier_playbook": {
+      "strategy_name": "Upstream Project Cascade Positioning",
+      "why_winnable": "Upstream procurement at Tampere University (Finland – Printing and related services – Painatuspalvelut) triggers downstream CPV 72 (IT services: consulting, software dev & cloud) demand in 50–162 days.",
+      "eu_legal_basis": "EU Directive 2014/24/EU Art. 40 (Preliminary Market Consultations)",
+      "recommended_lead_days": "50–162 days before tender publication",
+      "action_steps": [
+        "Immediate: Map the upstream prime contractor / engineering firm awarded Stage 1 at Tampere University — they frequently draft downstream equipment & sub-system specs.",
+        "90–180 days pre-tender: Share BIM objects, technical dimensions, and lifecycle TCO benchmarks with Tampere University's project office under Art. 40 market dialogue.",
+        "Monitor Prior Information Notices (PINs) and pre-stage required certifications before tender publication."
+      ]
+    },
+    "stream_label": "Cascade",
+    "signal_short": "Painatuspalvelut",
+    "category_short": "IT & Cloud"
+  },
+  {
+    "watch_id": "LIVE-PB03-101340542",
+    "playbook_id": "PB-03",
+    "playbook_name": "EU CORDIS Grant -> Equipment & IT Tender",
+    "country": "DNK",
+    "buyer_name": "Technical University of Denmark (DTU)",
+    "signal_date": "2026-11-20",
+    "signal_title": "[NEXUS] Network for EXcellence in Low-emission and aUtonomous Shipping (EUR 1,499,999)",
+    "signal_source": "EU CORDIS Grant #101340542",
+    "signal_url": "https://cordis.europa.eu/project/id/101340542",
+    "predicted_cpv": "32000000",
+    "predicted_category": "CPV 32 (Radio, telecom & AV equipment)",
+    "expected_window_start": "2027-02-18",
+    "expected_window_end": "2027-11-20",
+    "expected_lead_days": 136,
+    "historical_lift": 8.57,
+    "why_flagged": [
+      "Technical University of Denmark (DTU) received EUR 1,499,999 EU grant (NEXUS) on 2026-11-20 requiring autonomous-robotics-drones.",
+      "Public universities & hospitals must competitively tender grant-funded equipment/compute above EU thresholds; no matching tender published yet as of 2026-11-28."
+    ],
+    "supplier_playbook": {
+      "strategy_name": "Grant-Funded Specification Co-Design (Horizon / EU Grant)",
+      "why_winnable": "Technical University of Denmark (DTU) secured dedicated EU grant funding (NEXUS: Network for EXcellence in Low-emission and aUtonomous Shipping), meaning budget is ring-fenced and equipment/services must be procured on schedule to meet grant deliverables.",
+      "eu_legal_basis": "EU Directive 2014/24/EU Art. 40 (Preliminary Market Consultations)",
+      "recommended_lead_days": "90–330 days before tender publication",
+      "action_steps": [
+        "Week 1–3: Identify the Principal Investigator / Project Coordinator named on the CORDIS grant record (they draft the technical spec, not central procurement).",
+        "Month 2–5 post-grant: Share technical benchmark data, application notes, and budgetary quotes required for their internal procurement requisition.",
+        "Ensure non-restrictive performance parameters (resolution, throughput, open APIs) matching your CPV 32 (Radio, telecom & AV equipment) strengths are benchmarked during market consultation."
+      ]
+    },
+    "stream_label": "EU Grant",
+    "signal_short": "[NEXUS] Network for EXcellence in Low-emission and aUtonomous Shipping (EUR 1,499,999)",
+    "category_short": "Telecom & AV"
+  },
+  {
+    "watch_id": "LIVE-PB04-City-of-Helsinki-vety-guardian-portal-front",
+    "playbook_id": "PB-04",
+    "playbook_name": "Gov GitHub Sandbox -> IT & Cloud Tender",
+    "country": "FIN",
+    "buyer_name": "City of Helsinki",
+    "signal_date": "2026-09-14",
+    "signal_title": "City-of-Helsinki/vety-guardian-portal-front — Frontend for Esiopetuksen ilmoittautuminen",
+    "signal_source": "GitHub (City-of-Helsinki/vety-guardian-portal-front)",
+    "signal_url": "https://github.com/City-of-Helsinki/vety-guardian-portal-front",
+    "predicted_cpv": "72200000",
+    "predicted_category": "CPV 72 (IT services: consulting, software dev & cloud)",
+    "expected_window_start": "2026-11-28",
+    "expected_window_end": "2027-07-11",
+    "expected_lead_days": 136,
+    "historical_lift": 1.56,
+    "why_flagged": [
+      "City of Helsinki initialized public application repository 'City-of-Helsinki/vety-guardian-portal-front' on 2026-09-14 (TypeScript, domain: energy-hydrogen-battery).",
+      "Internal PoCs and sandboxes precede external development/maintenance tenders; no matching TED call published as of 2026-11-28."
+    ],
+    "supplier_playbook": {
+      "strategy_name": "Open-Source Stack Alignment (Gov GitHub Sandbox)",
+      "why_winnable": "City of Helsinki's internal engineering team already selected their stack in public GitHub (City-of-Helsinki/vety-guardian-portal-front: Frontend for Esiopetuksen ilmoittautuminen). Suppliers who wait for the TED notice 77 days before contract start miss months of stack decisions.",
+      "eu_legal_basis": "EU Directive 2014/24/EU Art. 40 (Preliminary Market Consultations)",
+      "recommended_lead_days": "60–270 days before tender publication",
+      "action_steps": [
+        "Immediate: Inspect the public repository's stack, dependencies, open issues, and decision records.",
+        "60–180 days pre-tender: Assemble consultant CVs certified in the exact stack visible in the repo (often 40–60% of quality scoring in Nordic/EU IT tenders).",
+        "Engage early: Contribute constructive issue feedback or join City of Helsinki's vendor market dialogues under Art. 40."
+      ]
+    },
+    "stream_label": "GitHub",
+    "signal_short": "City-of-Helsinki/vety-guardian-portal-front — Frontend for Esiopetuksen ilmoittautumi…",
+    "category_short": "IT & Cloud"
+  },
+  {
+    "watch_id": "LIVE-PB06-JOB-LIVE::31775249",
+    "playbook_id": "PB-06",
+    "playbook_name": "Public Hiring -> Procurement Tender",
+    "country": "SWE",
+    "buyer_name": "Arbetsförmedlingen (Swedish Public Employment Service)",
+    "signal_date": "2026-11-25",
+    "signal_title": "Hiring: Arbetsförmedlingen söker lösningsarkitekt inom ServiceNow",
+    "signal_source": "JobTech (Arbetsförmedlingen)",
+    "signal_url": "https://arbetsformedlingen.se/platsbanken/annonser/31775249",
+    "predicted_cpv": "48000000",
+    "predicted_category": "CPV 48 (Software packages & information systems)",
+    "expected_window_start": "2027-01-09",
+    "expected_window_end": "2027-07-23",
+    "expected_lead_days": 73,
+    "historical_lift": 7.0,
+    "why_flagged": [
+      "Arbetsförmedlingen (Swedish Public Employment Service) posted 'Arbetsförmedlingen söker lösningsarkitekt inom ServiceNow' on 2026-11-25 (concepts: employment-welfare-case).",
+      "Project leads and system architects typically scope external procurement within 1–6 months; no matching TED tender dropped yet as of 2026-11-28."
+    ],
+    "supplier_playbook": {
+      "strategy_name": "Pre-Specification Hiring Outreach",
+      "why_winnable": "Arbetsförmedlingen (Swedish Public Employment Service) just posted a technical/project-lead role (Arbetsförmedlingen söker lösningsarkitekt inom ServiceNow) before any tender exists. New programme leads and system architects spend their first 60–120 days writing the procurement scope.",
+      "eu_legal_basis": "EU Directive 2014/24/EU Art. 40 (Preliminary Market Consultations)",
+      "recommended_lead_days": "45–180 days before tender publication",
+      "action_steps": [
+        "Week 1–2: Track the hiring department or unit named in the job posting — that unit owns the upcoming requirement.",
+        "Month 2–4: Request a 30-minute EU Directive 2014/24/EU Art. 40 market briefing once the new lead starts.",
+        "Spec-shaping move: Share reference architectures, open standards, and TCO benchmarks for CPV 48 (Software packages & information systems) before the RFP is drafted."
+      ]
+    },
+    "stream_label": "Hiring",
+    "signal_short": "Hiring: Arbetsförmedlingen söker lösningsarkitekt inom ServiceNow",
+    "category_short": "Software Systems"
+  },
+  {
+    "watch_id": "LIVE-PB07-HANKE-OKM045:00/2026",
+    "playbook_id": "PB-07",
+    "playbook_name": "Pre-Market RFI / Ministry Mandate -> TED",
+    "country": "FIN",
+    "buyer_name": "Finnish National Agency for Education (OPH)",
+    "signal_date": "2026-11-16",
+    "signal_title": "[OKM045:00/2026] Kouluissa ja oppilaitoksissa esiintyvän väkivallan ehkäisyn työryhmä",
+    "signal_source": "Hankeikkuna (OKM045:00/2026)",
+    "signal_url": "https://valtioneuvosto.fi/hanke?tunnus=OKM045:00/2026",
+    "predicted_cpv": "22000000",
+    "predicted_category": "CPV 22 (Printed matter & publishing)",
+    "expected_window_start": "2027-02-14",
+    "expected_window_end": "2027-11-16",
+    "expected_lead_days": 150,
+    "historical_lift": 5.74,
+    "why_flagged": [
+      "Finnish Ministry (OKM) launched project mandate OKM045:00/2026 on 2026-11-16, mapping to Finnish National Agency for Education (OPH).",
+      "Policy & digitalisation mandates precede executing-agency TED tenders; no matching call published yet as of 2026-11-28."
+    ],
+    "supplier_playbook": {
+      "strategy_name": "Ministry Mandate Early Consultation",
+      "why_winnable": "The Finnish Government formally launched project mandate OKM045:00/2026: Kouluissa ja oppilaitoksissa esiintyvän väkivallan ehkäisyn työryhmä, requiring Finnish National Agency for Education (OPH) to implement new digital/sector infrastructure.",
+      "eu_legal_basis": "EU Directive 2014/24/EU Art. 40 (Preliminary Market Consultations)",
+      "recommended_lead_days": "90–300 days before tender publication",
+      "action_steps": [
+        "Immediate: Pull the official Valtioneuvosto project timeline and working-group members from the Hankeikkuna record.",
+        "90–180 days pre-tender: Join public stakeholder hearings and submit Art. 40 technical capability briefs on interoperability and delivery risk.",
+        "Bid prep: Align reference projects and Finnish/EU security certifications to the mandate's target CPV 22 (Printed matter & publishing) scope."
+      ]
+    },
+    "stream_label": "Policy & RFI",
+    "signal_short": "[OKM045:00/2026] Kouluissa ja oppilaitoksissa esiintyvän väkivallan ehkäisyn työryhmä",
+    "category_short": "Publishing & Print"
+  },
+  {
+    "watch_id": "LIVE-PB08-364562-2026",
+    "playbook_id": "PB-08",
+    "playbook_name": "0-Bid Failed Tender -> Revised Re-Drop",
+    "country": "SWE",
+    "buyer_name": "Region Stockholm",
+    "signal_date": "2026-05-28",
+    "signal_title": "0-Bid Failed Tender (364562-2026): Sweden – Accumulators, primary cells and primary batteries – Batterier SLL145",
+    "signal_source": "TED 0-Bid Result (364562-2026)",
+    "signal_url": "https://ted.europa.eu/en/notice/-/detail/364562-2026",
+    "predicted_cpv": "31400000",
+    "predicted_category": "CPV 31 (Electrical machinery & apparatus)",
+    "expected_window_start": "2026-11-28",
+    "expected_window_end": "2027-02-22",
+    "expected_lead_days": 48,
+    "historical_lift": 4.33,
+    "why_flagged": [
+      "Region Stockholm's tender (364562-2026) closed on 2026-05-28 with ZERO bids — urgent unfilled demand with zero incumbent.",
+      "No replacement call has dropped yet as of 2026-11-28; buyers actively revise specs via Art. 40 dialogue after a 0-bid failure."
+    ],
+    "supplier_playbook": {
+      "strategy_name": "Zero-Bid Specification Rescue",
+      "why_winnable": "The prior tender at Region Stockholm (Sweden – Accumulators, primary cells and primary batteries – Batterier SLL145) closed with ZERO bids — zero incumbent lock-in and immediate buyer urgency to re-tender.",
+      "eu_legal_basis": "EU Directive 2014/24/EU Art. 40 (Preliminary Market Consultations)",
+      "recommended_lead_days": "30–180 days before tender publication",
+      "action_steps": [
+        "Day 1–10: Download the failed tender's specs and identify the exact blocker (unrealistic SLA, cap price, or restrictive certification).",
+        "Week 2–4: Contact the procurement officer under EU Art. 40 to explain why the market stayed away and propose viable commercial terms.",
+        "Re-drop positioning: Prepare a compliant bid for the revised CPV 31 (Electrical machinery & apparatus) call expected within 30–180 days."
+      ]
+    },
+    "stream_label": "0-Bid Rescue",
+    "signal_short": "Sweden – Accumulators, primary cells and primary batteries – Batterier SLL145",
+    "category_short": "Electrical Systems"
+  },
+  {
+    "watch_id": "LIVE-PB05-15341-2025",
+    "playbook_id": "PB-05",
+    "playbook_name": "Single-Bid Contract Expiry -> Contestable Renewal",
+    "country": "DNK",
+    "buyer_name": "Alfabo",
+    "signal_date": "2025-01-10",
+    "signal_title": "Expiring 1-Bid Contract (2027-05-31, EUR 102,890,400): Denmark – Construction work – Betinget totalentrepriseaftale vedrørende opførelse af byggeri på del nr. 1 af ejendommene matr.nr. 3ax, 3bo, 3dc, 3cp og 3ot, alle Grindsted By, Grindsted.",
+    "signal_source": "TED 1-Bid Award (15341-2025)",
+    "signal_url": "https://ted.europa.eu/en/notice/-/detail/15341-2025",
+    "predicted_cpv": "45000000",
+    "predicted_category": "CPV 45 (Construction & civil engineering work)",
+    "expected_window_start": "2027-01-01",
+    "expected_window_end": "2027-05-01",
+    "expected_lead_days": 107,
+    "historical_lift": 7.35,
+    "why_flagged": [
+      "Current contract (15341-2025, EUR 102,890,400) received ONLY 1 BID when awarded to Junge Byg A/S and expires on 2027-05-31 (184 days from today).",
+      "No replacement call has dropped yet — prime window for EU Art. 40 market consultation to break single-vendor lock-in."
+    ],
+    "supplier_playbook": {
+      "strategy_name": "Uncontested Single-Bid Incumbent Displacement",
+      "why_winnable": "Prior contract had only 1 bidder (Junge Byg A/S (won with 1 bid, EUR 102,890,400)). Public procurement officers dislike single-bid renewals because audit authorities flag vendor lock-in.",
+      "eu_legal_basis": "EU Directive 2014/24/EU Art. 40 (Preliminary Market Consultations)",
+      "recommended_lead_days": "90–210 days before tender publication",
+      "action_steps": [
+        "Day 1–14: Request the current contract & SLA annexes under national open-records rules from Alfabo.",
+        "Month 6–9 before expiry: Request a 30-min Preliminary Market Consultation (explicitly permitted under EU Directive 2014/24/EU Art. 40).",
+        "Spec-shaping move: Show Alfabo which proprietary lock-in clause blocked 2nd bids last cycle and share vendor-neutral functional equivalents for CPV 45 (Construction & civil engineering work).",
+        "Pre-bid prep: Line up local reference cases and interoperability proof before the call for competition drops."
+      ]
+    },
+    "stream_label": "1-Bid Expiry",
+    "signal_short": "Denmark – Construction work – Betinget totalentrepriseaftale vedrørende opførelse af…",
+    "category_short": "Construction"
+  },
+  {
+    "watch_id": "LIVE-PB02-371035-2026",
+    "playbook_id": "PB-02",
+    "playbook_name": "Contract Distress / Modification Trigger",
+    "country": "DNK",
+    "buyer_name": "Technical University of Denmark (DTU)",
+    "signal_date": "2026-06-01",
+    "signal_title": "Denmark – Periodicals – Research Solutions Document Delivery Service og API integration",
+    "signal_source": "TED VEAT Sole-Source Bridge (veat) (371035-2026)",
+    "signal_url": "https://ted.europa.eu/en/notice/-/detail/371035-2026",
+    "predicted_cpv": "22212000",
+    "predicted_category": "CPV 22 (Printed matter & publishing)",
+    "expected_window_start": "2026-11-28",
+    "expected_window_end": "2027-02-26",
+    "expected_lead_days": 84,
+    "historical_lift": 2.13,
+    "why_flagged": [
+      "Technical University of Denmark (DTU) published a VEAT Sole-Source Bridge (veat) on 2026-06-01 (371035-2026) in CPV 22 (Printed matter & publishing).",
+      "No replacement competitive tender has dropped yet as of 2026-11-28; EU Art. 72 modification caps restrict further non-competed extensions."
+    ],
+    "supplier_playbook": {
+      "strategy_name": "Mid-Contract Distress / Scope-Ceiling Intervention",
+      "why_winnable": "Technical University of Denmark (DTU) filed a formal modification or sole-source VEAT notice (Denmark – Periodicals – Research Solutions Document Delivery Service og API integration). Under EU Art. 72 modification caps (max 50% value bump), buyers hitting modification limits are legally forced into a fresh open tender.",
+      "eu_legal_basis": "EU Directive 2014/24/EU Art. 40 (Preliminary Market Consultations)",
+      "recommended_lead_days": "60–270 days before tender publication",
+      "action_steps": [
+        "Immediate: Pull the modification/VEAT justification for Technical University of Denmark (DTU) to pinpoint whether the pain is cost overrun, missing capability, or capacity ceiling.",
+        "60–150 days pre-tender: Pitch a multi-vendor lot structure during Art. 40 market dialogue so the buyer avoids single-vendor bottlenecking.",
+        "Positioning: Offer fixed-price migration and SLA guarantees addressing the exact bottleneck in CPV 22 (Printed matter & publishing)."
+      ]
+    },
+    "stream_label": "Distress",
+    "signal_short": "Research Solutions Document Delivery Service og API integration",
+    "category_short": "Publishing & Print"
+  },
+  {
+    "watch_id": "LIVE-PB01-422828-2026",
+    "playbook_id": "PB-01",
+    "playbook_name": "Cross-CPV Supply-Chain Cascade",
+    "country": "DNK",
+    "buyer_name": "Technical University of Denmark (DTU)",
+    "signal_date": "2026-06-19",
+    "signal_title": "Denmark – Super computer – Trapped-Ion Quantum Computers - cloud emulator and H-Series devices",
+    "signal_source": "TED CAN-STANDARD (422828-2026)",
+    "signal_url": "https://ted.europa.eu/en/notice/-/detail/422828-2026",
+    "predicted_cpv": "72000000",
+    "predicted_category": "CPV 72 (IT services: consulting, software dev & cloud)",
+    "expected_window_start": "2026-11-28",
+    "expected_window_end": "2027-01-04",
+    "expected_lead_days": 94,
+    "historical_lift": 2.18,
+    "why_flagged": [
+      "Computing hardware refresh precedes IT integration, support & cloud services (trained on 96 procedures, 2.18x lift).",
+      "Upstream CPV 30 (Office & computing hardware) published on 2026-06-19 (422828-2026); no CPV 72 (IT services: consulting, software dev & cloud) call published yet as of 2026-11-28."
+    ],
+    "supplier_playbook": {
+      "strategy_name": "Upstream Project Cascade Positioning",
+      "why_winnable": "Upstream procurement at Technical University of Denmark (DTU) (Denmark – Super computer – Trapped-Ion Quantum Computers - cloud emulator and H-Series devices) triggers downstream CPV 72 (IT services: consulting, software dev & cloud) demand in 50–154 days.",
+      "eu_legal_basis": "EU Directive 2014/24/EU Art. 40 (Preliminary Market Consultations)",
+      "recommended_lead_days": "50–154 days before tender publication",
+      "action_steps": [
+        "Immediate: Map the upstream prime contractor / engineering firm awarded Stage 1 at Technical University of Denmark (DTU) — they frequently draft downstream equipment & sub-system specs.",
+        "90–180 days pre-tender: Share BIM objects, technical dimensions, and lifecycle TCO benchmarks with Technical University of Denmark (DTU)'s project office under Art. 40 market dialogue.",
+        "Monitor Prior Information Notices (PINs) and pre-stage required certifications before tender publication."
+      ]
+    },
+    "stream_label": "Cascade",
+    "signal_short": "Trapped-Ion Quantum Computers - cloud emulator and H-Series devices",
+    "category_short": "IT & Cloud"
+  },
+  {
+    "watch_id": "LIVE-PB03-101304093",
+    "playbook_id": "PB-03",
+    "playbook_name": "EU CORDIS Grant -> Equipment & IT Tender",
+    "country": "NLD",
+    "buyer_name": "TU Delft",
+    "signal_date": "2026-11-20",
+    "signal_title": "[Tactile Flight] Autonomous Tactile Flight via Cutaneous Touch and Kinaesthesia (EUR 1,625,851)",
+    "signal_source": "EU CORDIS Grant #101304093",
+    "signal_url": "https://cordis.europa.eu/project/id/101304093",
+    "predicted_cpv": "32000000",
+    "predicted_category": "CPV 32 (Radio, telecom & AV equipment)",
+    "expected_window_start": "2027-02-18",
+    "expected_window_end": "2027-11-20",
+    "expected_lead_days": 136,
+    "historical_lift": 8.57,
+    "why_flagged": [
+      "TU Delft received EUR 1,625,851 EU grant (Tactile Flight) on 2026-11-20 requiring autonomous-robotics-drones.",
+      "Public universities & hospitals must competitively tender grant-funded equipment/compute above EU thresholds; no matching tender published yet as of 2026-11-28."
+    ],
+    "supplier_playbook": {
+      "strategy_name": "Grant-Funded Specification Co-Design (Horizon / EU Grant)",
+      "why_winnable": "TU Delft secured dedicated EU grant funding (Tactile Flight: Autonomous Tactile Flight via Cutaneous Touch and Kinaesthesia), meaning budget is ring-fenced and equipment/services must be procured on schedule to meet grant deliverables.",
+      "eu_legal_basis": "EU Directive 2014/24/EU Art. 40 (Preliminary Market Consultations)",
+      "recommended_lead_days": "90–330 days before tender publication",
+      "action_steps": [
+        "Week 1–3: Identify the Principal Investigator / Project Coordinator named on the CORDIS grant record (they draft the technical spec, not central procurement).",
+        "Month 2–5 post-grant: Share technical benchmark data, application notes, and budgetary quotes required for their internal procurement requisition.",
+        "Ensure non-restrictive performance parameters (resolution, throughput, open APIs) matching your CPV 32 (Radio, telecom & AV equipment) strengths are benchmarked during market consultation."
+      ]
+    },
+    "stream_label": "EU Grant",
+    "signal_short": "[Tactile Flight] Autonomous Tactile Flight via Cutaneous Touch and Kinaesthesia (EUR…",
+    "category_short": "Telecom & AV"
+  },
+  {
+    "watch_id": "LIVE-PB07-HANKE-STM095:00/2026",
+    "playbook_id": "PB-07",
+    "playbook_name": "Pre-Market RFI / Ministry Mandate -> TED",
+    "country": "FIN",
+    "buyer_name": "Finnish Institute for Health and Welfare (THL)",
+    "signal_date": "2026-11-09",
+    "signal_title": "[STM095:00/2026] Sosiaali- ja terveysministeriön asetus turkistuottajille järjestettävien lomituspalvelujen enimmäismääristä vuonna 2027",
+    "signal_source": "Hankeikkuna (STM095:00/2026)",
+    "signal_url": "https://valtioneuvosto.fi/hanke?tunnus=STM095:00/2026",
+    "predicted_cpv": "33000000",
+    "predicted_category": "CPV 33 (Medical, imaging & hospital devices)",
+    "expected_window_start": "2027-02-07",
+    "expected_window_end": "2027-11-09",
+    "expected_lead_days": 150,
+    "historical_lift": 5.74,
+    "why_flagged": [
+      "Finnish Ministry (STM) launched project mandate STM095:00/2026 on 2026-11-09, mapping to Finnish Institute for Health and Welfare (THL).",
+      "Policy & digitalisation mandates precede executing-agency TED tenders; no matching call published yet as of 2026-11-28."
+    ],
+    "supplier_playbook": {
+      "strategy_name": "Ministry Mandate Early Consultation",
+      "why_winnable": "The Finnish Government formally launched project mandate STM095:00/2026: Sosiaali- ja terveysministeriön asetus turkistuottajille järjestettävien l, requiring Finnish Institute for Health and Welfare (THL) to implement new digital/sector infrastructure.",
+      "eu_legal_basis": "EU Directive 2014/24/EU Art. 40 (Preliminary Market Consultations)",
+      "recommended_lead_days": "90–300 days before tender publication",
+      "action_steps": [
+        "Immediate: Pull the official Valtioneuvosto project timeline and working-group members from the Hankeikkuna record.",
+        "90–180 days pre-tender: Join public stakeholder hearings and submit Art. 40 technical capability briefs on interoperability and delivery risk.",
+        "Bid prep: Align reference projects and Finnish/EU security certifications to the mandate's target CPV 33 (Medical, imaging & hospital devices) scope."
+      ]
+    },
+    "stream_label": "Policy & RFI",
+    "signal_short": "[STM095:00/2026] Sosiaali- ja terveysministeriön asetus turkistuottajille järjestettä…",
+    "category_short": "Medical Devices"
+  },
+  {
+    "watch_id": "LIVE-PB08-379611-2026",
+    "playbook_id": "PB-08",
+    "playbook_name": "0-Bid Failed Tender -> Revised Re-Drop",
+    "country": "FIN",
+    "buyer_name": "City of Helsinki",
+    "signal_date": "2026-06-03",
+    "signal_title": "0-Bid Failed Tender (379611-2026): Finland – Paving stones – Karamzininranta, kivienhankinta",
+    "signal_source": "TED 0-Bid Result (379611-2026)",
+    "signal_url": "https://ted.europa.eu/en/notice/-/detail/379611-2026",
+    "predicted_cpv": "44113130",
+    "predicted_category": "CPV 44 (Construction structures & materials)",
+    "expected_window_start": "2026-11-28",
+    "expected_window_end": "2027-02-28",
+    "expected_lead_days": 48,
+    "historical_lift": 4.33,
+    "why_flagged": [
+      "City of Helsinki's tender (379611-2026) closed on 2026-06-03 with ZERO bids — urgent unfilled demand with zero incumbent.",
+      "No replacement call has dropped yet as of 2026-11-28; buyers actively revise specs via Art. 40 dialogue after a 0-bid failure."
+    ],
+    "supplier_playbook": {
+      "strategy_name": "Zero-Bid Specification Rescue",
+      "why_winnable": "The prior tender at City of Helsinki (Finland – Paving stones – Karamzininranta, kivienhankinta) closed with ZERO bids — zero incumbent lock-in and immediate buyer urgency to re-tender.",
+      "eu_legal_basis": "EU Directive 2014/24/EU Art. 40 (Preliminary Market Consultations)",
+      "recommended_lead_days": "30–180 days before tender publication",
+      "action_steps": [
+        "Day 1–10: Download the failed tender's specs and identify the exact blocker (unrealistic SLA, cap price, or restrictive certification).",
+        "Week 2–4: Contact the procurement officer under EU Art. 40 to explain why the market stayed away and propose viable commercial terms.",
+        "Re-drop positioning: Prepare a compliant bid for the revised CPV 44 (Construction structures & materials) call expected within 30–180 days."
+      ]
+    },
+    "stream_label": "0-Bid Rescue",
+    "signal_short": "Finland – Paving stones – Karamzininranta, kivienhankinta",
+    "category_short": "Building Structures"
+  },
+  {
+    "watch_id": "LIVE-PB05-422449-2025",
+    "playbook_id": "PB-05",
+    "playbook_name": "Single-Bid Contract Expiry -> Contestable Renewal",
+    "country": "SWE",
+    "buyer_name": "Haninge kommun",
+    "signal_date": "2025-07-01",
+    "signal_title": "Expiring 1-Bid Contract (2027-11-30, EUR 59,212,177): Sweden – Construction work – VA-utbyggnad Kolbotten, Dalarö",
+    "signal_source": "TED 1-Bid Award (422449-2025)",
+    "signal_url": "https://ted.europa.eu/en/notice/-/detail/422449-2025",
+    "predicted_cpv": "45000000",
+    "predicted_category": "CPV 45 (Construction & civil engineering work)",
+    "expected_window_start": "2027-07-03",
+    "expected_window_end": "2027-10-31",
+    "expected_lead_days": 290,
+    "historical_lift": 7.35,
+    "why_flagged": [
+      "Current contract (422449-2025, EUR 59,212,177) received ONLY 1 BID when awarded to Frentab Entreprenad AB and expires on 2027-11-30 (367 days from today).",
+      "No replacement call has dropped yet — prime window for EU Art. 40 market consultation to break single-vendor lock-in."
+    ],
+    "supplier_playbook": {
+      "strategy_name": "Uncontested Single-Bid Incumbent Displacement",
+      "why_winnable": "Prior contract had only 1 bidder (Frentab Entreprenad AB (won with 1 bid, EUR 59,212,177)). Public procurement officers dislike single-bid renewals because audit authorities flag vendor lock-in.",
+      "eu_legal_basis": "EU Directive 2014/24/EU Art. 40 (Preliminary Market Consultations)",
+      "recommended_lead_days": "90–210 days before tender publication",
+      "action_steps": [
+        "Day 1–14: Request the current contract & SLA annexes under national open-records rules from Haninge kommun.",
+        "Month 6–9 before expiry: Request a 30-min Preliminary Market Consultation (explicitly permitted under EU Directive 2014/24/EU Art. 40).",
+        "Spec-shaping move: Show Haninge kommun which proprietary lock-in clause blocked 2nd bids last cycle and share vendor-neutral functional equivalents for CPV 45 (Construction & civil engineering work).",
+        "Pre-bid prep: Line up local reference cases and interoperability proof before the call for competition drops."
+      ]
+    },
+    "stream_label": "1-Bid Expiry",
+    "signal_short": "Sweden – Construction work – VA-utbyggnad Kolbotten, Dalarö",
+    "category_short": "Construction"
+  },
+  {
+    "watch_id": "LIVE-PB02-375390-2026",
+    "playbook_id": "PB-02",
+    "playbook_name": "Contract Distress / Modification Trigger",
+    "country": "NLD",
+    "buyer_name": "Gemeente Delft (en de aan de gemeente Delft gelieerde ondernemingen)",
+    "signal_date": "2026-06-02",
+    "signal_title": "Netherlands – Restoration work – Groot onderhoud toren Nieuwe Kerk Delft",
+    "signal_source": "TED Contract Modification (can-modif) (375390-2026)",
+    "signal_url": "https://ted.europa.eu/en/notice/-/detail/375390-2026",
+    "predicted_cpv": "45454100",
+    "predicted_category": "CPV 45 (Construction & civil engineering work)",
+    "expected_window_start": "2026-11-28",
+    "expected_window_end": "2027-02-27",
+    "expected_lead_days": 84,
+    "historical_lift": 2.13,
+    "why_flagged": [
+      "Gemeente Delft (en de aan de gemeente Delft gelieerde ondernemingen) published a Contract Modification (can-modif) on 2026-06-02 (375390-2026) in CPV 45 (Construction & civil engineering work).",
+      "No replacement competitive tender has dropped yet as of 2026-11-28; EU Art. 72 modification caps restrict further non-competed extensions."
+    ],
+    "supplier_playbook": {
+      "strategy_name": "Mid-Contract Distress / Scope-Ceiling Intervention",
+      "why_winnable": "Gemeente Delft (en de aan de gemeente Delft gelieerde ondernemingen) filed a formal modification or sole-source VEAT notice (Netherlands – Restoration work – Groot onderhoud toren Nieuwe Kerk Delft). Under EU Art. 72 modification caps (max 50% value bump), buyers hitting modification limits are legally forced into a fresh open tender.",
+      "eu_legal_basis": "EU Directive 2014/24/EU Art. 40 (Preliminary Market Consultations)",
+      "recommended_lead_days": "60–270 days before tender publication",
+      "action_steps": [
+        "Immediate: Pull the modification/VEAT justification for Gemeente Delft (en de aan de gemeente Delft gelieerde ondernemingen) to pinpoint whether the pain is cost overrun, missing capability, or capacity ceiling.",
+        "60–150 days pre-tender: Pitch a multi-vendor lot structure during Art. 40 market dialogue so the buyer avoids single-vendor bottlenecking.",
+        "Positioning: Offer fixed-price migration and SLA guarantees addressing the exact bottleneck in CPV 45 (Construction & civil engineering work)."
+      ]
+    },
+    "stream_label": "Distress",
+    "signal_short": "Groot onderhoud toren Nieuwe Kerk Delft",
+    "category_short": "Construction"
+  },
+  {
+    "watch_id": "LIVE-PB01-431630-2026",
+    "playbook_id": "PB-01",
+    "playbook_name": "Cross-CPV Supply-Chain Cascade",
+    "country": "FIN",
+    "buyer_name": "City of Tampere",
+    "signal_date": "2026-06-24",
+    "signal_title": "Finland – Business services: law, marketing, consulting, recruitment, printing and security – Innovaatiohubin ja kiihdyttämöohjelman kehittäminen Tampereelle",
+    "signal_source": "TED CAN-STANDARD (431630-2026)",
+    "signal_url": "https://ted.europa.eu/en/notice/-/detail/431630-2026",
+    "predicted_cpv": "72000000",
+    "predicted_category": "CPV 72 (IT services: consulting, software dev & cloud)",
+    "expected_window_start": "2026-11-28",
+    "expected_window_end": "2027-01-17",
+    "expected_lead_days": 92,
+    "historical_lift": 1.82,
+    "why_flagged": [
+      "Management/IT strategy advisory precedes IT implementation & cloud tender (trained on 256 procedures, 1.82x lift).",
+      "Upstream CPV 79 (Business, management & legal consulting) published on 2026-06-24 (431630-2026); no CPV 72 (IT services: consulting, software dev & cloud) call published yet as of 2026-11-28."
+    ],
+    "supplier_playbook": {
+      "strategy_name": "Upstream Project Cascade Positioning",
+      "why_winnable": "Upstream procurement at City of Tampere (Finland – Business services: law, marketing, consulting, recruitment, printing and security – Innova) triggers downstream CPV 72 (IT services: consulting, software dev & cloud) demand in 50–162 days.",
+      "eu_legal_basis": "EU Directive 2014/24/EU Art. 40 (Preliminary Market Consultations)",
+      "recommended_lead_days": "50–162 days before tender publication",
+      "action_steps": [
+        "Immediate: Map the upstream prime contractor / engineering firm awarded Stage 1 at City of Tampere — they frequently draft downstream equipment & sub-system specs.",
+        "90–180 days pre-tender: Share BIM objects, technical dimensions, and lifecycle TCO benchmarks with City of Tampere's project office under Art. 40 market dialogue.",
+        "Monitor Prior Information Notices (PINs) and pre-stage required certifications before tender publication."
+      ]
+    },
+    "stream_label": "Cascade",
+    "signal_short": "Innovaatiohubin ja kiihdyttämöohjelman kehittäminen Tampereelle",
+    "category_short": "IT & Cloud"
+  },
+  {
+    "watch_id": "LIVE-PB03-101341025",
+    "playbook_id": "PB-03",
+    "playbook_name": "EU CORDIS Grant -> Equipment & IT Tender",
+    "country": "ITA",
+    "buyer_name": "Politecnico di Milano",
+    "signal_date": "2026-11-13",
+    "signal_title": "[HERCULES] Human-cEntRic Collaborative aUtomation exceLlence hub for European widening countrieS (EUR 1,491,750)",
+    "signal_source": "EU CORDIS Grant #101341025",
+    "signal_url": "https://cordis.europa.eu/project/id/101341025",
+    "predicted_cpv": "32000000",
+    "predicted_category": "CPV 32 (Radio, telecom & AV equipment)",
+    "expected_window_start": "2027-02-11",
+    "expected_window_end": "2027-11-13",
+    "expected_lead_days": 136,
+    "historical_lift": 8.57,
+    "why_flagged": [
+      "Politecnico di Milano received EUR 1,491,750 EU grant (HERCULES) on 2026-11-13 requiring autonomous-robotics-drones.",
+      "Public universities & hospitals must competitively tender grant-funded equipment/compute above EU thresholds; no matching tender published yet as of 2026-11-28."
+    ],
+    "supplier_playbook": {
+      "strategy_name": "Grant-Funded Specification Co-Design (Horizon / EU Grant)",
+      "why_winnable": "Politecnico di Milano secured dedicated EU grant funding (HERCULES: Human-cEntRic Collaborative aUtomation exceLlence hub for European widening countrieS), meaning budget is ring-fenced and equipment/services must be procured on schedule to meet grant deliverables.",
+      "eu_legal_basis": "EU Directive 2014/24/EU Art. 40 (Preliminary Market Consultations)",
+      "recommended_lead_days": "90–330 days before tender publication",
+      "action_steps": [
+        "Week 1–3: Identify the Principal Investigator / Project Coordinator named on the CORDIS grant record (they draft the technical spec, not central procurement).",
+        "Month 2–5 post-grant: Share technical benchmark data, application notes, and budgetary quotes required for their internal procurement requisition.",
+        "Ensure non-restrictive performance parameters (resolution, throughput, open APIs) matching your CPV 32 (Radio, telecom & AV equipment) strengths are benchmarked during market consultation."
+      ]
+    },
+    "stream_label": "EU Grant",
+    "signal_short": "[HERCULES] Human-cEntRic Collaborative aUtomation exceLlence hub for European widenin…",
+    "category_short": "Telecom & AV"
+  },
+  {
+    "watch_id": "LIVE-PB07-PIN-323122-2026",
+    "playbook_id": "PB-07",
+    "playbook_name": "Pre-Market RFI / Ministry Mandate -> TED",
+    "country": "FIN",
+    "buyer_name": "City of Tampere",
+    "signal_date": "2026-05-12",
+    "signal_title": "Finland – IT services: consulting, software development, Internet and support – Automaatioratkaisujen hankinta kokonaispalveluna",
+    "signal_source": "TED PIN-ONLY (323122-2026)",
+    "signal_url": "https://ted.europa.eu/en/notice/-/detail/323122-2026",
+    "predicted_cpv": "72000000",
+    "predicted_category": "CPV 72 (IT services: consulting, software dev & cloud)",
+    "expected_window_start": "2026-11-28",
+    "expected_window_end": "2027-02-06",
+    "expected_lead_days": 63,
+    "historical_lift": 5.74,
+    "why_flagged": [
+      "City of Tampere published a Prior Information Notice (323122-2026) on 2026-05-12 in CPV 72 (IT services: consulting, software dev & cloud).",
+      "No formal Call for Competition has dropped yet as of 2026-11-28 — market consultation is active."
+    ],
+    "supplier_playbook": {
+      "strategy_name": "Ministry Mandate Early Consultation",
+      "why_winnable": "The Finnish Government formally launched project mandate Finland – IT services: consulting, software development, Internet and support – Automaatio, requiring City of Tampere to implement new digital/sector infrastructure.",
+      "eu_legal_basis": "EU Directive 2014/24/EU Art. 40 (Preliminary Market Consultations)",
+      "recommended_lead_days": "30–180 days before tender publication",
+      "action_steps": [
+        "Immediate: Pull the official Valtioneuvosto project timeline and working-group members from the Hankeikkuna record.",
+        "90–180 days pre-tender: Join public stakeholder hearings and submit Art. 40 technical capability briefs on interoperability and delivery risk.",
+        "Bid prep: Align reference projects and Finnish/EU security certifications to the mandate's target CPV 72 (IT services: consulting, software dev & cloud) scope."
+      ]
+    },
+    "stream_label": "Policy & RFI",
+    "signal_short": "Automaatioratkaisujen hankinta kokonaispalveluna",
+    "category_short": "IT & Cloud"
+  },
+  {
+    "watch_id": "LIVE-PB08-387246-2026",
+    "playbook_id": "PB-08",
+    "playbook_name": "0-Bid Failed Tender -> Revised Re-Drop",
+    "country": "FIN",
+    "buyer_name": "City of Espoo",
+    "signal_date": "2026-06-05",
+    "signal_title": "0-Bid Failed Tender (387246-2026): Finland – Software package and information systems – Yhteiskäyttöajoneuvojen hallintatyökalun hankinta",
+    "signal_source": "TED 0-Bid Result (387246-2026)",
+    "signal_url": "https://ted.europa.eu/en/notice/-/detail/387246-2026",
+    "predicted_cpv": "48000000",
+    "predicted_category": "CPV 48 (Software packages & information systems)",
+    "expected_window_start": "2026-11-28",
+    "expected_window_end": "2027-03-02",
+    "expected_lead_days": 48,
+    "historical_lift": 4.33,
+    "why_flagged": [
+      "City of Espoo's tender (387246-2026) closed on 2026-06-05 with ZERO bids — urgent unfilled demand with zero incumbent.",
+      "No replacement call has dropped yet as of 2026-11-28; buyers actively revise specs via Art. 40 dialogue after a 0-bid failure."
+    ],
+    "supplier_playbook": {
+      "strategy_name": "Zero-Bid Specification Rescue",
+      "why_winnable": "The prior tender at City of Espoo (Finland – Software package and information systems – Yhteiskäyttöajoneuvojen hallintatyöka) closed with ZERO bids — zero incumbent lock-in and immediate buyer urgency to re-tender.",
+      "eu_legal_basis": "EU Directive 2014/24/EU Art. 40 (Preliminary Market Consultations)",
+      "recommended_lead_days": "30–180 days before tender publication",
+      "action_steps": [
+        "Day 1–10: Download the failed tender's specs and identify the exact blocker (unrealistic SLA, cap price, or restrictive certification).",
+        "Week 2–4: Contact the procurement officer under EU Art. 40 to explain why the market stayed away and propose viable commercial terms.",
+        "Re-drop positioning: Prepare a compliant bid for the revised CPV 48 (Software packages & information systems) call expected within 30–180 days."
+      ]
+    },
+    "stream_label": "0-Bid Rescue",
+    "signal_short": "Finland – Software package and information systems – Yhteiskäyttöajoneuvojen hallinta…",
+    "category_short": "Software Systems"
+  },
+  {
+    "watch_id": "LIVE-PB05-426026-2025",
+    "playbook_id": "PB-05",
+    "playbook_name": "Single-Bid Contract Expiry -> Contestable Renewal",
+    "country": "DNK",
+    "buyer_name": "AG Construction A/S for Køhlers Have ApS eller ordre",
+    "signal_date": "2025-07-02",
+    "signal_title": "Expiring 1-Bid Contract (2027-07-02, EUR 47,317,083): Denmark – Construction work – Sydhavnsgade Plejecenter - Fagentrepriseudbud - Udbud II",
+    "signal_source": "TED 1-Bid Award (426026-2025)",
+    "signal_url": "https://ted.europa.eu/en/notice/-/detail/426026-2025",
+    "predicted_cpv": "45000000",
+    "predicted_category": "CPV 45 (Construction & civil engineering work)",
+    "expected_window_start": "2027-02-02",
+    "expected_window_end": "2027-06-02",
+    "expected_lead_days": 139,
+    "historical_lift": 7.35,
+    "why_flagged": [
+      "Current contract (426026-2025, EUR 47,317,083) received ONLY 1 BID when awarded to EMR Murer og Entreprenører A/S | EMR Murer og Entreprenører A/S | Badelement A/S | Mikro Gulve A/S | Invita Unoform | Viebke & West Malerfirma A/S and expires on 2027-07-02 (216 days from today).",
+      "No replacement call has dropped yet — prime window for EU Art. 40 market consultation to break single-vendor lock-in."
+    ],
+    "supplier_playbook": {
+      "strategy_name": "Uncontested Single-Bid Incumbent Displacement",
+      "why_winnable": "Prior contract had only 1 bidder (EMR Murer og Entreprenører A/S | EMR Murer og Entreprenører A/S | Badelement A/S | Mikro Gulve A/S | Invita Unoform | Viebke & West Malerfirma A/S (won with 1 bid, EUR 47,317,083)). Public procurement officers dislike single-bid renewals because audit authorities flag vendor lock-in.",
+      "eu_legal_basis": "EU Directive 2014/24/EU Art. 40 (Preliminary Market Consultations)",
+      "recommended_lead_days": "90–210 days before tender publication",
+      "action_steps": [
+        "Day 1–14: Request the current contract & SLA annexes under national open-records rules from AG Construction A/S for Køhlers Have ApS eller ordre.",
+        "Month 6–9 before expiry: Request a 30-min Preliminary Market Consultation (explicitly permitted under EU Directive 2014/24/EU Art. 40).",
+        "Spec-shaping move: Show AG Construction A/S for Køhlers Have ApS eller ordre which proprietary lock-in clause blocked 2nd bids last cycle and share vendor-neutral functional equivalents for CPV 45 (Construction & civil engineering work).",
+        "Pre-bid prep: Line up local reference cases and interoperability proof before the call for competition drops."
+      ]
+    },
+    "stream_label": "1-Bid Expiry",
+    "signal_short": "Denmark – Construction work – Sydhavnsgade Plejecenter - Fagentrepriseudbud - Udbud II",
+    "category_short": "Construction"
+  },
+  {
+    "watch_id": "LIVE-PB02-385217-2026",
+    "playbook_id": "PB-02",
+    "playbook_name": "Contract Distress / Modification Trigger",
+    "country": "NLD",
+    "buyer_name": "Gemeente Delft (en de aan de gemeente Delft gelieerde ondernemingen)",
+    "signal_date": "2026-06-04",
+    "signal_title": "Netherlands – Software supply services – Aanschaf van een Applicatie ter ondersteuning financiële begeleiding in het schuldhulpverleningsproces",
+    "signal_source": "TED VEAT Sole-Source Bridge (veat) (385217-2026)",
+    "signal_url": "https://ted.europa.eu/en/notice/-/detail/385217-2026",
+    "predicted_cpv": "72268000",
+    "predicted_category": "CPV 72 (IT services: consulting, software dev & cloud)",
+    "expected_window_start": "2026-11-28",
+    "expected_window_end": "2027-03-01",
+    "expected_lead_days": 84,
+    "historical_lift": 2.13,
+    "why_flagged": [
+      "Gemeente Delft (en de aan de gemeente Delft gelieerde ondernemingen) published a VEAT Sole-Source Bridge (veat) on 2026-06-04 (385217-2026) in CPV 72 (IT services: consulting, software dev & cloud).",
+      "No replacement competitive tender has dropped yet as of 2026-11-28; EU Art. 72 modification caps restrict further non-competed extensions."
+    ],
+    "supplier_playbook": {
+      "strategy_name": "Mid-Contract Distress / Scope-Ceiling Intervention",
+      "why_winnable": "Gemeente Delft (en de aan de gemeente Delft gelieerde ondernemingen) filed a formal modification or sole-source VEAT notice (Netherlands – Software supply services – Aanschaf van een Applicatie ter ondersteuning fin). Under EU Art. 72 modification caps (max 50% value bump), buyers hitting modification limits are legally forced into a fresh open tender.",
+      "eu_legal_basis": "EU Directive 2014/24/EU Art. 40 (Preliminary Market Consultations)",
+      "recommended_lead_days": "60–270 days before tender publication",
+      "action_steps": [
+        "Immediate: Pull the modification/VEAT justification for Gemeente Delft (en de aan de gemeente Delft gelieerde ondernemingen) to pinpoint whether the pain is cost overrun, missing capability, or capacity ceiling.",
+        "60–150 days pre-tender: Pitch a multi-vendor lot structure during Art. 40 market dialogue so the buyer avoids single-vendor bottlenecking.",
+        "Positioning: Offer fixed-price migration and SLA guarantees addressing the exact bottleneck in CPV 72 (IT services: consulting, software dev & cloud)."
+      ]
+    },
+    "stream_label": "Distress",
+    "signal_short": "Aanschaf van een Applicatie ter ondersteuning financiële begeleiding in het schuldhul…",
+    "category_short": "IT & Cloud"
+  },
+  {
+    "watch_id": "LIVE-PB01-445156-2026",
+    "playbook_id": "PB-01",
+    "playbook_name": "Cross-CPV Supply-Chain Cascade",
+    "country": "FIN",
+    "buyer_name": "City of Espoo",
+    "signal_date": "2026-06-29",
+    "signal_title": "Finland – Staff development services – Johdon coaching-palveluiden hankinta 2026",
+    "signal_source": "TED CAN-STANDARD (445156-2026)",
+    "signal_url": "https://ted.europa.eu/en/notice/-/detail/445156-2026",
+    "predicted_cpv": "72000000",
+    "predicted_category": "CPV 72 (IT services: consulting, software dev & cloud)",
+    "expected_window_start": "2026-11-28",
+    "expected_window_end": "2027-01-22",
+    "expected_lead_days": 92,
+    "historical_lift": 1.82,
+    "why_flagged": [
+      "Management/IT strategy advisory precedes IT implementation & cloud tender (trained on 256 procedures, 1.82x lift).",
+      "Upstream CPV 79 (Business, management & legal consulting) published on 2026-06-29 (445156-2026); no CPV 72 (IT services: consulting, software dev & cloud) call published yet as of 2026-11-28."
+    ],
+    "supplier_playbook": {
+      "strategy_name": "Upstream Project Cascade Positioning",
+      "why_winnable": "Upstream procurement at City of Espoo (Finland – Staff development services – Johdon coaching-palveluiden hankinta 2026) triggers downstream CPV 72 (IT services: consulting, software dev & cloud) demand in 50–162 days.",
+      "eu_legal_basis": "EU Directive 2014/24/EU Art. 40 (Preliminary Market Consultations)",
+      "recommended_lead_days": "50–162 days before tender publication",
+      "action_steps": [
+        "Immediate: Map the upstream prime contractor / engineering firm awarded Stage 1 at City of Espoo — they frequently draft downstream equipment & sub-system specs.",
+        "90–180 days pre-tender: Share BIM objects, technical dimensions, and lifecycle TCO benchmarks with City of Espoo's project office under Art. 40 market dialogue.",
+        "Monitor Prior Information Notices (PINs) and pre-stage required certifications before tender publication."
+      ]
+    },
+    "stream_label": "Cascade",
+    "signal_short": "Johdon coaching-palveluiden hankinta 2026",
+    "category_short": "IT & Cloud"
+  }
+]
