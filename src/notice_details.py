@@ -50,6 +50,8 @@ NON_AWARD_REASON = {
     "no-signed": "The highest ranked tenderer(s) refused to sign the contract",
     "one-admis": "Only one admissible tender, request to participate or project was received",
     "other": "Other",
+    # Code the eForms SDK uses when the buyer withheld the reason from publication.
+    "unpublished": "Not published by the buyer",
     "rev-body": "Decision of a review body or another judicial body",
     "rev-buyer": "Decision of the buyer following a tenderer's request to review the award",
     "tch-pr-error": "Decision of the buyer, not following a tenderer's request to review the award, because of technical or procedural errors",
@@ -67,6 +69,7 @@ SUPPLIER_ANGLE = {
     "rev-buyer": "A bidder's complaint led the buyer to withdraw: read the notice for what the buyer will fix.",
     "tch-pr-error": "The buyer cancelled over a procedural error: the need is unchanged, so a corrected re-run is likely.",
     "other": "The notice gives no standard reason: read the full notice text for the buyer's explanation.",
+    "unpublished": "The buyer did not publish the reason: ask in the market dialogue what will change in the re-run.",
 }
 
 # Local parts that identify a shared / role mailbox rather than a person.
@@ -138,7 +141,20 @@ def parse_notice_xml(xml_text: str) -> Dict[str, Any]:
     failed = [r for r in lot_results if r["status"] in ("clos-nw", "open-nw")]
     main = failed[0] if failed else (lot_results[0] if lot_results else {"status": "", "reason": "", "bids": None})
     reason = main["reason"]
+
+    # Procedure facts used to pick the Art. 40 brief's dialogue questions (procedure-level, no personal data).
+    proj = root.find("cac:ProcurementProject", NS)
+    est = proj.find("cac:RequestedTenderTotal/cbc:EstimatedOverallContractAmount", NS) if proj is not None else None
+    frameworks = [e.text for e in root.iter(f"{{{NS['cbc']}}}ContractingSystemTypeCode")
+                  if e.get("listName") == "framework-agreement" and e.text]
     return {
+        "procedure_type": _txt(root, "cac:TenderingProcess/cbc:ProcedureCode"),
+        "contract_nature": _txt(proj, "cbc:ProcurementTypeCode"),
+        "scope": _txt(proj, "cbc:Description")[:600],
+        "cpv_main": _txt(proj, "cac:MainCommodityClassification/cbc:ItemClassificationCode"),
+        "estimated_value": float(est.text) if est is not None and est.text else None,
+        "estimated_currency": est.get("currencyID") if est is not None else None,
+        "framework": bool(frameworks) and any(f != "none" for f in frameworks),
         "notice_type": _txt(root, "cbc:NoticeTypeCode"),
         "result_status": main["status"],
         "result_status_label": RESULT_STATUS.get(main["status"], ""),
@@ -175,6 +191,19 @@ def fetch_notice_details(client: httpx.Client, pub_number: str, attempts: int = 
         fetched_at=datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
     )
     return details
+
+
+def get_notice_details(pub_number: str, allow_fetch: bool = True) -> Optional[Dict[str, Any]]:
+    """One notice from the cache; on a miss (and if allowed) fetch it live from TED and add it to the cache."""
+    if not re.fullmatch(r"\d{3,8}-\d{4}", pub_number or ""):
+        return None
+    cached = load_details().get(pub_number)
+    if cached and "procedure_type" in cached:
+        return cached
+    if not allow_fetch:
+        return cached
+    enrich_notices([pub_number], refresh=True, workers=1)
+    return load_details().get(pub_number)
 
 
 def load_details() -> Dict[str, Dict[str, Any]]:

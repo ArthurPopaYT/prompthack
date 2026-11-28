@@ -13,6 +13,8 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import pandas as pd
 
+from src.pipeline import pipeline_payload
+
 ROOT_DIR = Path(__file__).resolve().parent.parent
 OUT_DIR = ROOT_DIR / "outputs"
 VIEWER_DIR = ROOT_DIR / "viewer"
@@ -90,6 +92,22 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         <span id="draft-badge" class="hidden text-xs font-medium text-amber-700 bg-amber-50 border border-amber-200 rounded-md px-2 py-0.5 whitespace-nowrap">Draft numbers</span>
       </div>
       <p id="hero-sub" class="text-sm text-[#64748B] mb-5">Start with one dated public signal, inspect the notice, then compare the rule against both hits and misses.</p>
+      <!-- "What does your company sell?" -> addressable pipeline, matched in the browser from explicit term lists -->
+      <div class="border-2 border-[#0F172A] rounded-2xl p-4 mb-4 bg-white">
+        <form id="sell-form" class="flex flex-col md:flex-row gap-2.5">
+          <label for="sell-input" class="text-sm font-semibold text-[#0F172A] md:self-center whitespace-nowrap">What does your company sell?</label>
+          <input id="sell-input" type="text" autocomplete="off" placeholder="e.g. hospital imaging &amp; lab equipment in the Nordics" class="flex-1 bg-white border border-slate-300 rounded-lg px-3.5 py-2 text-sm text-[#0F172A] focus:outline-none focus:border-[#0F172A]" />
+          <button id="sell-clear" type="button" class="hidden text-xs text-[#64748B] underline hover:text-[#0F172A] px-2">Clear</button>
+        </form>
+        <div class="flex flex-wrap gap-3 text-xs text-[#64748B] mt-2">
+          <span>Try:</span>
+          <button type="button" class="sell-preset underline hover:text-[#0F172A]">hospital imaging &amp; lab equipment in the Nordics</button>
+          <button type="button" class="sell-preset underline hover:text-[#0F172A]">cloud security consulting in Finland</button>
+          <button type="button" class="sell-preset underline hover:text-[#0F172A]">construction and engineering design in Sweden</button>
+          <button type="button" class="sell-preset underline hover:text-[#0F172A]">cleaning and waste services in Denmark</button>
+        </div>
+        <div id="sell-results" class="hidden mt-4"></div>
+      </div>
       <div id="stat-grid" class="grid grid-cols-2 md:grid-cols-4 gap-3"></div>
       <p id="corpus-note" class="text-xs text-[#64748B] mt-3"></p>
     </section>
@@ -320,6 +338,233 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     const LIVE_ROWS = __LIVE_ROWS_JSON__;
     const NOTICE_DETAILS = __NOTICE_DETAILS_JSON__;
     const MARITIME_MEMORY = __MARITIME_MEMORY_JSON__;
+    const PIPELINE = __PIPELINE_JSON__;
+
+    // "What does your company sell?" matcher. Explicit term lists from src/pipeline.py; no model, no server call.
+    // Written without backslash escapes because this template is a normal Python string.
+    const LETTERS = "abcdefghijklmnopqrstuvwxyzåäöæøü0123456789&";
+    function normText(s) {
+      let out = "";
+      for (const ch of String(s || "").toLowerCase()) out += LETTERS.includes(ch) ? ch : " ";
+      return " " + out.split(" ").filter(Boolean).join(" ") + " ";
+    }
+    function termHit(text, term) {
+      const t = normText(term).trim();
+      if (!t) return false;
+      if (t.length >= 5) return text.includes(" " + t);                       // stem: "batter" matches "batteries"
+      return text.includes(" " + t + " ") || text.includes(" " + t + "s ");   // short: whole word (+ plural)
+    }
+    function matchProfile(desc) {
+      const text = normText(desc);
+      const cpvs = {}, countries = {};
+      for (const [term, divs] of Object.entries(PIPELINE.lexicon || {})) {
+        if (termHit(text, term)) divs.forEach(d => (cpvs[d] = cpvs[d] || []).push(term));
+      }
+      for (const [term, isos] of Object.entries(PIPELINE.countries || {})) {
+        if (termHit(text, term)) isos.forEach(c => (countries[c] = countries[c] || []).push(term));
+      }
+      return { cpvs, countries };
+    }
+    function fmtMoney(v, cur) {
+      if (v >= 1e9) return `${cur} ${(v / 1e9).toFixed(1)}bn`;
+      if (v >= 1e6) return `${cur} ${(v / 1e6).toFixed(1)}M`;
+      if (v >= 1e3) return `${cur} ${Math.round(v / 1e3)}k`;
+      return `${cur} ${Math.round(v)}`;
+    }
+    let currentProfile = null;
+    function pipelineScope(desc) {
+      const m = matchProfile(desc);
+      const divs = Object.keys(m.cpvs), isos = Object.keys(m.countries);
+      const inScope = (div, c) => divs.includes(div) && (!isos.length || isos.includes(c));
+      const open = (PIPELINE.open_list || []).filter(r => inScope(r[3], r[1]));
+      const leads = WATCHLIST.filter(w => inScope(String(w.predicted_cpv || "").slice(0, 2), w.country));
+      const totals = {};
+      open.forEach(r => { if (r[5] != null && r[6]) totals[r[6]] = (totals[r[6]] || 0) + r[5]; });
+      return { m, divs, isos, open, leads, totals,
+               withValue: open.filter(r => r[5] != null && r[6]).length,
+               comps: (PIPELINE.comparables || []).filter(c => divs.includes(c.div)) };
+    }
+    function renderPipeline(desc) {
+      const box = document.getElementById("sell-results");
+      const clearBtn = document.getElementById("sell-clear");
+      if (!desc.trim()) { box.classList.add("hidden"); clearBtn.classList.add("hidden"); currentProfile = null; return; }
+      box.classList.remove("hidden"); clearBtn.classList.remove("hidden");
+      const s = pipelineScope(desc);
+      if (!s.divs.length) {
+        currentProfile = null;
+        box.innerHTML = `<p class="text-xs text-[#64748B] mb-0">No product or service words recognised yet. Try words like imaging, laboratory, cloud, construction, cleaning, insurance, catering.</p>`;
+        return;
+      }
+      currentProfile = { description: desc.trim(), cpvs: s.divs, countries: s.isos };
+      const label = d => (PIPELINE.cpv_labels || {})[d] || ("CPV " + d);
+      const chips = s.divs.map(d => `<span class="text-xs border border-slate-300 rounded-full px-2.5 py-0.5 text-[#0F172A]">CPV ${esc(d)} ${esc(label(d))} <span class="text-[#94A3B8]">← ${esc(s.m.cpvs[d].join(", "))}</span></span>`).join("")
+        + (s.isos.length ? s.isos.map(c => `<span class="text-xs bg-[#0F172A] text-white rounded-full px-2.5 py-0.5">${esc(c)}</span>`).join("")
+                         : `<span class="text-xs text-[#64748B]">all countries</span>`);
+      const money = Object.entries(s.totals).sort((a, b) => b[1] - a[1]).map(([c, v]) => esc(fmtMoney(v, c))).join(" · ") || "–";
+      box.innerHTML = `
+        <div class="flex flex-wrap items-center gap-1.5 mb-3"><span class="text-xs text-[#64748B] mr-1">Matched:</span>${chips}</div>
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
+          <div class="bg-[#0F172A] text-white rounded-xl px-4 py-3"><div class="text-2xl font-bold">${s.open.length.toLocaleString()}</div><div class="text-xs text-slate-300">open no-winner procedures for you</div></div>
+          <div class="bg-[#F8FAFC] border border-slate-200 rounded-xl px-4 py-3"><div class="text-2xl font-bold text-[#0F172A]">~${Math.round(s.open.length * 0.216)}</div><div class="text-xs text-[#64748B]">expected back within 9 months (historical 21.6%)</div></div>
+          <div class="bg-[#F8FAFC] border border-slate-200 rounded-xl px-4 py-3 md:col-span-2"><div class="text-sm font-bold text-[#0F172A]">${money}</div><div class="text-xs text-[#64748B]">disclosed value, ${s.withValue} of ${s.open.length} procedures, in each notice's own currency (not converted)</div></div>
+        </div>
+        ${pipelineTable(s)}
+        ${pipelineFooter(s)}
+        <div id="deploy-profile-out" class="hidden mt-3 bg-[#F8FAFC] border border-slate-200 rounded-xl p-3 text-xs text-[#334155] whitespace-pre-line"></div>`;
+      box.querySelectorAll(".brief-btn").forEach(b => b.addEventListener("click", () => openBrief(b.dataset.ref)));
+      document.getElementById("deploy-profile-btn").addEventListener("click", deployProfile);
+    }
+
+    function pipelineTable(s) {
+      if (!s.open.length) return `<p class="text-xs text-[#64748B]">No open no-winner procedures in this scope right now.</p>`;
+      const rows = s.open.slice(0, 8).map(r => `
+        <tr class="border-t border-slate-200">
+          <td class="py-1.5 pr-3 whitespace-nowrap text-[#64748B]">${esc(r[0])}</td>
+          <td class="py-1.5 pr-3 whitespace-nowrap">${esc(r[1])}</td>
+          <td class="py-1.5 pr-3 font-medium text-[#0F172A]">${esc(r[2])}</td>
+          <td class="py-1.5 pr-3">${esc(r[4])}</td>
+          <td class="py-1.5 pr-3 whitespace-nowrap text-right">${r[5] != null && r[6] ? esc(fmtMoney(r[5], r[6])) : "–"}</td>
+          <td class="py-1.5 whitespace-nowrap text-right"><button type="button" class="brief-btn underline text-[#0F172A]" data-ref="${esc(r[7])}">Art. 40 brief</button></td>
+        </tr>`).join("");
+      return `<div class="overflow-x-auto mb-3"><table class="w-full text-xs text-left">
+        <thead><tr class="text-[#64748B]"><th class="py-1 pr-3 font-medium">Closed</th><th class="py-1 pr-3 font-medium">Country</th><th class="py-1 pr-3 font-medium">Buyer</th><th class="py-1 pr-3 font-medium">Procedure</th><th class="py-1 pr-3 font-medium text-right">Value</th><th></th></tr></thead>
+        <tbody>${rows}</tbody></table>
+        ${s.open.length > 8 ? `<div class="text-xs text-[#64748B] mt-1">Newest 8 shown; ${s.open.length - 8} more in ${esc(PIPELINE.open_list_source)}</div>` : ""}</div>`;
+    }
+    function pipelineFooter(s) {
+      const leadRows = s.leads.slice(0, 4).map(w => `<li><button type="button" class="underline text-[#0F172A]" onclick="openWatchModal(${WATCHLIST.indexOf(w)})">${esc(w.buyer_name)}</button> · ${esc(w.category_short || w.predicted_category)} · ${esc(fmtWindow(w.expected_window_start, w.expected_window_end))} <span class="text-[#94A3B8]">[${esc(w.playbook_id)}]</span></li>`).join("");
+      return `
+        <div class="flex flex-col md:flex-row md:items-start justify-between gap-3">
+          <div class="text-xs text-[#334155]">${s.leads.length ? `<div class="font-semibold text-[#0F172A] mb-1">${s.leads.length} watchlist lead(s) in scope</div><ul class="space-y-0.5">${leadRows}</ul>` : `<span class="text-[#64748B]">No watchlist leads in this scope.</span>`}
+            <div class="text-[#64748B] mt-1">${s.comps.length} dated past re-runs in these categories (used in each Art. 40 brief).</div></div>
+          <div class="md:text-right">
+            <button id="deploy-profile-btn" type="button" class="bg-[#0F172A] text-white hover:bg-black px-3.5 py-2 rounded-lg text-xs font-medium whitespace-nowrap">Deploy Maritime watchdog for this profile</button>
+            <div class="text-[10px] text-[#94A3B8] mt-1 max-w-xs md:ml-auto">Stores the profile and its own memory on an existing Maritime agent box and runs the first sweep now. Re-sweeps are on demand until Maritime delivers cron prompts to ZeroClaw.</div>
+          </div>
+        </div>`;
+    }
+
+    // Art. 40 brief: neutral market-dialogue questions picked from facts in the TED XML (reason, lots, bids,
+    // framework, procedure). Wording is deliberately non-steering: Art. 40 dialogue must not distort competition.
+    function art40Questions(d) {
+      const q = [];
+      const add = s => { if (!q.includes(s) && q.length < 3) q.push(s); };
+      const r = d.non_award_reason;
+      if (r === "no-rece") add("Which requirement or qualification threshold would you consider revisiting so that more suppliers can bid in the re-run?");
+      if (r === "all-rej") add("Which qualification or format requirements were most often not met, and will the re-run clarify them?");
+      if (r === "one-admis" || d.bids_received === 1) add("Would you consider a longer tender period, or splitting the scope, so that more admissible tenders reach you?");
+      if (r === "ins-fund") add("Is the budget or the scope being revised for the re-run, and is there an indicative value you can share?");
+      if (r === "chan-need") add("How has the need changed, and is a prior information notice planned before the new call?");
+      if (r === "tch-pr-error" || r === "rev-body" || r === "rev-buyer") add("Which parts of the documents will change in the corrected procedure, and when do you expect to publish it?");
+      if (d.lots_without_winner > 1 || d.lots_total > 1) add("Would a different division into lots (by region or product group) suit the market better?");
+      else add("Would you consider dividing the scope into lots so that specialised suppliers can bid?");
+      if (d.framework) add("Would a framework with more than one supplier, or a shorter term with renewal options, fit the re-run?");
+      if (d.contract_nature === "supplies") add("Which standards or interoperability requirements must offered products meet, and would equivalent standards be accepted?");
+      if (d.contract_nature === "services") add("What lead time from award to service start do you need, and how will it be reflected in the timeline?");
+      if (d.contract_nature === "works") add("Is the planned works timeline and site-access schedule feasible for the market, and could phasing be considered?");
+      add("Do you plan a market consultation or a prior information notice before the re-run, and how can suppliers take part?");
+      add("What is the expected timeline for the new procedure (publication, tender period, contract start)?");
+      return q;
+    }
+    function briefFor(ref, d) {
+      const row = (PIPELINE.open_list || []).find(r => r[7] === ref);
+      const w = WATCHLIST.find(x => pubFromUrl(x.signal_url) === ref);
+      const div = String(d.cpv_main || (row && row[3]) || (w && w.predicted_cpv) || "").slice(0, 2);
+      // Same CPV division first, preferring the same country; never silently borrow another category.
+      const comps = (PIPELINE.comparables || []).filter(c => c.div === div && c.fail_ref !== ref);
+      const country = (row && row[1]) || (w && w.country) || "";
+      const comp = comps.find(c => c.country === country) || comps[0] || null;
+      const u = d.buyer_unit || {}, rb = d.review_body || {};
+      const title = (row && row[4]) || (w && (w.signal_short || w.signal_title)) || ref;
+      const lines = [];
+      lines.push(`ART. 40 MARKET-DIALOGUE BRIEF: ${u.name || (row && row[2]) || "Buyer"}, ${title}`);
+      lines.push(`TED ${ref} · ${d.ted_url}`);
+      lines.push("");
+      lines.push("1. WHY IT FAILED (TED eForms BT-142 / BT-144)");
+      lines.push(`- ${d.result_status_label || "No winner"}: ${d.non_award_reason_label || "reason not stated"}`);
+      if (d.bids_received != null) lines.push(`- Tenders received: ${d.bids_received}${d.lots_total > 1 ? ` · lots without winner: ${d.lots_without_winner} of ${d.lots_total}` : ""}`);
+      lines.push(`- Procedure: ${d.procedure_type || "n/a"} · ${d.contract_nature || "n/a"}${d.framework ? " · framework agreement" : ""}${d.estimated_value ? ` · estimated ${fmtMoney(d.estimated_value, d.estimated_currency || "")}` : ""}`);
+      if (d.scope) lines.push(`- Scope (buyer's words): ${d.scope.split(String.fromCharCode(10)).join(" ").slice(0, 280)}`);
+      if (d.supplier_angle) lines.push(`- What it means for a supplier: ${d.supplier_angle}`);
+      lines.push("");
+      lines.push("2. OFFICIAL CONTACT ROUTE (organisation level)");
+      lines.push(`- ${u.name || "Buyer"}${u.department ? `, ${u.department}` : ""}${u.city ? `, ${u.city}` : ""}`);
+      if (u.website) lines.push(`- Website / procurement portal: ${u.website}`);
+      if (u.shared_mailbox) lines.push(`- Shared mailbox: ${u.shared_mailbox}`);
+      if (u.switchboard) lines.push(`- Switchboard: ${u.switchboard}`);
+      if (u.personal_contact_withheld) lines.push("- The named procurement officer is on the TED notice; not copied here.");
+      if (rb.name) lines.push(`- Review body: ${rb.name}`);
+      lines.push("");
+      lines.push("3. NEUTRAL QUESTIONS FOR A MARKET DIALOGUE (Art. 40, Directive 2014/24/EU)");
+      art40Questions(d).forEach((x, i) => lines.push(`${i + 1}) ${x}`));
+      lines.push("- Note: the buyer must share information given to one supplier with all candidates (Art. 41). Ask, don't steer the spec.");
+      lines.push("");
+      lines.push("4. COMPARABLE PAST RE-RUN");
+      if (comp) {
+        lines.push(`- ${comp.buyer} (${comp.country}): "${comp.fail_title}" failed with 0 bids on ${comp.fail_date} (TED ${comp.fail_ref}); the same buyer re-ran it on ${comp.rerun_date} (TED ${comp.rerun_ref}), ${comp.lag_days} days later.`);
+        if (comps.length > 1) {
+          const lags = comps.map(c => c.lag_days).sort((a, b) => a - b);
+          lines.push(`- ${comps.length} dated re-runs in CPV ${div} in the corpus; median ${lags[Math.floor(lags.length / 2)]} days (range ${lags[0]}-${lags[lags.length - 1]}).`);
+        }
+      } else {
+        lines.push(`- No dated 0-bid re-run in CPV ${div || "?"} in the local corpus (46 pairs across 17 categories).`);
+      }
+      lines.push(`- Base rate: 21.6% of no-winner procedures are re-run by the same buyer within 9 months (4.5% for awarded ones); median 2.3 months.`);
+      return { text: lines.join(String.fromCharCode(10)), comps: comps.length, comp };
+    }
+
+    async function openBrief(ref) {
+      document.getElementById("modal-meta").textContent = `Art. 40 brief · TED ${ref}`;
+      document.getElementById("modal-title").textContent = "Market-dialogue brief";
+      const body = document.getElementById("modal-body");
+      body.innerHTML = `<p class="text-xs text-[#64748B]">Reading TED ${esc(ref)}…</p>`;
+      modal.classList.remove("hidden"); modal.classList.add("flex");
+      let d = NOTICE_DETAILS[ref];
+      if (!d || !("procedure_type" in d)) {
+        try {
+          const r = await fetch(`/api/notice?ref=${encodeURIComponent(ref)}`);
+          const j = await r.json();
+          if (j.ok) d = j.details;
+        } catch (e) { /* offline + not cached: fall through */ }
+      }
+      if (!d) {
+        body.innerHTML = `<p class="text-sm">This notice is not in the offline cache and the local server is not reachable. ${link(`https://ted.europa.eu/en/notice/-/detail/${ref}`, "Open it on TED")}.</p>`;
+        return;
+      }
+      const b = briefFor(ref, d);
+      body.innerHTML = `
+        <pre id="brief-text" class="bg-[#F8FAFC] border border-slate-200 rounded-xl p-4 text-xs text-[#334155] whitespace-pre-wrap leading-relaxed">${esc(b.text)}</pre>
+        <div class="flex flex-wrap items-center gap-3">
+          <button id="brief-copy" type="button" class="bg-[#0F172A] text-white hover:bg-black px-3.5 py-2 rounded-lg text-xs font-medium">Copy brief</button>
+          ${link(d.ted_url, "Open the TED notice")}
+          <span id="brief-copied" class="text-xs text-emerald-700"></span>
+        </div>
+        <p class="text-[10px] text-[#94A3B8] mb-0">Every fact comes from the public TED eForms XML or the dated corpus; the questions are chosen by explicit rules from those facts. Organisation-level contacts only.</p>`;
+      document.getElementById("brief-copy").addEventListener("click", async () => {
+        const out = document.getElementById("brief-copied");
+        try { await navigator.clipboard.writeText(b.text); out.textContent = "Copied."; }
+        catch (e) {
+          const range = document.createRange(); range.selectNodeContents(document.getElementById("brief-text"));
+          const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
+          out.textContent = "Selected; press Ctrl+C.";
+        }
+      });
+    }
+    window.openBrief = openBrief;
+
+    async function deployProfile() {
+      const out = document.getElementById("deploy-profile-out");
+      out.classList.remove("hidden");
+      if (!currentProfile) { out.textContent = "Type what you sell first."; return; }
+      out.textContent = "Writing the profile to a Maritime agent box and running its first TED sweep…";
+      try {
+        const r = await fetch("/api/maritime/action", {method: "POST", headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({action: "deploy_profile", profile: currentProfile})});
+        const d = await r.json();
+        if (!d.ok) { out.textContent = d.reply || "Deploy failed."; return; }
+        out.textContent = `${d.reply}\n\n${(d.memory && d.memory.latest_briefing) || ""}`;
+      } catch (e) { out.textContent = `Deploy needs the local server (uv run python radar.py serve): ${e.message}`; }
+    }
 
     // Organisation-level "why it failed + who to contact" block from the public TED eForms XML.
     // Named officers are never stored; a sales team opens the TED notice for the full contact point.
@@ -351,7 +596,9 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             ${!compact && rb.name ? `<div class="pt-1"><span class="text-[#64748B]">Review body:</span> ${esc(rb.name)}${rb.shared_mailbox ? ` · ${esc(rb.shared_mailbox)}` : ""}</div>` : ""}
           </div></div>` : "";
       if (!reason && !unit) return "";
-      return `<div class="${compact ? "" : "pt-4 border-t border-slate-200 "}grid grid-cols-1 ${reason && unit ? "md:grid-cols-2" : ""} gap-4 text-sm">${reason}${unit}</div>
+      const briefBtn = d.result_status === "clos-nw" || d.result_status === "open-nw" || d.non_award_reason
+        ? `<button type="button" onclick="openBrief('${esc(pub)}')" class="mt-3 bg-[#0F172A] text-white hover:bg-black px-3 py-1.5 rounded-lg text-xs font-medium">Generate Art. 40 brief</button>` : "";
+      return `<div class="${compact ? "" : "pt-4 border-t border-slate-200 "}grid grid-cols-1 ${reason && unit ? "md:grid-cols-2" : ""} gap-4 text-sm">${reason}${unit}</div>${briefBtn}
         <p class="text-[10px] text-[#94A3B8] mt-2 mb-0">Parsed from the public TED eForms XML of ${esc(pub)} on ${esc(d.fetched_at)}. Use the official contact route; do not use it for marketing campaigns.</p>`;
     }
     document.getElementById("corpus-note").textContent = `Current structured-event corpus: ${SUMMARY.corpus.ted_notices.toLocaleString()} TED notices across ${SUMMARY.corpus.countries} countries and ${SUMMARY.corpus.distinct_buyers.toLocaleString()} buyers. Extracted tender-document text is not included in this build.`;
@@ -1078,6 +1325,15 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       });
     });
 
+    // "What do you sell?" wiring: re-filter on every keystroke (all data is in the page, so it is instant).
+    const sellInput = document.getElementById("sell-input");
+    sellInput.addEventListener("input", () => renderPipeline(sellInput.value));
+    document.getElementById("sell-form").addEventListener("submit", e => { e.preventDefault(); renderPipeline(sellInput.value); });
+    document.getElementById("sell-clear").addEventListener("click", () => { sellInput.value = ""; renderPipeline(""); sellInput.focus(); });
+    document.querySelectorAll(".sell-preset").forEach(b => b.addEventListener("click", () => {
+      sellInput.value = b.textContent.trim(); renderPipeline(sellInput.value);
+    }));
+
     renderScorecardStory();
     renderLiveStory();
     renderLiveLists();
@@ -1123,6 +1379,17 @@ def _load_optional_json(path: Path, key: Optional[str] = None, default: Any = No
     return data.get(key, default) if key else data
 
 
+def _lead_notice_details(watchlist: List[Dict[str, Any]], scorecard: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+    """Embed only the notices behind the page's own leads (~22). Briefs for the 1,208 open procedures are served
+    from the same cache by /api/notice, which also works with `serve --offline`; this keeps the page small."""
+    from src.notice_details import lead_pub_numbers
+
+    allowed = _load_optional_json(OUT_DIR / "notice_details.json", "notices", {}) or {}
+    story_ref = str(((scorecard or {}).get("story") or {}).get("signal_ref") or "")
+    refs = lead_pub_numbers(watchlist, [story_ref] if story_ref else [])
+    return {r: allowed[r] for r in refs if r in allowed}
+
+
 def build_viewer_html() -> Path:
     summary = (OUT_DIR / "metrics_summary.json").read_text(encoding="utf-8")
     rules = (OUT_DIR / "rules.json").read_text(encoding="utf-8")
@@ -1139,8 +1406,9 @@ def build_viewer_html() -> Path:
         .replace("__WATCHLIST_JSON__", watchlist)
         .replace("__SCORECARD_JSON__", _safe_json(scorecard))
         .replace("__LIVE_ROWS_JSON__", _safe_json(live_rows))
-        .replace("__NOTICE_DETAILS_JSON__", _safe_json(_load_optional_json(OUT_DIR / "notice_details.json", "notices", {})))
+        .replace("__NOTICE_DETAILS_JSON__", _safe_json(_lead_notice_details(json.loads(watchlist), scorecard)))
         .replace("__MARITIME_MEMORY_JSON__", _safe_json(_load_optional_json(OUT_DIR / "maritime_memory.json")))
+        .replace("__PIPELINE_JSON__", _safe_json(pipeline_payload()))
     )
     out_file = VIEWER_DIR / "index.html"
     out_file.write_text(html, encoding="utf-8")

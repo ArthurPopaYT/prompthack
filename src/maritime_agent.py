@@ -227,6 +227,61 @@ def snapshot_memory() -> Dict[str, Any]:
     return snap
 
 
+PERSONA_CPVS: Dict[str, List[str]] = {
+    "watchdog-nordic-cloud": ["72", "48", "30", "32", "64"],
+    "watchdog-medtech-lab": ["33", "38", "24", "85"],
+    "watchdog-infra-energy": ["45", "71", "09", "31", "50", "51", "34", "60", "63", "90"],
+}
+
+
+def _host_agent_for(cpvs: List[str]) -> str:
+    """Pick the existing agent box whose supplier persona overlaps the profile's CPV divisions most."""
+    return max(PERSONA_CPVS, key=lambda n: (len(set(cpvs) & set(PERSONA_CPVS[n])), n == "watchdog-nordic-cloud"))
+
+
+def deploy_profile_watchdog(profile: Dict[str, Any]) -> Dict[str, Any]:
+    """Give a typed supplier profile its own persistent watchdog memory on an existing Maritime agent box.
+
+    No new (billed) agent is created: the profile gets /data/profiles/<slug>/ on the best-matching box, and the
+    v2 runner sweeps TED for it right away with WATCHDOG_DATA_DIR pointing there (seen set, runs.jsonl, briefings).
+    """
+    import base64
+    import re
+
+    desc = str(profile.get("description") or "").strip()[:200]
+    cpvs = [c for c in (profile.get("cpvs") or []) if re.fullmatch(r"\d{2}", str(c))][:12]
+    countries = [c for c in (profile.get("countries") or []) if re.fullmatch(r"[A-Z]{3}", str(c))][:10]
+    if not cpvs:
+        return {"ok": False, "mode": "local_preview", "reply": "No CPV divisions matched; type what you sell first."}
+    slug = (re.sub(r"[^a-z0-9]+", "-", desc.lower()).strip("-")[:40] or "profile") + "-" + "".join(cpvs)[:12]
+    spec = {"name": f"profile-{slug}", "label": desc or "Custom supplier profile", "cpvs": cpvs,
+            "countries": countries or ["FIN", "SWE", "NOR", "DNK"], "created_from": "viewer supplier matcher"}
+    host = _host_agent_for(cpvs)
+    try:
+        client = _client(timeout=90)
+        aid = _resolve_agent_id(client, host)
+        if not aid:
+            raise RuntimeError(f"agent {host} not found")
+        b64 = base64.b64encode(json.dumps(spec, ensure_ascii=False).encode("utf-8")).decode("ascii")
+        pdir = f"/data/profiles/{slug}"
+        cmd = (f"mkdir -p {pdir} && printf '%s' '{b64}' | base64 -d > {pdir}/profile.json && "
+               f"WATCHDOG_DATA_DIR={pdir} python3 /data/agent_runner.py --sweep --trigger deploy && "
+               f"WATCHDOG_DATA_DIR={pdir} python3 /data/agent_runner.py --memory")
+        ex = client.agents.exec(aid, cmd, timeout=80)
+        lines = [ln for ln in str(ex.get("stdout") or "").splitlines() if ln.strip().startswith("{")]
+        if len(lines) < 2:
+            raise RuntimeError(f"sweep failed (exit {ex.get('exitCode')}): {str(ex.get('stderr') or '')[:200]}")
+        sweep, mem = json.loads(lines[-2]), json.loads(lines[-1])
+        return {"ok": True, "mode": "maritime_cloud", "agent_name": host, "profile_dir": pdir, "profile": spec,
+                "sweep": sweep, "memory": mem,
+                "reply": (f"Profile stored on Maritime agent box {host} at {pdir}. First sweep: {sweep['ted_checked']} TED "
+                          f"notices checked, {sweep['matched_count']} match, {sweep['total_tracked_on_disk']} remembered. "
+                          "Re-sweeps run on demand until Maritime delivers cron prompts to ZeroClaw.")}
+    except Exception as exc:
+        return {"ok": False, "mode": "local_preview", "agent_name": host, "profile": spec,
+                "reply": f"Maritime deploy unavailable ({exc}). Profile not deployed."}
+
+
 def load_memory_snapshot() -> Optional[Dict[str, Any]]:
     if not MEMORY_SNAPSHOT_PATH.exists():
         return None

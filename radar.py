@@ -31,9 +31,11 @@ from src.build_viewer import build_viewer_html
 from src.engine import build_supplier_playbook, clean_display_title, run_engine
 from src.entities import cpv_label, cpv_short_label, strip_accents
 from src.ingest import fetch_ted_query
-from src.notice_details import enrich_notices, lead_pub_numbers, load_details
+from src.notice_details import enrich_notices, get_notice_details, lead_pub_numbers, load_details
+from src.pipeline import load_open_list
 from src.maritime_agent import (
     chat_watchdog,
+    deploy_profile_watchdog,
     deploy_watchdog,
     get_watchdog_status,
     memory_watchdog,
@@ -325,10 +327,13 @@ def cmd_warm_cache(buyers: List[str]) -> None:
                       + (f" [yellow]({res['fallback_reason']})[/yellow]" if res.get("fallback_reason") else ""))
 
 
-def cmd_enrich_contacts(refresh: bool = False) -> None:
-    """Parse failure reason + organisation-level buyer contact from TED XML for every TED lead (cached for offline)."""
+def cmd_enrich_contacts(refresh: bool = False, include_open: bool = False) -> None:
+    """Parse failure reason + organisation-level buyer contact from TED XML for every TED lead (cached for offline).
+
+    include_open also caches every open no-winner procedure, so Art. 40 briefs work offline for all of them.
+    """
     watchlist = json.loads((OUT_DIR / "watchlist_live.json").read_text(encoding="utf-8"))
-    extra: List[str] = []
+    extra: List[str] = [row[7] for row in load_open_list()] if include_open else []
     sc_path = OUT_DIR / "scorecard.json"
     if sc_path.exists():
         story = json.loads(sc_path.read_text(encoding="utf-8")).get("story") or {}
@@ -480,6 +485,22 @@ class DemoHandler(BaseHTTPRequestHandler):
             self.wfile.write(payload)
             return
 
+        if parsed.path == "/api/notice":
+            # Organisation-level notice details for the Art. 40 brief: cache first, live TED fetch on a miss
+            # (skipped in --offline mode). Named contact persons are never stored or returned.
+            qs = urllib.parse.parse_qs(parsed.query)
+            ref = (qs.get("ref") or [""])[0].strip()
+            details = get_notice_details(ref, allow_fetch=not OFFLINE_MODE)
+            body = {"ok": bool(details), "ref": ref, "details": details,
+                    "error": "" if details else ("offline and not cached" if OFFLINE_MODE else "notice not found on TED")}
+            payload = json.dumps(body, ensure_ascii=False).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(payload)
+            return
+
         if parsed.path == "/api/maritime/status":
             payload = json.dumps(get_watchdog_status(), ensure_ascii=False).encode("utf-8")
             self.send_response(200)
@@ -526,6 +547,8 @@ class DemoHandler(BaseHTTPRequestHandler):
             res = deploy_watchdog(str(body.get("country") or "ALL"), str(body.get("rule") or "ALL"))
         elif action == "memory":
             res = memory_watchdog(agent_name)
+        elif action == "deploy_profile":
+            res = deploy_profile_watchdog(body.get("profile") or {})
         elif action == "sweep":
             res = sweep_watchdog(agent_name)
         elif action == "chat":
@@ -569,6 +592,7 @@ def main() -> None:
     p_serve.add_argument("--offline", action="store_true", help="Answer /api/scan from outputs/scan_cache only (no TED calls)")
     p_enr = sub.add_parser("enrich-contacts", help="Parse failure reason + buyer contact unit from TED XML for every TED lead")
     p_enr.add_argument("--refresh", action="store_true", help="Re-fetch notices already in outputs/notice_details.json")
+    p_enr.add_argument("--open-list", action="store_true", help="Also cache all open no-winner procedures (for offline Art. 40 briefs)")
     p_warm = sub.add_parser("warm-cache", help="Save live scans for the demo buyers to outputs/scan_cache")
     p_warm.add_argument("buyers", nargs="*", help="Buyer queries (default: the viewer's preset buyers)")
     p_mar = sub.add_parser("maritime", help="Inspect, sweep, or chat with the 24/7 Maritime watchdog agents")
@@ -592,7 +616,7 @@ def main() -> None:
     elif args.cmd == "serve":
         cmd_serve(args.port, offline=args.offline)
     elif args.cmd == "enrich-contacts":
-        cmd_enrich_contacts(refresh=args.refresh)
+        cmd_enrich_contacts(refresh=args.refresh, include_open=args.open_list)
     elif args.cmd == "warm-cache":
         cmd_warm_cache(args.buyers or DEMO_BUYERS)
     elif args.cmd == "maritime":

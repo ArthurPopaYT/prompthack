@@ -6,6 +6,21 @@ SignalBefore detects European public procurement windows early using explicit, t
 
 **Why it failed + who to contact.** For every TED-sourced lead (21 of 35), `radar.py enrich-contacts` reads the public TED eForms XML and shows the result status (BT-142) and the official non-award reason (BT-144, e.g. *"Only one admissible tender was received"*), the bid count, a supplier angle for the re-run, and the buyer's **organisation-level** contact: unit/department, city, switchboard, website, a shared mailbox when one is published (`registrator@`, `hankinnat@`, `upphandling…@`), and the review body. Named procurement officers and personal `first.last@` addresses are **never stored**; they stay behind the "Open TED notice" link. This follows Viran's dataset terms on officer contact details. The cache is `outputs/notice_details.json`, so the demo works offline; `scripts/verify_contacts.py` checks the no-personal-data rule.
 
+**"What does your company sell?"** The bar at the top of the page maps a plain description to CPV divisions and countries using an explicit term list (`src/pipeline.py`; every chip shows the word that matched). It filters the 1,208 open no-winner procedures and the 35 watchlist leads to that scope as you type, and shows:
+- the count
+- the expected number of re-runs at the historical 21.6% rate
+- the disclosed value per currency, as published and not converted
+
+**Deploy Maritime watchdog for this profile** stores the profile on the best-matching existing agent box. It goes in `/data/profiles/<slug>/` with its own seen-set, run log and briefings, and runs the first TED sweep immediately. No new billed agent is created.
+
+**Art. 40 brief.** Every no-winner notice, on lead cards or in the matcher results, has a **Generate Art. 40 brief** button. The copyable one-page brief has four parts:
+1. Why it failed (TED BT-142/BT-144, bids, lots, procedure, the buyer's own scope text)
+2. The organisation-level contact route and review body
+3. Three neutral market-dialogue questions, chosen by explicit rules from those facts, with the Art. 41 equal-treatment note
+4. A dated comparable: the same buyer re-running a 0-bid procedure in the same CPV division, preferring the same country. 46 such pairs exist in the corpus, giving 65% of open procedures a same-category comparable; the brief says so when none exists
+
+All 1,208 open procedures are cached (`radar.py enrich-contacts --open-list`, about 10 minutes), so briefs work with `serve --offline`. Run `scripts/verify_pipeline.py` to check the data.
+
 The corpus does not yet include Viran's gated starter dataset ([`viran-ai/win-before-the-tender-drops`](https://huggingface.co/datasets/viran-ai/win-before-the-tender-drops): 12,850 procedures, extracted text for 5,877 of them). Use it only after accepting its terms on Hugging Face. Treat every open lead as something to investigate, not as a certain future tender.
 
 ## Quick Start & Live Demo Commands
