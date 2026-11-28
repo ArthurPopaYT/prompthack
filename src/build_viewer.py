@@ -1456,14 +1456,34 @@ def _safe_json(obj: Any) -> str:
 
 
 def viewer_input_paths() -> List[Path]:
-    """Files whose content is rendered into the offline viewer or its data-driven sections."""
-    paths = [Path(__file__), Path(__file__).with_name("pipeline.py"), TAILWIND_CSS_PATH,
-             ROOT_DIR / "data" / "ted_notices.parquet"]
-    for folder, pattern in ((OUT_DIR, "*.json"), (OUT_DIR, "*.csv"),
-                            (ROOT_DIR / "analysis" / "results", "*.csv")):
-        if folder.is_dir():
-            paths.extend(folder.glob(pattern))
-    return sorted({path.resolve() for path in paths if path.is_file()}, key=lambda p: p.as_posix().lower())
+    """Tracked files whose content is embedded into viewer/index.html (excludes gitignored runtime caches)."""
+    paths: List[Path] = [
+        Path(__file__),
+        Path(__file__).with_name("pipeline.py"),
+        Path(__file__).with_name("notice_details.py"),
+        TAILWIND_CSS_PATH,
+        ROOT_DIR / "data" / "ted_notices.parquet",
+        OUT_DIR / "metrics_summary.json",
+        OUT_DIR / "rules.json",
+        OUT_DIR / "backtest_cases.json",
+        OUT_DIR / "watchlist_live.json",
+        SCORECARD_PATH,
+        OUT_DIR / "notice_details.json",
+        OUT_DIR / "maritime_memory.json",
+        ROOT_DIR / "analysis" / "results" / "cancel_radar_now.csv",
+    ]
+    if SCORECARD_PATH.is_file():
+        try:
+            sc = json.loads(SCORECARD_PATH.read_text(encoding="utf-8"))
+            for lst in sc.get("live_lists", []):
+                if lst.get("path"):
+                    paths.append(ROOT_DIR / str(lst["path"]))
+        except (OSError, json.JSONDecodeError):
+            pass
+    return sorted(
+        {path.resolve() for path in paths if path.is_file()},
+        key=lambda p: p.relative_to(ROOT_DIR).as_posix().lower(),
+    )
 
 
 def viewer_input_fingerprint() -> str:

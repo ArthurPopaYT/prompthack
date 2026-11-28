@@ -22,7 +22,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import radar  # noqa: E402
 import validate_scorecard  # noqa: E402
-from src.build_viewer import _safe_json, viewer_is_current  # noqa: E402
+from src.build_viewer import _safe_json, viewer_input_paths, viewer_is_current  # noqa: E402
 from vm import agent_runner  # noqa: E402
 
 OUT = ROOT / "outputs"
@@ -72,6 +72,8 @@ def validate_local_artifacts() -> tuple[dict, list, list, list]:
 
     errors = validate_scorecard.validate(scorecard, rules)
     assert not errors, "scorecard validation failed: " + "; ".join(errors)
+    input_names = {p.name for p in viewer_input_paths()}
+    assert input_names.isdisjoint({"live_scan_cache.json", "maritime_demo_alert.json"}), "runtime cache leaked into viewer fingerprint"
     assert viewer_is_current(VIEWER), "viewer/index.html is stale relative to its source/data hashes"
     html = VIEWER.read_text(encoding="utf-8").lower()
     assert "cdn.tailwindcss.com" not in html, "viewer has an external Tailwind CDN reference"
