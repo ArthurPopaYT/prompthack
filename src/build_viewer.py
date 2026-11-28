@@ -7,9 +7,12 @@ Follows clean-ui-design strictly:
 """
 from __future__ import annotations
 
+import hashlib
 import json
+import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
+from datetime import datetime, timezone
 
 import pandas as pd
 
@@ -35,6 +38,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="signalbefore-build-input-sha256" content="__BUILD_FINGERPRINT__" />
   <title>SignalBefore — Pre-Tender Intelligence</title>
   <style>__TAILWIND_CSS__</style>
   <style>
@@ -86,35 +90,37 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 
   <main class="max-w-5xl mx-auto px-6 py-8">
     <!-- Compact, corpus-scoped introduction -->
-    <section class="mb-8">
+    <section class="mb-4">
       <div class="flex items-center gap-2 mb-1">
         <h1 class="text-2xl font-bold tracking-tight text-[#0F172A]">Spot public purchases before the tender drops.</h1>
         <span id="draft-badge" class="hidden text-xs font-medium text-amber-700 bg-amber-50 border border-amber-200 rounded-md px-2 py-0.5 whitespace-nowrap">Draft numbers</span>
       </div>
-      <p id="hero-sub" class="text-sm text-[#64748B] mb-5">Start with one dated public signal, inspect the notice, then compare the rule against both hits and misses.</p>
-      <!-- "What does your company sell?" -> addressable pipeline, matched in the browser from explicit term lists -->
-      <div class="border-2 border-[#0F172A] rounded-2xl p-4 mb-4 bg-white">
-        <form id="sell-form" class="flex flex-col md:flex-row gap-2.5">
-          <label for="sell-input" class="text-sm font-semibold text-[#0F172A] md:self-center whitespace-nowrap">What does your company sell?</label>
-          <input id="sell-input" type="text" autocomplete="off" placeholder="e.g. hospital imaging &amp; lab equipment in the Nordics" class="flex-1 bg-white border border-slate-300 rounded-lg px-3.5 py-2 text-sm text-[#0F172A] focus:outline-none focus:border-[#0F172A]" />
+      <p id="hero-sub" class="text-sm text-[#64748B] mb-1">Start with one dated public signal, inspect the notice, then compare the rule against both hits and misses.</p>
+      <p id="snapshot-meta" class="text-xs text-[#64748B] mb-0"></p>
+    </section>
+
+    <!-- TAB 1: LIVE STORY (DEFAULT) -->
+    <section id="panel-story" class="tab-panel space-y-6">
+      <div id="story-card" class="border border-slate-200 rounded-2xl p-6 bg-white"></div>
+      <!-- Compact supplier matcher follows the opening story so the IVF proof stays first on stage. -->
+      <div class="border-2 border-[#0F172A] rounded-2xl p-3 bg-white">
+        <form id="sell-form" class="flex flex-col md:flex-row gap-2 items-start md:items-center">
+          <label for="sell-input" class="text-sm font-semibold text-[#0F172A] whitespace-nowrap">What does your company sell?</label>
+          <input id="sell-input" type="text" autocomplete="off" placeholder="e.g. hospital imaging &amp; lab equipment in the Nordics" class="flex-1 w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-sm text-[#0F172A] focus:outline-none focus:border-[#0F172A]" />
           <button id="sell-clear" type="button" class="hidden text-xs text-[#64748B] underline hover:text-[#0F172A] px-2">Clear</button>
         </form>
-        <div class="flex flex-wrap gap-3 text-xs text-[#64748B] mt-2">
+        <div class="flex flex-wrap gap-x-3 gap-y-1 text-xs text-[#64748B] mt-1.5">
           <span>Try:</span>
           <button type="button" class="sell-preset underline hover:text-[#0F172A]">hospital imaging &amp; lab equipment in the Nordics</button>
           <button type="button" class="sell-preset underline hover:text-[#0F172A]">cloud security consulting in Finland</button>
           <button type="button" class="sell-preset underline hover:text-[#0F172A]">construction and engineering design in Sweden</button>
           <button type="button" class="sell-preset underline hover:text-[#0F172A]">cleaning and waste services in Denmark</button>
         </div>
-        <div id="sell-results" class="hidden mt-4"></div>
+        <div id="sell-results" class="hidden mt-3"></div>
       </div>
       <div id="stat-grid" class="grid grid-cols-2 md:grid-cols-4 gap-3"></div>
-      <p id="corpus-note" class="text-xs text-[#64748B] mt-3"></p>
-    </section>
-
-    <!-- TAB 1: LIVE STORY (DEFAULT) -->
-    <section id="panel-story" class="tab-panel space-y-6">
-      <div id="story-card" class="border border-slate-200 rounded-2xl p-6 bg-white"></div>
+      <p id="signal-count-note" class="text-xs text-[#64748B] -mt-4 mb-0"></p>
+      <p id="corpus-note" class="text-xs text-[#64748B] -mt-4"></p>
       <article class="border border-slate-200 rounded-2xl overflow-hidden bg-white">
         <div class="px-6 py-5 bg-[#F8FAFC] border-b border-slate-200">
           <div class="flex items-center gap-2 mb-2"><span class="text-[10px] uppercase tracking-wider font-semibold text-emerald-800 bg-emerald-100 rounded-full px-2 py-1">2 · Second example · engine numbers</span><span id="story-rule-label" class="text-xs text-[#64748B]"></span></div>
@@ -339,6 +345,11 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     const NOTICE_DETAILS = __NOTICE_DETAILS_JSON__;
     const MARITIME_MEMORY = __MARITIME_MEMORY_JSON__;
     const PIPELINE = __PIPELINE_JSON__;
+    const BUILD_META = __BUILD_META_JSON__;
+
+    document.getElementById("snapshot-meta").textContent =
+      `Saved demo snapshot · evidence as of ${BUILD_META.snapshot_as_of}; viewer built ${BUILD_META.built_at} UTC.`;
+    document.getElementById("signal-count-note").textContent = (SCORECARD && SCORECARD.signal_counting && SCORECARD.signal_counting.explanation) || "";
 
     // "What does your company sell?" matcher. Explicit term lists from src/pipeline.py; no model, no server call.
     // Written without backslash escapes because this template is a normal Python string.
@@ -363,7 +374,9 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       for (const [term, isos] of Object.entries(PIPELINE.countries || {})) {
         if (termHit(text, term)) isos.forEach(c => (countries[c] = countries[c] || []).push(term));
       }
-      return { cpvs, countries };
+      const hasLocationQualifier = /\\b(in|within|across)\\s+[a-z]/.test(text);
+      const outsideRegion = /\\b(europe|european|eu)\\b/.test(text);
+      return { cpvs, countries, hasLocationQualifier, outsideRegion };
     }
     function fmtMoney(v, cur) {
       if (v >= 1e9) return `${cur} ${(v / 1e9).toFixed(1)}bn`;
@@ -375,14 +388,27 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     function pipelineScope(desc) {
       const m = matchProfile(desc);
       const divs = Object.keys(m.cpvs), isos = Object.keys(m.countries);
-      const inScope = (div, c) => divs.includes(div) && (!isos.length || isos.includes(c));
+      const nordics = PIPELINE.nordic_open_list_countries || ["FIN", "SWE", "DNK", "NOR"];
+      const outside = m.outsideRegion || isos.some(c => !nordics.includes(c));
+      const unknownLocation = !isos.length && m.hasLocationQualifier;
+      const locationState = outside ? "outside" : unknownLocation ? "unknown" : isos.length ? "matched" : "unspecified";
+      const effectiveCountries = locationState === "unspecified" ? nordics : locationState === "matched" ? isos : [];
+      const inScope = (div, c) => divs.includes(div) && effectiveCountries.includes(c);
       const open = (PIPELINE.open_list || []).filter(r => inScope(r[3], r[1]));
       const leads = WATCHLIST.filter(w => inScope(String(w.predicted_cpv || "").slice(0, 2), w.country));
       const totals = {};
       open.forEach(r => { if (r[5] != null && r[6]) totals[r[6]] = (totals[r[6]] || 0) + r[5]; });
-      return { m, divs, isos, open, leads, totals,
+      const scopeMessage = locationState === "outside"
+        ? "Location outside Nordic open-list corpus (FIN/SWE/DNK/NOR). Change the location before reviewing these leads."
+        : locationState === "unknown"
+          ? "Location not recognized. The open-list corpus covers FIN/SWE/DNK/NOR only; change the location before reviewing these leads."
+          : locationState === "unspecified"
+            ? "No location specified. Results are limited to the Nordic open-list corpus (FIN/SWE/DNK/NOR)."
+            : `Matched location ${isos.join(", ")}. Open-list data covers only the Nordic corpus (FIN/SWE/DNK/NOR).`;
+      return { m, divs, isos, effectiveCountries, locationState, scopeMessage, open, leads, totals,
                withValue: open.filter(r => r[5] != null && r[6]).length,
-               comps: (PIPELINE.comparables || []).filter(c => divs.includes(c.div)) };
+               comps: (PIPELINE.comparables || []).filter(c => divs.includes(c.div)),
+               canDeploy: divs.length > 0 && effectiveCountries.length > 0 };
     }
     function renderPipeline(desc) {
       const box = document.getElementById("sell-results");
@@ -392,27 +418,34 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       const s = pipelineScope(desc);
       if (!s.divs.length) {
         currentProfile = null;
-        box.innerHTML = `<p class="text-xs text-[#64748B] mb-0">No product or service words recognised yet. Try words like imaging, laboratory, cloud, construction, cleaning, insurance, catering.</p>`;
+        box.innerHTML = `<p class="text-xs text-[#64748B] mb-1">No product or service words recognised yet. Try words like imaging, laboratory, cloud, construction, cleaning, insurance, catering.</p>${s.locationState === "outside" || s.locationState === "unknown" ? `<p class="text-xs font-medium text-rose-800 mb-0">${esc(s.scopeMessage)}</p>` : ""}`;
         return;
       }
-      currentProfile = { description: desc.trim(), cpvs: s.divs, countries: s.isos };
+      currentProfile = { description: desc.trim(), cpvs: s.divs, countries: s.effectiveCountries, scope_confirmed: false };
       const label = d => (PIPELINE.cpv_labels || {})[d] || ("CPV " + d);
       const chips = s.divs.map(d => `<span class="text-xs border border-slate-300 rounded-full px-2.5 py-0.5 text-[#0F172A]">CPV ${esc(d)} ${esc(label(d))} <span class="text-[#94A3B8]">← ${esc(s.m.cpvs[d].join(", "))}</span></span>`).join("")
-        + (s.isos.length ? s.isos.map(c => `<span class="text-xs bg-[#0F172A] text-white rounded-full px-2.5 py-0.5">${esc(c)}</span>`).join("")
-                         : `<span class="text-xs text-[#64748B]">all countries</span>`);
+        + s.effectiveCountries.map(c => `<span class="text-xs bg-[#0F172A] text-white rounded-full px-2.5 py-0.5">${esc(c)}</span>`).join("");
       const money = Object.entries(s.totals).sort((a, b) => b[1] - a[1]).map(([c, v]) => esc(fmtMoney(v, c))).join(" · ") || "–";
       box.innerHTML = `
         <div class="flex flex-wrap items-center gap-1.5 mb-3"><span class="text-xs text-[#64748B] mr-1">Matched:</span>${chips}</div>
+        <p class="text-xs ${s.locationState === "outside" || s.locationState === "unknown" ? "font-semibold text-rose-800" : "text-[#64748B]"} mb-3">${esc(s.scopeMessage)}</p>
         <div class="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
           <div class="bg-[#0F172A] text-white rounded-xl px-4 py-3"><div class="text-2xl font-bold">${s.open.length.toLocaleString()}</div><div class="text-xs text-slate-300">open no-winner procedures for you</div></div>
-          <div class="bg-[#F8FAFC] border border-slate-200 rounded-xl px-4 py-3"><div class="text-2xl font-bold text-[#0F172A]">~${Math.round(s.open.length * 0.216)}</div><div class="text-xs text-[#64748B]">expected back within 9 months (historical 21.6%)</div></div>
+          <div class="bg-[#F8FAFC] border border-slate-200 rounded-xl px-4 py-3"><div class="text-2xl font-bold text-[#0F172A]">~${Math.round(s.open.length * 0.216)}</div><div class="text-xs text-[#64748B]">pooled Nordic benchmark: 21.6% re-run within 9 months; not calibrated per segment</div></div>
           <div class="bg-[#F8FAFC] border border-slate-200 rounded-xl px-4 py-3 md:col-span-2"><div class="text-sm font-bold text-[#0F172A]">${money}</div><div class="text-xs text-[#64748B]">disclosed value, ${s.withValue} of ${s.open.length} procedures, in each notice's own currency (not converted)</div></div>
         </div>
-        ${pipelineTable(s)}
-        ${pipelineFooter(s)}
+        ${s.canDeploy ? pipelineTable(s) + pipelineFooter(s) : `<p class="text-xs text-rose-800 mb-0">${esc(s.scopeMessage)} No Nordic leads or Maritime deployment are shown for this location.</p>`}
         <div id="deploy-profile-out" class="hidden mt-3 bg-[#F8FAFC] border border-slate-200 rounded-xl p-3 text-xs text-[#334155] whitespace-pre-line"></div>`;
       box.querySelectorAll(".brief-btn").forEach(b => b.addEventListener("click", () => openBrief(b.dataset.ref)));
-      document.getElementById("deploy-profile-btn").addEventListener("click", deployProfile);
+      const confirmScope = box.querySelector("#confirm-nordic-scope");
+      const deployBtn = box.querySelector("#deploy-profile-btn");
+      if (confirmScope && deployBtn) {
+        confirmScope.addEventListener("change", () => {
+          if (currentProfile) currentProfile.scope_confirmed = confirmScope.checked;
+          deployBtn.disabled = !confirmScope.checked;
+        });
+        deployBtn.addEventListener("click", deployProfile);
+      }
     }
 
     function pipelineTable(s) {
@@ -438,7 +471,8 @@ HTML_TEMPLATE = """<!DOCTYPE html>
           <div class="text-xs text-[#334155]">${s.leads.length ? `<div class="font-semibold text-[#0F172A] mb-1">${s.leads.length} watchlist lead(s) in scope</div><ul class="space-y-0.5">${leadRows}</ul>` : `<span class="text-[#64748B]">No watchlist leads in this scope.</span>`}
             <div class="text-[#64748B] mt-1">${s.comps.length} dated past re-runs in these categories (used in each Art. 40 brief).</div></div>
           <div class="md:text-right">
-            <button id="deploy-profile-btn" type="button" class="bg-[#0F172A] text-white hover:bg-black px-3.5 py-2 rounded-lg text-xs font-medium whitespace-nowrap">Deploy Maritime watchdog for this profile</button>
+            <label class="flex md:justify-end items-start gap-2 text-[10px] text-[#64748B] mb-2"><input id="confirm-nordic-scope" type="checkbox" class="mt-0.5" /> I confirm this is a Nordic-only profile (${esc(s.effectiveCountries.join(", "))}).</label>
+            <button id="deploy-profile-btn" type="button" disabled class="bg-[#0F172A] text-white disabled:opacity-40 disabled:cursor-not-allowed hover:bg-black px-3.5 py-2 rounded-lg text-xs font-medium whitespace-nowrap">Deploy Maritime watchdog for this profile</button>
             <div class="text-[10px] text-[#94A3B8] mt-1 max-w-xs md:ml-auto">Stores the profile and its own memory on an existing Maritime agent box and runs the first sweep now. Re-sweeps are on demand until Maritime delivers cron prompts to ZeroClaw.</div>
           </div>
         </div>`;
@@ -509,8 +543,24 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       } else {
         lines.push(`- No dated 0-bid re-run in CPV ${div || "?"} in the local corpus (46 pairs across 17 categories).`);
       }
-      lines.push(`- Base rate: 21.6% of no-winner procedures are re-run by the same buyer within 9 months (4.5% for awarded ones); median 2.3 months.`);
-      return { text: lines.join(String.fromCharCode(10)), comps: comps.length, comp };
+      lines.push(`- Pooled Nordic benchmark: 21.6% of no-winner procedures are re-run by the same buyer within 9 months (4.5% for awarded ones); not calibrated per segment. Median 2.3 months.`);
+      return { text: lines.join(String.fromCharCode(10)), comps: comps.length, comp, questions: art40Questions(d) };
+    }
+
+    function art40Facts(ref, d) {
+      const sources = d.field_sources || {};
+      const facts = [
+        ["Result status", d.result_status_label, sources.result_status || "TED eForms XML: LotResult/TenderResultCode (BT-142)"],
+        ["Non-award reason", d.non_award_reason_label, sources.non_award_reason || "TED eForms XML: DecisionReasonCode (BT-144)"],
+        ["Tenders received", d.bids_received == null ? "" : String(d.bids_received), sources.bids_received || "TED eForms XML: ReceivedSubmissionsStatistics"],
+        ["Procedure", d.procedure_type, sources.procedure_type || "TED eForms XML: TenderingProcess/ProcedureCode"],
+        ["Contract nature", d.contract_nature, sources.contract_nature || "TED eForms XML: ProcurementProject/ProcurementTypeCode"],
+        ["CPV", d.cpv_main, sources.cpv_main || "TED eForms XML: MainCommodityClassification/ItemClassificationCode"],
+        ["Estimated value", d.estimated_value == null ? "" : fmtMoney(d.estimated_value, d.estimated_currency || ""), sources.estimated_value || "TED eForms XML: RequestedTenderTotal/EstimatedOverallContractAmount"],
+        ["Scope", d.scope, sources.scope || "TED eForms XML: ProcurementProject/Description"],
+        ["Buyer unit", (d.buyer_unit || {}).name, sources.buyer_unit || "TED eForms XML: ContractingParty/Party"],
+      ].filter(([, value]) => value != null && String(value).trim());
+      return facts.map(([label, value, source]) => `<li class="py-2 border-t border-slate-200"><div class="font-medium text-[#0F172A]">${esc(label)}: ${esc(value)}</div><div class="text-[10px] text-[#64748B]">${esc(source)} · TED ${esc(ref)}</div></li>`).join("");
     }
 
     async function openBrief(ref) {
@@ -533,13 +583,24 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       }
       const b = briefFor(ref, d);
       body.innerHTML = `
-        <pre id="brief-text" class="bg-[#F8FAFC] border border-slate-200 rounded-xl p-4 text-xs text-[#334155] whitespace-pre-wrap leading-relaxed">${esc(b.text)}</pre>
+        <section class="border border-slate-200 rounded-xl p-4 bg-white">
+          <h4 class="text-sm font-semibold text-[#0F172A] mb-1">Sourced TED XML facts</h4>
+          <p class="text-xs text-[#64748B] mb-2">Each item cites its source field in the public notice XML.</p>
+          <ul class="text-xs">${art40Facts(ref, d)}</ul>
+        </section>
+        <section class="border border-amber-200 bg-amber-50 rounded-xl p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2"><h4 class="text-sm font-semibold text-amber-950 mb-0">Generated drafting questions</h4><span class="text-[10px] font-semibold text-amber-900">Drafting aid only, not legal advice.</span></div>
+          <ol class="list-decimal pl-5 mt-3 mb-0 space-y-2 text-xs text-[#334155]">${b.questions.map(q => `<li>${esc(q)}</li>`).join("")}</ol>
+        </section>
+        <details class="border border-slate-200 rounded-xl p-4 bg-[#F8FAFC]"><summary class="cursor-pointer text-xs font-semibold text-[#0F172A]">Show complete copy-ready brief</summary>
+          <pre id="brief-text" class="mt-3 mb-0 text-xs text-[#334155] whitespace-pre-wrap leading-relaxed">${esc(b.text)}</pre>
+        </details>
         <div class="flex flex-wrap items-center gap-3">
           <button id="brief-copy" type="button" class="bg-[#0F172A] text-white hover:bg-black px-3.5 py-2 rounded-lg text-xs font-medium">Copy brief</button>
           ${link(d.ted_url, "Open the TED notice")}
           <span id="brief-copied" class="text-xs text-emerald-700"></span>
         </div>
-        <p class="text-[10px] text-[#94A3B8] mb-0">Every fact comes from the public TED eForms XML or the dated corpus; the questions are chosen by explicit rules from those facts. Organisation-level contacts only.</p>`;
+        <p class="text-[10px] text-[#64748B] mb-0">Sourced facts and generated questions are shown separately. Corpus comparisons are historical context. Drafting aid only, not legal advice. Organisation-level contact details only.</p>`;
       document.getElementById("brief-copy").addEventListener("click", async () => {
         const out = document.getElementById("brief-copied");
         try { await navigator.clipboard.writeText(b.text); out.textContent = "Copied."; }
@@ -556,10 +617,10 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       const out = document.getElementById("deploy-profile-out");
       out.classList.remove("hidden");
       if (!currentProfile) { out.textContent = "Type what you sell first."; return; }
+      if (!currentProfile.scope_confirmed) { out.textContent = "Confirm the Nordic-only scope before deploying this profile."; return; }
       out.textContent = "Writing the profile to a Maritime agent box and running its first TED sweep…";
       try {
-        const r = await fetch("/api/maritime/action", {method: "POST", headers: {"Content-Type": "application/json"},
-          body: JSON.stringify({action: "deploy_profile", profile: currentProfile})});
+        const r = await postMaritimeAction({action: "deploy_profile", profile: currentProfile});
         const d = await r.json();
         if (!d.ok) { out.textContent = d.reply || "Deploy failed."; return; }
         out.textContent = `${d.reply}\n\n${(d.memory && d.memory.latest_briefing) || ""}`;
@@ -590,7 +651,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             ${line("Unit", esc(u.department))}
             ${line("City", esc(u.city))}
             ${line("Switchboard", esc(u.switchboard))}
-            ${line("Shared mailbox", u.shared_mailbox ? `<a class="underline" href="mailto:${esc(u.shared_mailbox)}">${esc(u.shared_mailbox)}</a>` : "")}
+            ${line("Shared mailbox", u.shared_mailbox ? `<a class="underline" href="${esc(safeMailto(u.shared_mailbox) || "#")}">${esc(u.shared_mailbox)}</a>` : "")}
             ${line("Website", u.website ? link(u.website, u.website.replace(new RegExp("^https?://"), "")) : "")}
             ${u.personal_contact_withheld ? `<div class="text-[#64748B]">Named procurement officer: on the ${link(d.ted_url, "TED notice")} (not copied here).</div>` : ""}
             ${!compact && rb.name ? `<div class="pt-1"><span class="text-[#64748B]">Review body:</span> ${esc(rb.name)}${rb.shared_mailbox ? ` · ${esc(rb.shared_mailbox)}` : ""}</div>` : ""}
@@ -644,7 +705,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       document.getElementById("story-title").textContent = `${lead.buyer_name}'s ${tenderLabel} closed with zero bids.`;
       document.getElementById("story-summary").textContent = `The result notice was published ${lead.signal_date}. The local TED corpus has no later same-category call from this buyer as of ${SUMMARY.generated_at}; the modeled watch window is ${windowText}. This is an open lead, not a claim that a replacement is certain.`;
       document.getElementById("story-description").textContent = (lead.signal_description || lead.signal_title).split(" | ")[0].trim();
-      document.getElementById("story-source-link").href = lead.signal_url;
+      document.getElementById("story-source-link").href = safeExternalUrl(lead.signal_url) || "#";
       const hitRate = rule ? (rule.test_precision * 100).toFixed(1) : "—";
       const baseline = rule ? (rule.baseline_rate * 100).toFixed(1) : "—";
       const lift = rule ? `${Number(rule.lift).toFixed(2)}×` : "—";
@@ -655,7 +716,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       document.getElementById("story-next-step").innerHTML = `${contactBlock(pubFromUrl(lead.signal_url), {compact: true})}<div class="mt-4"><strong class="text-[#0F172A]">What to do next:</strong> ${esc(SUPPLIER_NEXT_STEP[lead.playbook_id] || "Review the notice and monitor the buyer's published procurement channels.")}</div>`;
       const comparisonEl = document.getElementById("story-comparison");
       comparisonEl.innerHTML = comparison
-        ? `<p><strong>${esc(comparison.buyer_name)}</strong> had a comparable zero-bid signal on ${esc(comparison.signal_date)}, followed by a same-category tender on ${esc(comparison.tender_date)} (${Number(comparison.lead_time_days)} days later).</p><a class="text-xs underline text-[#0F172A]" href="${esc(comparison.tender_url)}" target="_blank" rel="noopener">Open the later TED notice ${esc(comparison.tender_pub_number)} ↗</a><p class="text-xs text-[#64748B] mt-2 mb-0">This is a separate historical buyer example, not the future outcome of the Stockholm lead.</p>`
+        ? `<p><strong>${esc(comparison.buyer_name)}</strong> had a comparable zero-bid signal on ${esc(comparison.signal_date)}, followed by a same-category tender on ${esc(comparison.tender_date)} (${Number(comparison.lead_time_days)} days later).</p>${link(comparison.tender_url, "Open the later TED notice " + comparison.tender_pub_number)}<p class="text-xs text-[#64748B] mt-2 mb-0">This is a separate historical buyer example, not the future outcome of the Stockholm lead.</p>`
         : `<p>No PB-08 hit example was selected for this snapshot. Open Past Proof to inspect the full test sample.</p>`;
     }
 
@@ -664,9 +725,39 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     let proofFilter = "ALL";
     let proofShowAll = false;
     let lastScanSignals = [];
+    let apiSessionToken = null;
 
     function esc(s) {
       return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function safeExternalUrl(raw) {
+      const value = String(raw || "").trim();
+      if (!/^https?:\\/\\//i.test(value)) return "";
+      try {
+        const parsed = new URL(value);
+        if (!["http:", "https:"].includes(parsed.protocol) || parsed.username || parsed.password) return "";
+        return parsed.href;
+      } catch (e) { return ""; }
+    }
+
+    function safeMailto(raw) {
+      const value = String(raw || "").trim();
+      return /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}$/i.test(value) ? `mailto:${value}` : "";
+    }
+
+    async function postMaritimeAction(payload) {
+      if (!apiSessionToken) {
+        const sessionResponse = await fetch("/api/session", {cache: "no-store"});
+        if (!sessionResponse.ok) throw new Error("Local session unavailable; start radar.py serve.");
+        const session = await sessionResponse.json();
+        apiSessionToken = session.token;
+      }
+      return fetch("/api/maritime/action", {
+        method: "POST",
+        headers: {"Content-Type": "application/json", "X-Session-Token": apiSessionToken},
+        body: JSON.stringify(payload)
+      });
     }
 
     function fmtWindow(startStr, endStr) {
@@ -861,7 +952,8 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 
     // 4b. Scorecard renderers: opening story + live lists
     function link(url, label) {
-      return url ? `<a href="${esc(url)}" target="_blank" rel="noopener" class="underline text-[#0F172A]">${esc(label)} ↗</a>` : esc(label || "");
+      const safe = safeExternalUrl(url);
+      return safe ? `<a href="${esc(safe)}" target="_blank" rel="noopener noreferrer" class="underline text-[#0F172A]">${esc(label)} ↗</a>` : esc(label || "");
     }
 
     function renderScorecardStory() {
@@ -961,6 +1053,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                 <span class="text-xs font-medium border rounded-md px-2 py-0.5 whitespace-nowrap ${verdictClass(tier)}">${esc(r.verdict)}</span>
               </div>
               <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-[#475569]">${ruleNumbers(r)}</div>
+          ${r.example_selection ? `<div class="text-xs text-[#64748B] mt-1">Example selection: ${esc(r.example_selection)}</div>` : ""}
               ${r.heldout ? `<div class="text-xs text-[#64748B] mt-1">Held-out: ${r.heldout_passed === true ? "✓ " : r.heldout_passed === false ? "✗ " : ""}${esc(r.heldout)}</div>` : ""}
               ${r.sample ? `<div class="text-xs text-[#64748B] mt-0.5">${esc(r.sample)}</div>` : ""}
             </div>`).join("")}
@@ -971,6 +1064,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 
     // 4d. Scorecard renderers: hits next to misses
     function exampleRow(e, isHit) {
+        const signalDateLabel = e.signal_date ? `Signal date ${e.signal_date}` : e.predicted_end_date ? `Predicted contract end ${e.predicted_end_date}` : "Signal date unavailable";
       const tender = isHit
         ? `${link(e.tender_url, e.tender_ref || "")} <span class="text-[#64748B]">${esc(e.tender_date || "")}</span><div class="text-[#334155] truncate">${esc(e.tender_title || "")}</div>`
         : `<span class="text-[#64748B]">${esc(e.note || "No re-tender found")}</span>`;
@@ -978,7 +1072,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         <div class="px-4 py-2.5 grid grid-cols-1 md:grid-cols-12 gap-2 text-xs items-center">
           <div class="md:col-span-1"><span class="font-semibold ${isHit ? "text-emerald-700" : "text-[#64748B]"}">${isHit ? "Hit" : "Miss"}</span></div>
           <div class="md:col-span-3 min-w-0"><div class="font-medium text-[#0F172A] truncate">${esc(e.buyer)}</div><div class="text-[#64748B]">${esc(e.country || "")}</div></div>
-          <div class="md:col-span-4 min-w-0">${e.signal_ref ? link(e.signal_url, e.signal_ref) + " " : ""}<span class="text-[#64748B]">${esc(e.signal_date || "")}</span><div class="text-[#334155] truncate">${esc(e.signal_title || "")}</div></div>
+          <div class="md:col-span-4 min-w-0">${e.signal_ref ? link(e.signal_url, e.signal_ref) + " " : ""}<span class="text-[#64748B]">${esc(signalDateLabel)}</span><div class="text-[#334155] truncate">${esc(e.signal_title || "")}</div></div>
           <div class="md:col-span-1 text-center">${isHit && e.lag_days ? `<span class="font-semibold text-[#0F172A]">+${e.lag_days}d</span>` : ""}</div>
           <div class="md:col-span-3 min-w-0">${tender}</div>
         </div>`;
@@ -1028,7 +1122,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         <div>
           <div class="font-semibold text-[#0F172A] mb-1">Public Signal (${esc(w.signal_date)})</div>
           <p class="mb-2">${esc(w.signal_title)}</p>
-          <a href="${esc(w.signal_url)}" target="_blank" rel="noopener" class="text-xs underline text-[#0F172A]">Open primary source (${esc(w.signal_source)}) ↗</a>
+          <a href="${esc(safeExternalUrl(w.signal_url) || "#")}" target="_blank" rel="noopener" class="text-xs underline text-[#0F172A]">Open primary source (${esc(w.signal_source)}) ↗</a>
         </div>
         <ul class="space-y-1 text-[#475569]">${whyList}</ul>
         ${contactBlock(pubFromUrl(w.signal_url), {})}
@@ -1052,9 +1146,9 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         <div>
           <div class="font-semibold text-[#0F172A] mb-1">Signal (Date X: ${esc(c.signal_date)})</div>
           <p class="mb-1">${esc(c.signal_title)}</p>
-          <a href="${esc(c.signal_url)}" target="_blank" rel="noopener" class="text-xs underline text-[#0F172A]">Open source (${esc(c.signal_source)}) ↗</a>
+          <a href="${esc(safeExternalUrl(c.signal_url) || "#")}" target="_blank" rel="noopener" class="text-xs underline text-[#0F172A]">Open source (${esc(c.signal_source)}) ↗</a>
         </div>
-        ${isMiss ? `<div class="border border-rose-200 bg-rose-50 rounded-xl p-3"><div class="font-semibold text-rose-900 mb-1">Miss · fully observed window</div><p class="mb-1">${esc(c.miss_reason || "No qualifying same-buyer tender was found in this corpus during the stated window.")}</p><p class="text-xs mb-0">${esc(c.window_start_date)} to ${esc(c.window_end_date)} · no future outcome is implied beyond this window.</p></div>` : `<div><div class="font-semibold text-[#0F172A] mb-1">TED Tender (Date Y: ${esc(c.tender_date)})</div><p class="mb-1">${esc(c.tender_title)}</p><a href="${esc(c.tender_url)}" target="_blank" rel="noopener" class="text-xs underline text-[#0F172A]">Open TED ${esc(c.tender_pub_number)} ↗</a></div>`}
+        ${isMiss ? `<div class="border border-rose-200 bg-rose-50 rounded-xl p-3"><div class="font-semibold text-rose-900 mb-1">Miss · fully observed window</div><p class="mb-1">${esc(c.miss_reason || "No qualifying same-buyer tender was found in this corpus during the stated window.")}</p><p class="text-xs mb-0">${esc(c.window_start_date)} to ${esc(c.window_end_date)} · no future outcome is implied beyond this window.</p></div>` : `<div><div class="font-semibold text-[#0F172A] mb-1">TED Tender (Date Y: ${esc(c.tender_date)})</div><p class="mb-1">${esc(c.tender_title)}</p><a href="${esc(safeExternalUrl(c.tender_url) || "#")}" target="_blank" rel="noopener" class="text-xs underline text-[#0F172A]">Open TED ${esc(c.tender_pub_number)} ↗</a></div>`}
         <div class="pt-3 border-t border-slate-200">
           <div class="font-semibold text-[#0F172A] mb-1.5">Traceable Rule Steps</div>
           <ul class="space-y-1 text-[#475569]">${steps}</ul>
@@ -1101,7 +1195,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       document.getElementById("modal-body").innerHTML = `
         <div>
           <p class="mb-1">${esc(s.signal_title)}</p>
-          <a href="${esc(s.signal_url)}" target="_blank" rel="noopener" class="text-xs underline text-[#0F172A]">Open TED trigger notice ↗</a>
+          <a href="${esc(safeExternalUrl(s.signal_url) || "#")}" target="_blank" rel="noopener" class="text-xs underline text-[#0F172A]">Open TED trigger notice ↗</a>
         </div>
         <ul class="space-y-1 text-[#475569]">${trace}</ul>
         <div class="pt-3 border-t border-slate-200">
@@ -1177,12 +1271,12 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       box.classList.remove("hidden");
       box.textContent = `Checking saved signals for ${selectedMaritimeAgent}…`;
       try {
-        const r = await fetch("/api/maritime/action", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({action: "demo_sweep", agentName: selectedMaritimeAgent})});
+        const r = await postMaritimeAction({action: "demo_sweep", agentName: selectedMaritimeAgent});
         const d = await r.json();
         if (!d.ok || !d.alert) { box.textContent = d.reply || d.error || "No matching saved signal."; return; }
         const a = d.alert;
         const steps = (a.supplier_playbook?.action_steps || []).slice(0, 3).map(s => `<li>${esc(s)}</li>`).join("");
-        box.innerHTML = `<div class="flex items-center gap-2 mb-2"><span class="text-[10px] uppercase tracking-wider font-semibold text-amber-900 bg-amber-100 rounded-full px-2 py-1">Local demo agent · no cloud call</span><span class="text-xs text-[#64748B]">${esc(a.agent_label)}</span></div><h3 class="text-sm font-semibold text-[#0F172A] mb-1">${esc(a.buyer_name)} · ${esc(a.playbook_id)}</h3><p class="text-sm text-[#334155] mb-2">${esc(a.signal_title)}</p><p class="text-xs text-[#64748B] mb-3">${esc(a.country)} · signal date ${esc(a.signal_date)} · expected ${esc(a.expected_window_start)} to ${esc(a.expected_window_end)}</p><a class="text-xs underline text-[#0F172A]" href="${esc(a.signal_url)}" target="_blank" rel="noopener">Open the public signal source ↗</a><div class="mt-3 text-xs text-[#334155]"><strong>Next step</strong><ul class="list-disc pl-5 mt-1 space-y-1">${steps}</ul></div>`;
+        box.innerHTML = `<div class="flex items-center gap-2 mb-2"><span class="text-[10px] uppercase tracking-wider font-semibold text-amber-900 bg-amber-100 rounded-full px-2 py-1">Local demo agent · no cloud call</span><span class="text-xs text-[#64748B]">${esc(a.agent_label)}</span></div><h3 class="text-sm font-semibold text-[#0F172A] mb-1">${esc(a.buyer_name)} · ${esc(a.playbook_id)}</h3><p class="text-sm text-[#334155] mb-2">${esc(a.signal_title)}</p><p class="text-xs text-[#64748B] mb-3">${esc(a.country)} · signal date ${esc(a.signal_date)} · expected ${esc(a.expected_window_start)} to ${esc(a.expected_window_end)}</p><a class="text-xs underline text-[#0F172A]" href="${esc(safeExternalUrl(a.signal_url) || "#")}" target="_blank" rel="noopener">Open the public signal source ↗</a><div class="mt-3 text-xs text-[#334155]"><strong>Next step</strong><ul class="list-disc pl-5 mt-1 space-y-1">${steps}</ul></div>`;
       } catch (e) { box.textContent = `Local alert failed: ${e.message || "server unavailable"}`; }
     });
     document.querySelectorAll(".scan-preset").forEach(b => {
@@ -1231,7 +1325,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       const el = document.getElementById("mar-mem");
       el.innerHTML = `<p class="text-xs text-[#64748B] mb-0">Waking ${esc(selectedMaritimeAgent)} and reading /data…</p>`;
       try {
-        const r = await fetch("/api/maritime/action", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({action: "memory", agentName: selectedMaritimeAgent})});
+        const r = await postMaritimeAction({action: "memory", agentName: selectedMaritimeAgent});
         const d = await r.json();
         if (!d.ok) throw new Error(d.error || "unavailable");
         renderMemory(d.memory, d.mode === "maritime_cloud" ? `Live from ${selectedMaritimeAgent} at ${d.read_at}` : `Saved snapshot ${d.read_at} (live read failed: ${d.error})`);
@@ -1256,13 +1350,13 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       try {
         const r = await fetch("/api/maritime/status");
         const d = await r.json();
-        if (d.configured && d.mode === "maritime_cloud") {
-          dot.className = "w-2 h-2 rounded-full bg-emerald-500";
-          const count = (d.agents || []).length;
-          st.textContent = `Maritime Cloud · ${count} Agent Boxes · Cron ${d.cron || "0 */6 * * *"}`;
+        if (d.mode === "maritime_cloud" || d.mode === "partial") {
+          dot.className = `w-2 h-2 rounded-full ${d.mode === "maritime_cloud" ? "bg-emerald-500" : "bg-amber-400"}`;
+          const count = (d.agents || []).filter(a => a.id).length;
+          st.textContent = `Maritime Cloud · ${count}/${(d.agents || []).length} named agents · Schedule configured ${d.schedule_configured || "unknown"} · Last successful run (saved snapshot) ${d.last_successful_run || "not recorded"} · Delivery ${d.delivery_status || "unknown"}`;
         } else {
           dot.className = "w-2 h-2 rounded-full bg-amber-400";
-          st.textContent = "Local preview (add Maritime key for 24/7 cloud)";
+          st.textContent = `${d.mode === "offline_snapshot" ? "Offline saved snapshot" : "Saved Maritime snapshot"} · as of ${d.snapshot_as_of || "date unavailable"} · Schedule configured ${d.schedule_configured || "unknown"} · Last successful run ${d.last_successful_run || "not recorded"} · Delivery ${d.delivery_status || "unknown"}`;
         }
       } catch (e) {
         st.textContent = "Server offline";
@@ -1276,11 +1370,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     document.getElementById("mar-key-form").addEventListener("submit", async e => {
       e.preventDefault();
       const apiKey = document.getElementById("mar-key-input").value.trim();
-      await fetch("/api/maritime/action", {
-        method: "POST",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({action: "set_key", apiKey})
-      });
+      await postMaritimeAction({action: "set_key", apiKey});
       document.getElementById("mar-key-form").classList.add("hidden");
       refreshMaritimeStatus();
     });
@@ -1289,11 +1379,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       const replyEl = document.getElementById("mar-reply");
       replyEl.textContent = `Waking ${selectedMaritimeAgent} on Maritime and sweeping TED v3 into /data…`;
       replyEl.classList.remove("hidden");
-      const r = await fetch("/api/maritime/action", {
-        method: "POST",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({action: "sweep", agentName: selectedMaritimeAgent})
-      });
+      const r = await postMaritimeAction({action: "sweep", agentName: selectedMaritimeAgent});
       const d = await r.json();
       replyEl.textContent = d.reply || d.message || "Done.";
       refreshMaritimeStatus();
@@ -1303,11 +1389,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       const replyEl = document.getElementById("mar-reply");
       replyEl.textContent = `Waking ${selectedMaritimeAgent} on Maritime…`;
       replyEl.classList.remove("hidden");
-      const r = await fetch("/api/maritime/action", {
-        method: "POST",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({action: "chat", message: msg, agentName: selectedMaritimeAgent})
-      });
+      const r = await postMaritimeAction({action: "chat", message: msg, agentName: selectedMaritimeAgent});
       const d = await r.json();
       const badge = d.model_used ? `[${selectedMaritimeAgent} · ${d.model_used}]\n` : "";
       replyEl.textContent = badge + (d.reply || d.message || "No response.");
@@ -1353,6 +1435,42 @@ def _safe_json(obj: Any) -> str:
     return json.dumps(obj, ensure_ascii=False, allow_nan=False).replace("</", "<\\/")
 
 
+def viewer_input_paths() -> List[Path]:
+    """Files whose content is rendered into the offline viewer or its data-driven sections."""
+    paths = [Path(__file__), Path(__file__).with_name("pipeline.py"), TAILWIND_CSS_PATH,
+             ROOT_DIR / "data" / "ted_notices.parquet"]
+    for folder, pattern in ((OUT_DIR, "*.json"), (OUT_DIR, "*.csv"),
+                            (ROOT_DIR / "analysis" / "results", "*.csv")):
+        if folder.is_dir():
+            paths.extend(folder.glob(pattern))
+    return sorted({path.resolve() for path in paths if path.is_file()}, key=lambda p: p.as_posix().lower())
+
+
+def viewer_input_fingerprint() -> str:
+    digest = hashlib.sha256()
+    for path in viewer_input_paths():
+        digest.update(path.relative_to(ROOT_DIR).as_posix().encode("utf-8"))
+        digest.update(b"\0")
+        with path.open("rb") as fh:
+            for chunk in iter(lambda: fh.read(1024 * 1024), b""):
+                digest.update(chunk)
+        digest.update(b"\0")
+    return digest.hexdigest()
+
+
+def viewer_is_current(path: Optional[Path] = None) -> bool:
+    """Return false if the HTML is absent or any builder/data input hash changed."""
+    html_path = path or (VIEWER_DIR / "index.html")
+    if not html_path.is_file():
+        return False
+    try:
+        content = html_path.read_text(encoding="utf-8")
+    except OSError:
+        return False
+    match = re.search(r'<meta name="signalbefore-build-input-sha256" content="([0-9a-f]{64})"', content)
+    return bool(match and match.group(1) == viewer_input_fingerprint())
+
+
 def _load_scorecard() -> Tuple[Optional[Dict[str, Any]], Dict[str, List[Dict[str, Any]]]]:
     """Read outputs/scorecard.json (owned by analysis/) plus the first rows of each live list it points to."""
     if not SCORECARD_PATH.exists():
@@ -1391,24 +1509,31 @@ def _lead_notice_details(watchlist: List[Dict[str, Any]], scorecard: Optional[Di
 
 
 def build_viewer_html() -> Path:
-    summary = (OUT_DIR / "metrics_summary.json").read_text(encoding="utf-8")
-    rules = (OUT_DIR / "rules.json").read_text(encoding="utf-8")
-    cases = (OUT_DIR / "backtest_cases.json").read_text(encoding="utf-8")
-    watchlist = (OUT_DIR / "watchlist_live.json").read_text(encoding="utf-8")
+    summary = json.loads((OUT_DIR / "metrics_summary.json").read_text(encoding="utf-8"))
+    rules = json.loads((OUT_DIR / "rules.json").read_text(encoding="utf-8"))
+    cases = json.loads((OUT_DIR / "backtest_cases.json").read_text(encoding="utf-8"))
+    watchlist = json.loads((OUT_DIR / "watchlist_live.json").read_text(encoding="utf-8"))
     tailwind_css = TAILWIND_CSS_PATH.read_text(encoding="utf-8")
     scorecard, live_rows = _load_scorecard()
+    fingerprint = viewer_input_fingerprint()
+    build_meta = {
+        "snapshot_as_of": str((scorecard or {}).get("generated_at") or summary.get("generated_at") or "unknown"),
+        "built_at": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M"),
+    }
 
     html = (
         HTML_TEMPLATE.replace("__TAILWIND_CSS__", tailwind_css)
-        .replace("__SUMMARY_JSON__", summary)
-        .replace("__RULES_JSON__", rules)
-        .replace("__CASES_JSON__", cases)
-        .replace("__WATCHLIST_JSON__", watchlist)
+        .replace("__BUILD_FINGERPRINT__", fingerprint)
+        .replace("__SUMMARY_JSON__", _safe_json(summary))
+        .replace("__RULES_JSON__", _safe_json(rules))
+        .replace("__CASES_JSON__", _safe_json(cases))
+        .replace("__WATCHLIST_JSON__", _safe_json(watchlist))
         .replace("__SCORECARD_JSON__", _safe_json(scorecard))
         .replace("__LIVE_ROWS_JSON__", _safe_json(live_rows))
-        .replace("__NOTICE_DETAILS_JSON__", _safe_json(_lead_notice_details(json.loads(watchlist), scorecard)))
+        .replace("__NOTICE_DETAILS_JSON__", _safe_json(_lead_notice_details(watchlist, scorecard)))
         .replace("__MARITIME_MEMORY_JSON__", _safe_json(_load_optional_json(OUT_DIR / "maritime_memory.json")))
         .replace("__PIPELINE_JSON__", _safe_json(pipeline_payload()))
+        .replace("__BUILD_META_JSON__", _safe_json(build_meta))
     )
     out_file = VIEWER_DIR / "index.html"
     out_file.write_text(html, encoding="utf-8")

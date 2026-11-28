@@ -17,6 +17,9 @@ from typing import Any, Dict, List, Optional
 ROOT_DIR = Path(__file__).resolve().parent.parent
 ENV_PATH = ROOT_DIR / ".env"
 OUT_DIR = ROOT_DIR / "outputs"
+SCHEDULE_CONFIGURED = "0 */6 * * *"
+DELIVERY_STATUS = "cron_prompt_not_delivered_to_zeroclaw"
+NORDIC_OPEN_LIST_COUNTRIES = {"FIN", "SWE", "DNK", "NOR"}
 
 SUPPLIER_PERSONAS: List[Dict[str, str]] = [
     {"name": "watchdog-nordic-cloud", "label": "Nordic Cloud & AI", "external_id": "supplier-nordic-cloud"},
@@ -54,56 +57,98 @@ def save_maritime_key(api_key: str) -> None:
 
 
 def _resolve_agent_id(client: Any, agent_name: str) -> Optional[str]:
-    agents = client.agents.list(name=agent_name)
-    if agents:
-        return agents[0].get("id")
-    all_agents = client.agents.list()
-    return all_agents[0].get("id") if all_agents else None
+    """Resolve only one exact name; never substitute another account agent."""
+    matches = [a for a in (client.agents.list(name=agent_name) or []) if a.get("name") == agent_name]
+    if len(matches) != 1:
+        return None
+    return matches[0].get("id")
 
 
-def get_watchdog_status() -> Dict[str, Any]:
+def _saved_status(offline: bool = False) -> Dict[str, Any]:
+    try:
+        configured_agents = json.loads((OUT_DIR / "maritime_agents.json").read_text(encoding="utf-8"))
+        if not isinstance(configured_agents, list):
+            configured_agents = []
+    except (OSError, json.JSONDecodeError):
+        configured_agents = []
+    memory = load_memory_snapshot() or {}
+    memory_by_name = {a.get("agent"): a for a in memory.get("agents", []) if isinstance(a, dict)}
+    config_by_name = {a.get("name"): a for a in configured_agents if isinstance(a, dict)}
+    agents_out = []
+    for persona in SUPPLIER_PERSONAS:
+        saved = config_by_name.get(persona["name"], {})
+        mem = memory_by_name.get(persona["name"], {})
+        runs = mem.get("runs") or []
+        last_run = runs[-1].get("swept_at") if runs else None
+        agents_out.append({
+            "id": saved.get("agent_id") or mem.get("agent_id"),
+            "name": persona["name"],
+            "label": persona["label"],
+            "state": "saved snapshot" if saved else "not present in snapshot",
+            "schedule_configured": saved.get("cron") or SCHEDULE_CONFIGURED,
+            "last_successful_run": last_run,
+            "delivery_status": DELIVERY_STATUS,
+        })
+    last_success = max((a["last_successful_run"] for a in agents_out if a["last_successful_run"]), default=None)
+    return {
+        "configured": bool(configured_agents),
+        "sdk_installed": True,
+        "mode": "offline_snapshot" if offline else ("saved_snapshot" if configured_agents else "local_preview"),
+        "schedule_configured": SCHEDULE_CONFIGURED if configured_agents else None,
+        "last_successful_run": last_success,
+        "last_successful_run_source": memory.get("generated_at") or "not recorded",
+        "delivery_status": DELIVERY_STATUS if configured_agents else "not_configured",
+        "snapshot_as_of": memory.get("generated_at"),
+        "agents": agents_out,
+    }
+
+
+def get_watchdog_status(offline: bool = False) -> Dict[str, Any]:
+    if offline:
+        return _saved_status(offline=True)
     key = load_maritime_key()
     if not key:
-        return {
-            "configured": False,
-            "sdk_installed": True,
-            "mode": "local_preview",
-            "cron": "0 */6 * * *",
-            "agents": [],
-        }
+        saved = _saved_status()
+        saved["configured"] = False
+        saved["mode"] = "saved_snapshot" if saved["agents"] else "local_preview"
+        return saved
     try:
         from maritime import Maritime
         client = Maritime(api_key=key, timeout=15.0)
         live_list = client.agents.list()
         by_name = {a.get("name"): a for a in live_list}
+        saved = _saved_status()
+        saved_by_name = {a.get("name"): a for a in saved["agents"]}
         agents_out = []
         for p in SUPPLIER_PERSONAS:
             ag = by_name.get(p["name"])
-            if ag:
-                agents_out.append(
-                    {
-                        "id": ag.get("id"),
-                        "name": p["name"],
-                        "label": p["label"],
-                        "state": ag.get("status") or "sleeping",
-                        "cron": "0 */6 * * *",
-                    }
-                )
+            saved_agent = saved_by_name.get(p["name"], {})
+            agents_out.append({
+                "id": ag.get("id") if ag else None,
+                "name": p["name"],
+                "label": p["label"],
+                "state": (ag.get("status") or "sleeping") if ag else "missing",
+                "schedule_configured": saved_agent.get("schedule_configured") or SCHEDULE_CONFIGURED,
+                "last_successful_run": saved_agent.get("last_successful_run"),
+                "delivery_status": DELIVERY_STATUS,
+            })
+        found_count = sum(1 for ag in agents_out if ag["id"])
         return {
             "configured": True,
             "sdk_installed": True,
-            "mode": "maritime_cloud" if agents_out else "local_preview",
-            "cron": "0 */6 * * *",
+            "mode": "maritime_cloud" if found_count == len(SUPPLIER_PERSONAS) else "partial",
+            "schedule_configured": SCHEDULE_CONFIGURED,
+            "last_successful_run": saved.get("last_successful_run"),
+            "last_successful_run_source": saved.get("last_successful_run_source"),
+            "delivery_status": DELIVERY_STATUS,
             "agents": agents_out,
         }
     except Exception as exc:
-        return {
-            "configured": True,
-            "sdk_installed": True,
-            "mode": "local_preview",
-            "error": str(exc),
-            "agents": [],
-        }
+        saved = _saved_status()
+        saved["configured"] = True
+        saved["mode"] = "saved_snapshot" if saved["agents"] else "local_preview"
+        saved["error"] = str(exc)
+        return saved
 
 
 def sweep_watchdog(agent_name: str = "watchdog-nordic-cloud") -> Dict[str, Any]:
@@ -164,7 +209,7 @@ def _exec_json(client: Any, aid: str, cmd: str, timeout: int = 50) -> Dict[str, 
 
 
 def upgrade_runner(agent_names: Optional[List[str]] = None) -> List[Dict[str, Any]]:
-    """Install vm/agent_runner.py (v2, persistent run log + briefings) on each agent's /data disk.
+    """Install vm/agent_runner.py (v3, paginated TED coverage + persistent run log) on each agent's /data disk.
 
     Existing /data files (profile, seeded watchlist, seen_signals.json) are left untouched, so memory carries over.
     """
@@ -243,7 +288,7 @@ def deploy_profile_watchdog(profile: Dict[str, Any]) -> Dict[str, Any]:
     """Give a typed supplier profile its own persistent watchdog memory on an existing Maritime agent box.
 
     No new (billed) agent is created: the profile gets /data/profiles/<slug>/ on the best-matching box, and the
-    v2 runner sweeps TED for it right away with WATCHDOG_DATA_DIR pointing there (seen set, runs.jsonl, briefings).
+    v3 runner sweeps TED for it right away with WATCHDOG_DATA_DIR pointing there (cursor coverage, seen set, runs.jsonl, briefings).
     """
     import base64
     import re
@@ -251,11 +296,15 @@ def deploy_profile_watchdog(profile: Dict[str, Any]) -> Dict[str, Any]:
     desc = str(profile.get("description") or "").strip()[:200]
     cpvs = [c for c in (profile.get("cpvs") or []) if re.fullmatch(r"\d{2}", str(c))][:12]
     countries = [c for c in (profile.get("countries") or []) if re.fullmatch(r"[A-Z]{3}", str(c))][:10]
+    if profile.get("scope_confirmed") is not True:
+        return {"ok": False, "mode": "local_preview", "reply": "Confirm the Nordic-only scope before deployment."}
+    if not countries or not set(countries) <= NORDIC_OPEN_LIST_COUNTRIES:
+        return {"ok": False, "mode": "local_preview", "reply": "Deployment is limited to the Nordic open-list corpus (FIN/SWE/DNK/NOR). Select and confirm a Nordic scope."}
     if not cpvs:
         return {"ok": False, "mode": "local_preview", "reply": "No CPV divisions matched; type what you sell first."}
     slug = (re.sub(r"[^a-z0-9]+", "-", desc.lower()).strip("-")[:40] or "profile") + "-" + "".join(cpvs)[:12]
     spec = {"name": f"profile-{slug}", "label": desc or "Custom supplier profile", "cpvs": cpvs,
-            "countries": countries or ["FIN", "SWE", "NOR", "DNK"], "created_from": "viewer supplier matcher"}
+            "countries": countries, "created_from": "viewer supplier matcher"}
     host = _host_agent_for(cpvs)
     try:
         client = _client(timeout=90)
@@ -318,7 +367,8 @@ def chat_watchdog(message: str, agent_name: str = "watchdog-nordic-cloud") -> Di
         client = Maritime(api_key=key, timeout=45.0)
         aid = _resolve_agent_id(client, agent_name)
         if not aid:
-            return {"ok": True, "mode": "local_preview", "reply": _local_preview_reply(msg)}
+            return {"ok": False, "mode": "local_preview", "error": f"Agent {agent_name} not found or ambiguous on Maritime.",
+                    "reply": f"Agent {agent_name} not found or ambiguous on Maritime; no other agent was selected."}
         cmd = f"python3 /data/agent_runner.py --ask {shlex.quote(msg)}"
         ex = client.agents.exec(aid, cmd, timeout=40)
         raw = str(ex.get("stdout") or "").strip()

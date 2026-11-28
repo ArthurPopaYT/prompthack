@@ -9,15 +9,18 @@ Commands:
 from __future__ import annotations
 
 import argparse
+import hmac
 import json
 import mimetypes
 import re
+import secrets
 import sys
 import urllib.parse
+from http.cookies import SimpleCookie
 from concurrent.futures import ThreadPoolExecutor
 from concurrent.futures import TimeoutError as FutureTimeout
 from datetime import datetime, timedelta, timezone
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -27,7 +30,7 @@ from rich.console import Console
 from rich.panel import Panel
 from rich.table import Table
 
-from src.build_viewer import build_viewer_html
+from src.build_viewer import build_viewer_html, viewer_is_current
 from src.engine import build_supplier_playbook, clean_display_title, run_engine
 from src.entities import cpv_label, cpv_short_label, strip_accents
 from src.ingest import fetch_ted_query
@@ -38,6 +41,7 @@ from src.maritime_agent import (
     deploy_profile_watchdog,
     deploy_watchdog,
     get_watchdog_status,
+    load_memory_snapshot,
     memory_watchdog,
     save_maritime_key,
     snapshot_memory,
@@ -55,6 +59,7 @@ LIVE_SCAN_TIME_LIMIT_S = 12.0
 # Same buyers as the preset buttons in the viewer's Live Scan tab.
 DEMO_BUYERS = ["Turun kaupunki", "Region Stockholm", "Helsingin kaupunki", "HUS", "PagoPA", "Västra Götalandsregionen"]
 OFFLINE_MODE = False
+SERVER_SESSIONS: Dict[str, str] = {}
 
 
 def live_buyer_scan(buyer_query: str) -> Dict[str, Any]:
@@ -396,6 +401,32 @@ def local_maritime_demo_alert(agent_name: str) -> Dict[str, Any]:
     return {"ok": True, "mode": "local_demo", "alert": alert, "reply": "Local demo alert raised from saved structured signals; no Maritime Cloud call was made."}
 
 
+def offline_maritime_action(action: str, agent_name: str) -> Dict[str, Any]:
+    """Serve only local Maritime snapshots while offline; never resolve a key or call a cloud method."""
+    status = get_watchdog_status(offline=True)
+    snapshot = load_memory_snapshot() or {}
+    saved = next((a for a in snapshot.get("agents", []) if a.get("agent") == agent_name), None)
+    if action == "status":
+        return status
+    if action == "memory":
+        return {"ok": bool(saved), "mode": "offline_snapshot", "agent_name": agent_name,
+                "memory": saved, "read_at": snapshot.get("generated_at"),
+                "reply": "Saved local snapshot; no Maritime Cloud request was made."}
+    if action == "demo_sweep":
+        result = local_maritime_demo_alert(agent_name)
+        result["mode"] = "offline_snapshot"
+        return result
+    return {
+        "ok": False,
+        "mode": "offline_snapshot",
+        "agent_name": agent_name,
+        "snapshot": status,
+        "memory": saved,
+        "snapshot_as_of": snapshot.get("generated_at"),
+        "reply": "Offline mode is using saved snapshots. Key changes, deployment, cloud sweeps, and cloud chat are disabled.",
+    }
+
+
 def cmd_summary() -> None:
     summary = json.loads((OUT_DIR / "metrics_summary.json").read_text(encoding="utf-8"))
     rules = json.loads((OUT_DIR / "rules.json").read_text(encoding="utf-8"))
@@ -472,8 +503,56 @@ class DemoHandler(BaseHTTPRequestHandler):
     def log_message(self, format: str, *args: Any) -> None:
         return
 
+    def _json_response(self, payload: Dict[str, Any], status: int = 200, headers: Optional[Dict[str, str]] = None) -> None:
+        data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        for key, value in (headers or {}).items():
+            self.send_header(key, value)
+        self.end_headers()
+        self.wfile.write(data)
+
+    def _valid_local_host(self) -> bool:
+        port = self.server.server_port
+        host = (self.headers.get("Host") or "").strip().lower()
+        return host in {f"127.0.0.1:{port}", f"localhost:{port}"}
+
+    def _valid_local_origin(self) -> bool:
+        if not self._valid_local_host():
+            return False
+        origin = (self.headers.get("Origin") or "").strip().rstrip("/").lower()
+        return origin in {f"http://127.0.0.1:{self.server.server_port}", f"http://localhost:{self.server.server_port}"}
+
+    def _cookie_session_id(self) -> Optional[str]:
+        cookie = SimpleCookie()
+        try:
+            cookie.load(self.headers.get("Cookie", ""))
+        except Exception:
+            return None
+        morsel = cookie.get("sb_session")
+        return morsel.value if morsel else None
+
     def do_GET(self) -> None:
         parsed = urllib.parse.urlparse(self.path)
+        if parsed.path.startswith("/api/") and not self._valid_local_host():
+            self._json_response({"ok": False, "error": "Local Host header required."}, 403)
+            return
+        if parsed.path == "/api/session":
+            request_origin = self.headers.get("Origin")
+            if request_origin and not self._valid_local_origin():
+                self._json_response({"ok": False, "error": "Request Origin must match the local viewer."}, 403)
+                return
+            session_id = self._cookie_session_id()
+            if not session_id or session_id not in SERVER_SESSIONS:
+                session_id = secrets.token_urlsafe(24)
+                SERVER_SESSIONS[session_id] = secrets.token_urlsafe(32)
+            self._json_response(
+                {"token": SERVER_SESSIONS[session_id], "offline": OFFLINE_MODE},
+                headers={"Set-Cookie": f"sb_session={session_id}; HttpOnly; SameSite=Strict; Path=/; Max-Age=86400"},
+            )
+            return
         if parsed.path == "/api/scan":
             qs = urllib.parse.parse_qs(parsed.query)
             q = (qs.get("q") or [""])[0]
@@ -502,12 +581,7 @@ class DemoHandler(BaseHTTPRequestHandler):
             return
 
         if parsed.path == "/api/maritime/status":
-            payload = json.dumps(get_watchdog_status(), ensure_ascii=False).encode("utf-8")
-            self.send_response(200)
-            self.send_header("Content-Type", "application/json; charset=utf-8")
-            self.send_header("Cache-Control", "no-store")
-            self.end_headers()
-            self.wfile.write(payload)
+            self._json_response(get_watchdog_status(offline=OFFLINE_MODE))
             return
 
         rel = "index.html" if parsed.path in ("/", "/index.html") else parsed.path.lstrip("/")
@@ -529,16 +603,40 @@ class DemoHandler(BaseHTTPRequestHandler):
             self.send_response(404)
             self.end_headers()
             return
+        if not self._valid_local_origin():
+            self._json_response({"ok": False, "error": "Request Origin and Host must match the local viewer."}, 403)
+            return
+        if self.headers.get_content_type().lower() != "application/json":
+            self._json_response({"ok": False, "error": "Content-Type must be application/json."}, 415)
+            return
         try:
             length = int(self.headers.get("Content-Length", "0"))
-            raw = self.rfile.read(length).decode("utf-8") if length > 0 else "{}"
+            if length <= 0:
+                self._json_response({"ok": False, "error": "JSON request body is required."}, 400)
+                return
+            if length > 65536:
+                self._json_response({"ok": False, "error": "Request body exceeds 64 KiB."}, 413)
+                return
+            raw = self.rfile.read(length).decode("utf-8")
             body = json.loads(raw)
-        except Exception:
-            body = {}
+            if not isinstance(body, dict):
+                raise ValueError("JSON body must be an object")
+        except (UnicodeDecodeError, json.JSONDecodeError, ValueError) as exc:
+            self._json_response({"ok": False, "error": f"Invalid JSON body: {exc}"}, 400)
+            return
+
+        session_id = self._cookie_session_id()
+        expected_token = SERVER_SESSIONS.get(session_id or "", "")
+        supplied_token = str(self.headers.get("X-Session-Token") or "")
+        if not expected_token or not hmac.compare_digest(supplied_token, expected_token):
+            self._json_response({"ok": False, "error": "Missing or invalid local session token."}, 403)
+            return
 
         action = body.get("action")
         agent_name = str(body.get("agentName") or "watchdog-nordic-cloud")
-        if action == "set_key":
+        if OFFLINE_MODE:
+            res = offline_maritime_action(str(action or ""), agent_name)
+        elif action == "set_key":
             save_maritime_key(str(body.get("apiKey") or ""))
             res = get_watchdog_status()
         elif action == "demo_sweep":
@@ -555,24 +653,22 @@ class DemoHandler(BaseHTTPRequestHandler):
             res = chat_watchdog(str(body.get("message") or ""), agent_name=agent_name)
         else:
             res = {"ok": False, "error": "Unknown action"}
-
-        payload = json.dumps(res, ensure_ascii=False).encode("utf-8")
-        self.send_response(200)
-        self.send_header("Content-Type", "application/json; charset=utf-8")
-        self.send_header("Cache-Control", "no-store")
-        self.end_headers()
-        self.wfile.write(payload)
+        self._json_response(res)
 
 
 def cmd_serve(port: int, offline: bool = False) -> None:
-    global OFFLINE_MODE
+    global OFFLINE_MODE, SERVER_SESSIONS
     OFFLINE_MODE = offline
-    if not (VIEWER_DIR / "index.html").exists():
+    SERVER_SESSIONS = {}
+    if not viewer_is_current():
+        console.print("[cyan]Viewer inputs changed; rebuilding viewer/index.html...[/cyan]")
         build_viewer_html()
-    server = HTTPServer(("127.0.0.1", port), DemoHandler)
+    server = ThreadingHTTPServer(("127.0.0.1", port), DemoHandler)
+    server.daemon_threads = True
+    server.block_on_close = False
     console.print(f"[bold green]SignalBefore Demo Server running at http://127.0.0.1:{port}[/bold green]")
     if offline:
-        console.print("[yellow]Offline mode: /api/scan answers from outputs/scan_cache only.[/yellow]")
+        console.print("[yellow]Offline mode: no TED or Maritime network calls; API responses use saved local snapshots.[/yellow]")
     console.print("Press Ctrl+C to stop.")
     try:
         server.serve_forever()
@@ -589,7 +685,7 @@ def main() -> None:
     p_scan.add_argument("buyer", type=str, help="Buyer name query, e.g. 'Helsingin kaupunki' or 'Turku'")
     p_serve = sub.add_parser("serve", help="Run local viewer + live /api/scan endpoint")
     p_serve.add_argument("--port", type=int, default=8765)
-    p_serve.add_argument("--offline", action="store_true", help="Answer /api/scan from outputs/scan_cache only (no TED calls)")
+    p_serve.add_argument("--offline", action="store_true", help="Disable every remote API call; serve saved local snapshots")
     p_enr = sub.add_parser("enrich-contacts", help="Parse failure reason + buyer contact unit from TED XML for every TED lead")
     p_enr.add_argument("--refresh", action="store_true", help="Re-fetch notices already in outputs/notice_details.json")
     p_enr.add_argument("--open-list", action="store_true", help="Also cache all open no-winner procedures (for offline Art. 40 briefs)")

@@ -1,4 +1,4 @@
-"""SignalBefore watchdog runner v2 (runs inside each Maritime agent box; stdlib only, Python 3.10+).
+"""SignalBefore watchdog runner v3 (runs inside each Maritime agent box; stdlib only, Python 3.10+).
 
 Persistent memory on the agent's /data disk (survives sleep, restart and redeploy):
   /data/seen_signals.json        every TED publication number this agent has ever matched (dedup set)
@@ -27,8 +27,12 @@ SEEN_PATH = DATA_DIR / "seen_signals.json"
 ALERTS_PATH = DATA_DIR / "latest_alerts.json"
 RUNS_PATH = DATA_DIR / "runs.jsonl"
 BRIEF_DIR = DATA_DIR / "briefings"
-RUNNER_VERSION = 2
+RUNNER_VERSION = 3
 LOOKBACK_DAYS = 14
+TED_PAGE_SIZE = 250
+DEFAULT_MAX_TED_PAGES = 10
+ACTIONABLE_NOTICE_TYPE_PREFIXES = ("cn-", "can-", "pin-", "veat-", "modif-")
+ACTIONABLE_NOTICE_TYPES = {"qu", "subco"}
 
 
 def load_json(path: Path, default):
@@ -62,23 +66,89 @@ def read_runs() -> list:
     return out
 
 
-def fetch_ted(profile: dict, now: datetime) -> list:
+def _int_or_none(value):
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def notice_type_code(value) -> str:
+    return pick(value).strip().lower()
+
+
+def is_actionable_notice_type(value) -> bool:
+    code = notice_type_code(value)
+    return code in ACTIONABLE_NOTICE_TYPES or code.startswith(ACTIONABLE_NOTICE_TYPE_PREFIXES)
+
+
+def fetch_ted(profile: dict, now: datetime, max_pages: int | None = None) -> dict:
+    """Fetch TED pages with an explicit result cap and expose cursor/coverage metadata."""
     countries = " ".join(profile.get("countries") or ["FIN", "SWE"])
     since = (now - timedelta(days=LOOKBACK_DAYS)).strftime("%Y%m%d")
-    payload = {
-        "query": f"CY IN ({countries}) AND PD >= {since}",
-        "fields": ["publication-number", "publication-date", "notice-type", "notice-title",
-                   "buyer-name", "buyer-country", "classification-cpv"],
-        "limit": 100,
-    }
-    req = urllib.request.Request(
-        "https://api.ted.europa.eu/v3/notices/search",
-        data=json.dumps(payload).encode("utf-8"),
-        headers={"Content-Type": "application/json", "User-Agent": "SignalBefore-Maritime/2.0"},
-        method="POST",
+    if max_pages is None:
+        try:
+            max_pages = int(os.environ.get("WATCHDOG_MAX_TED_PAGES", DEFAULT_MAX_TED_PAGES))
+        except ValueError:
+            max_pages = DEFAULT_MAX_TED_PAGES
+    max_pages = max(1, min(max_pages, 100))
+    query = f"CY IN ({countries}) AND PD >= {since}"
+    notices, page_token, total_available = [], None, None
+    pages_fetched, last_page_size = 0, 0
+    endpoint = "https://api.ted.europa.eu/v3/notices/search"
+    for _ in range(max_pages):
+        payload = {
+            "query": query,
+            "fields": ["publication-number", "publication-date", "notice-type", "notice-title",
+                       "buyer-name", "buyer-country", "classification-cpv"],
+            "limit": TED_PAGE_SIZE,
+            "paginationMode": "ITERATION",
+        }
+        if page_token:
+            payload["iterationNextToken"] = page_token
+        req = urllib.request.Request(
+            endpoint,
+            data=json.dumps(payload).encode("utf-8"),
+            headers={"Content-Type": "application/json", "User-Agent": "SignalBefore-Maritime/2.0"},
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=25) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        batch = data.get("notices") or []
+        if not isinstance(batch, list):
+            raise RuntimeError("TED search response field 'notices' was not a list")
+        notices.extend(batch)
+        pages_fetched += 1
+        last_page_size = len(batch)
+        reported_total = _int_or_none(data.get("totalNoticeCount", data.get("total")))
+        if reported_total is not None:
+            total_available = reported_total
+        next_token = data.get("iterationNextToken")
+        if not batch or not next_token:
+            page_token = None
+            break
+        page_token = str(next_token)
+
+    truncated = bool(
+        (total_available is not None and len(notices) < total_available)
+        or (total_available is None and pages_fetched >= max_pages and last_page_size == TED_PAGE_SIZE)
     )
-    with urllib.request.urlopen(req, timeout=25) as resp:
-        return json.loads(resp.read().decode("utf-8")).get("notices") or []
+    return {
+        "notices": notices,
+        "coverage": {
+            "query_start": since,
+            "lookback_days": LOOKBACK_DAYS,
+            "pagination_mode": "ITERATION",
+            "page_size": TED_PAGE_SIZE,
+            "max_pages": max_pages,
+            "pages_fetched": pages_fetched,
+            "notices_fetched": len(notices),
+            "total_available": total_available,
+            "next_cursor": page_token if truncated else None,
+            "complete": not truncated,
+            "truncated": truncated,
+        },
+    }
 
 
 def write_briefing(profile: dict, run: dict, new_recs: list, seed: list, now: datetime) -> str:
@@ -90,8 +160,10 @@ def write_briefing(profile: dict, run: dict, new_recs: list, seed: list, now: da
     lines = [
         f"# {profile.get('label', profile.get('name'))} briefing, {run['swept_at']}",
         "",
-        f"Run #{run['run_no']} ({run['trigger']}). Checked {run['ted_checked']} TED notices from the last {LOOKBACK_DAYS} days; "
-        f"{run['matched_count']} match this supplier's CPV divisions {', '.join(profile.get('cpvs') or [])}.",
+        f"Run #{run['run_no']} ({run['trigger']}). Checked {run['ted_checked']} TED notices from the last {LOOKBACK_DAYS} days "
+        f"across {run.get('ted_coverage', {}).get('pages_fetched', 0)} page(s); "
+        f"{run['matched_count']} actionable notice(s) match this supplier's CPV divisions {', '.join(profile.get('cpvs') or [])}. "
+        f"Coverage: {'TRUNCATED at the page cap' if run.get('ted_coverage', {}).get('truncated') else 'complete'}.",
         f"Memory: {run['total_tracked_on_disk']} notices tracked on disk; {run['new_seen']} are new since run #{run['run_no'] - 1}."
         if run["run_no"] > 1 else f"Memory: first run, {run['total_tracked_on_disk']} notices stored.",
         "",
@@ -117,10 +189,19 @@ def run_sweep(trigger: str = "manual") -> dict:
     seen = set(load_json(SEEN_PATH, []))
     prev_runs = read_runs()
     notices = fetch_ted(profile, now)
+    coverage = notices["coverage"]
+    notice_rows = notices["notices"]
 
     target_cpvs = set(profile.get("cpvs") or [])
     matched, new_recs = [], []
-    for n in notices:
+    excluded_notice_types = 0
+    accepted_notice_types = {}
+    for n in notice_rows:
+        notice_type = notice_type_code(n.get("notice-type"))
+        if not is_actionable_notice_type(notice_type):
+            excluded_notice_types += 1
+            continue
+        accepted_notice_types[notice_type] = accepted_notice_types.get(notice_type, 0) + 1
         pub = str(n.get("publication-number") or "")
         cpvs = [str(c)[:2] for c in (n.get("classification-cpv") or [])]
         if not pub or (target_cpvs and not (set(cpvs) & target_cpvs)):
@@ -128,7 +209,7 @@ def run_sweep(trigger: str = "manual") -> dict:
         rec = {
             "pub_number": pub,
             "pub_date": str(n.get("publication-date") or "")[:10],
-            "notice_type": n.get("notice-type"),
+            "notice_type": notice_type,
             "buyer": pick(n.get("buyer-name"))[:120],
             "cpvs": sorted(set(cpvs))[:3],
             "title": pick(n.get("notice-title"))[:140],
@@ -146,7 +227,15 @@ def run_sweep(trigger: str = "manual") -> dict:
         "agent": profile.get("name"),
         "trigger": trigger,
         "swept_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "ted_checked": len(notices),
+        "ted_checked": len(notice_rows),
+        "actionable_notice_count": sum(accepted_notice_types.values()),
+        "excluded_notice_type_count": excluded_notice_types,
+        "notice_type_filter": {
+            "allow_prefixes": list(ACTIONABLE_NOTICE_TYPE_PREFIXES),
+            "allow_exact": sorted(ACTIONABLE_NOTICE_TYPES),
+            "accepted_counts": accepted_notice_types,
+        },
+        "ted_coverage": coverage,
         "matched_count": len(matched),
         "new_seen": len(new_recs),
         "total_tracked_on_disk": len(seen),
@@ -157,7 +246,8 @@ def run_sweep(trigger: str = "manual") -> dict:
         fh.write(json.dumps(run, ensure_ascii=False) + "\n")
     ALERTS_PATH.write_text(json.dumps(dict(run, latest_matches=matched[:5], new_matches=new_recs[:10]),
                                       indent=2, ensure_ascii=False), encoding="utf-8")
-    summary = {k: run[k] for k in ("agent", "run_no", "trigger", "swept_at", "ted_checked", "matched_count",
+    summary = {k: run[k] for k in ("agent", "run_no", "trigger", "swept_at", "ted_checked", "actionable_notice_count",
+                                   "excluded_notice_type_count", "notice_type_filter", "ted_coverage", "matched_count",
                                    "new_seen", "total_tracked_on_disk", "briefing")}
     summary["sample_latest"] = (new_recs or matched or [None])[0]
     return summary
@@ -184,8 +274,9 @@ def run_memory() -> dict:
         "first_run_at": runs[0]["swept_at"] if runs else None,
         "triggers": sorted({r.get("trigger", "?") for r in runs}),
         "tracked_on_disk": len(load_json(SEEN_PATH, [])),
-        "runs": [{k: r.get(k) for k in ("run_no", "trigger", "swept_at", "ted_checked", "matched_count",
-                                         "new_seen", "total_tracked_on_disk", "briefing")} for r in runs[-12:]],
+        "runs": [{k: r.get(k) for k in ("run_no", "trigger", "swept_at", "ted_checked", "actionable_notice_count",
+                                         "excluded_notice_type_count", "ted_coverage", "matched_count", "new_seen",
+                                         "total_tracked_on_disk", "briefing")} for r in runs[-12:]],
         "diff_last_two_runs": diff,
         "briefings_on_disk": len(briefings),
         "latest_briefing_name": briefings[-1] if briefings else None,

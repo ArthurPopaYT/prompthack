@@ -308,7 +308,7 @@ def main() -> None:
         # Upload persistent /data workspace files
         write_vm_file(client, aid, "/data/profile.json", json.dumps(spec, indent=2, ensure_ascii=False))
         write_vm_file(client, aid, "/data/watchlist_seed.json", json.dumps(persona_leads, indent=2, ensure_ascii=False))
-        # v2 runner (persistent run log + briefings) lives in vm/agent_runner.py; IN_VM_RUNNER above is the v1 original.
+        # v3 runner (TED pagination, coverage, and persistent run log) lives in vm/agent_runner.py; IN_VM_RUNNER above is the v1 original.
         write_vm_file(client, aid, "/data/agent_runner.py", (ROOT / "vm" / "agent_runner.py").read_text(encoding="utf-8"))
 
         # Run initial live TED sweep inside the Maritime VM

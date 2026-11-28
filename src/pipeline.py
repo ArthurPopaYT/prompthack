@@ -83,6 +83,25 @@ COUNTRY_LEXICON: Dict[str, List[str]] = {
     "aarhus": ["DNK"],
     "netherlands": ["NLD"], "dutch": ["NLD"], "holland": ["NLD"],
     "italy": ["ITA"], "italian": ["ITA"], "estonia": ["EST"], "estonian": ["EST"],
+    # Recognize non-Nordic European places so a typed country never falls through to the Nordic corpus.
+    "germany": ["DEU"], "german": ["DEU"], "deutschland": ["DEU"], "france": ["FRA"], "french": ["FRA"],
+    "united kingdom": ["GBR"], "uk": ["GBR"], "britain": ["GBR"], "british": ["GBR"], "england": ["GBR"],
+    "scotland": ["GBR"], "wales": ["GBR"], "northern ireland": ["GBR"],
+    "ireland": ["IRL"], "irish": ["IRL"], "spain": ["ESP"], "spanish": ["ESP"], "portugal": ["PRT"],
+    "portuguese": ["PRT"], "belgium": ["BEL"], "belgian": ["BEL"], "luxembourg": ["LUX"],
+    "austria": ["AUT"], "austrian": ["AUT"], "switzerland": ["CHE"], "swiss": ["CHE"], "poland": ["POL"],
+    "polish": ["POL"], "czechia": ["CZE"], "czech republic": ["CZE"], "slovakia": ["SVK"],
+    "slovak": ["SVK"], "slovenia": ["SVN"], "slovenian": ["SVN"], "croatia": ["HRV"], "croatian": ["HRV"],
+    "hungary": ["HUN"], "hungarian": ["HUN"], "romania": ["ROU"], "romanian": ["ROU"], "bulgaria": ["BGR"],
+    "bulgarian": ["BGR"], "greece": ["GRC"], "greek": ["GRC"], "cyprus": ["CYP"], "malta": ["MLT"],
+    "lithuania": ["LTU"], "latvia": ["LVA"], "iceland": ["ISL"], "serbia": ["SRB"], "ukraine": ["UKR"],
+    "turkey": ["TUR"], "t\u00fcrkiye": ["TUR"], "albania": ["ALB"], "montenegro": ["MNE"],
+    "north macedonia": ["MKD"], "bosnia and herzegovina": ["BIH"], "moldova": ["MDA"],
+    "berlin": ["DEU"], "munich": ["DEU"], "m\u00fcnchen": ["DEU"], "hamburg": ["DEU"],
+    "paris": ["FRA"], "lyon": ["FRA"], "marseille": ["FRA"], "london": ["GBR"], "manchester": ["GBR"],
+    "edinburgh": ["GBR"], "glasgow": ["GBR"], "brussels": ["BEL"], "warsaw": ["POL"], "madrid": ["ESP"],
+    "barcelona": ["ESP"], "rome": ["ITA"], "milan": ["ITA"], "dublin": ["IRL"], "prague": ["CZE"],
+    "vienna": ["AUT"], "zurich": ["CHE"], "geneva": ["CHE"], "lisbon": ["PRT"],
 }
 
 STOP = set(
@@ -149,6 +168,7 @@ def pipeline_payload() -> Dict[str, Any]:
     return {
         "lexicon": SUPPLIER_LEXICON,
         "countries": COUNTRY_LEXICON,
+        "nordic_open_list_countries": NORDICS,
         "cpv_labels": CPV_SHORT_LABELS,
         "open_list": load_open_list(),
         "open_list_source": str(OPEN_LIST_PATH.relative_to(ROOT_DIR)).replace("\\", "/"),

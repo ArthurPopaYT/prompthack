@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "generated_at": "2026-11-28",
-  "generated_by": "One-off Python regeneration from analysis/results and analysis/README.md",
+  "generated_by": "analysis/results + docs/scorecard_format.md; scripts/validate_scorecard.py syncs and validates derived fields",
   "status": "final",
   "headline": {
     "signals_tested": 18,
@@ -51,7 +51,7 @@
       "heldout_passed": true,
       "median_lead_months": 2.3,
       "engine_rule": "PB-08",
-      "engine_lift": 4.33,
+      "engine_lift": 4.5,
       "source": "analysis",
       "examples": {
         "hits": [
@@ -274,7 +274,8 @@
       "signal": "TED result notice with BT-142 = clos-nw (no winner selected)",
       "predicts": "Same buyer re-runs the procedure (same CPV division, similar title) within 9 months",
       "tier": "use",
-      "verdict": "Use (strongest)"
+      "verdict": "Use (strongest)",
+      "example_selection": "Illustrative hits were selected by title similarity and deduplicated by buyer; this relevance-selected set is not a random sample."
     },
     {
       "lift": 2.75,
@@ -296,7 +297,7 @@
           {
             "buyer": "Vestland fylkeskommune",
             "country": "NOR",
-            "signal_date": "2025-12-31",
+            "signal_date": null,
             "signal_ref": null,
             "signal_url": null,
             "signal_title": "Management of debt portfolio - consultancy services (predicted contract end 2025-12-31)",
@@ -305,12 +306,13 @@
             "tender_url": null,
             "tender_title": null,
             "lag_days": null,
-            "note": "No matching re-tender within the fully observed ±6-month window; date shown is the modeled contract end."
+            "note": "No matching re-tender within the fully observed ±6-month window; date shown is the modeled contract end.",
+            "predicted_end_date": "2025-12-31"
           },
           {
             "buyer": "Stockholmsregionens Försäkring AB",
             "country": "SWE",
-            "signal_date": "2024-12-31",
+            "signal_date": null,
             "signal_ref": null,
             "signal_url": null,
             "signal_title": "Reinsurance 2024 (predicted contract end 2024-12-31)",
@@ -319,12 +321,13 @@
             "tender_url": null,
             "tender_title": null,
             "lag_days": null,
-            "note": "No matching re-tender within the fully observed ±6-month window; date shown is the modeled contract end."
+            "note": "No matching re-tender within the fully observed ±6-month window; date shown is the modeled contract end.",
+            "predicted_end_date": "2024-12-31"
           },
           {
             "buyer": "I/S Amager Ressourcecenter",
             "country": "DNK",
-            "signal_date": "2025-12-08",
+            "signal_date": null,
             "signal_ref": null,
             "signal_url": null,
             "signal_title": "Arbejdsskadeforsikring (predicted contract end 2025-12-08)",
@@ -333,7 +336,8 @@
             "tender_url": null,
             "tender_title": null,
             "lag_days": null,
-            "note": "No matching re-tender within the fully observed ±6-month window; date shown is the modeled contract end."
+            "note": "No matching re-tender within the fully observed ±6-month window; date shown is the modeled contract end.",
+            "predicted_end_date": "2025-12-08"
           }
         ]
       },
@@ -406,7 +410,7 @@
       "heldout_passed": null,
       "median_lead_months": null,
       "engine_rule": "PB-06",
-      "engine_lift": 7.0,
+      "engine_lift": 5.5,
       "source": "analysis",
       "examples": {
         "hits": [],
@@ -456,7 +460,7 @@
       "heldout_passed": null,
       "median_lead_months": null,
       "engine_rule": "PB-05",
-      "engine_lift": 7.35,
+      "engine_lift": 8.4,
       "source": "analysis",
       "examples": {
         "hits": [
@@ -524,7 +528,7 @@
       "heldout_passed": null,
       "median_lead_months": null,
       "engine_rule": "PB-02",
-      "engine_lift": 2.13,
+      "engine_lift": 1.73,
       "source": "analysis",
       "examples": {
         "hits": [],
@@ -674,7 +678,7 @@
       "heldout_passed": null,
       "median_lead_months": 4.5,
       "engine_rule": "PB-03",
-      "engine_lift": 8.57,
+      "engine_lift": 10.55,
       "source": "engine",
       "examples": {
         "hits": [],
@@ -699,7 +703,7 @@
       "heldout_passed": null,
       "median_lead_months": 2.1,
       "engine_rule": "PB-07",
-      "engine_lift": 5.74,
+      "engine_lift": 6.12,
       "source": "engine",
       "examples": {
         "hits": [],
@@ -724,7 +728,7 @@
       "heldout_passed": null,
       "median_lead_months": 4.5,
       "engine_rule": "PB-04",
-      "engine_lift": 1.56,
+      "engine_lift": 2.06,
       "source": "engine",
       "examples": {
         "hits": [],
@@ -780,5 +784,20 @@
       "count": 40,
       "note": null
     }
-  ]
+  ],
+  "signal_counting": {
+    "rule_rows": 17,
+    "signals_tested": 18,
+    "grouped_rows": [
+      {
+        "id": "buyer_size_advisor",
+        "signals": [
+          "Buyer size",
+          "advisor hired"
+        ],
+        "signal_count": 2
+      }
+    ],
+    "explanation": "The 17 displayed rule rows cover 18 tested signals because Buyer size and advisor hired are grouped in one row."
+  }
 }

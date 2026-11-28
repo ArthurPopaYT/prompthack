@@ -164,6 +164,17 @@ def parse_notice_xml(xml_text: str) -> Dict[str, Any]:
         "bids_received": main["bids"],
         "lots_total": len(lot_results),
         "lots_without_winner": len(failed),
+        "field_sources": {
+            "result_status": "TED eForms XML: efac:LotResult/cbc:TenderResultCode (BT-142)",
+            "non_award_reason": "TED eForms XML: efac:LotResult/efac:DecisionReason/efbc:DecisionReasonCode (BT-144)",
+            "bids_received": "TED eForms XML: efac:ReceivedSubmissionsStatistics/efbc:StatisticsNumeric where StatisticsCode=tenders",
+            "procedure_type": "TED eForms XML: cac:TenderingProcess/cbc:ProcedureCode",
+            "contract_nature": "TED eForms XML: cac:ProcurementProject/cbc:ProcurementTypeCode",
+            "cpv_main": "TED eForms XML: cac:ProcurementProject/cac:MainCommodityClassification/cbc:ItemClassificationCode",
+            "estimated_value": "TED eForms XML: cac:RequestedTenderTotal/cbc:EstimatedOverallContractAmount",
+            "scope": "TED eForms XML: cac:ProcurementProject/cbc:Description",
+            "buyer_unit": "TED eForms XML: cac:ContractingParty/cac:Party",
+        },
         "buyer_unit": orgs.get(buyer_id, {}),
         "review_body": orgs.get(review_id, {}) if review_id and review_id != buyer_id else {},
     }

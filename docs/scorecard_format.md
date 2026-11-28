@@ -76,7 +76,8 @@ only reads it. Nobody types a number by hand anywhere else, so the app and the w
 | Field | Type |
 |---|---|
 | `buyer`, `country` | string |
-| `signal_date`, `signal_ref`, `signal_url`, `signal_title` | strings (url nullable) |
+| `signal_date`, `signal_ref`, `signal_url`, `signal_title` | strings; date/ref/url nullable when no source notice publication is available |
+| `predicted_end_date` | optional `YYYY-MM-DD` modeled insurance contract end date; never a notice publication date |
 | `tender_date`, `tender_ref`, `tender_url`, `tender_title` | strings, **all null for a miss** |
 | `lag_days` | int, nullable |
 | `note` | string, nullable — e.g. why it missed |
@@ -93,3 +94,9 @@ only reads it. Nobody types a number by hand anywhere else, so the app and the w
 | `note` | string, nullable |
 
 The viewer embeds the first rows of each `path` if the file exists.
+
+## Deterministic normalization and validation
+
+Run `python scripts/validate_scorecard.py` to validate the analysis-to-viewer contract. Run `python scripts/validate_scorecard.py --write` to sync each `engine_lift` from the matching `playbook_id` in `outputs/rules.json`, normalize modeled insurance dates, and then validate. Analysis-owned hit rates and examples are preserved; this script does not recompute them.
+
+The optional top-level `signal_counting` object explains why 18 tested signals appear in 17 rule rows: the `buyer_size_advisor` row groups Buyer size and advisor hired as two signals. The viewer shows `example_selection` when a rule's example list was selected for relevance rather than randomly.
