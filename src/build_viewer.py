@@ -9,6 +9,9 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+
+import pandas as pd
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 OUT_DIR = ROOT_DIR / "outputs"
@@ -19,6 +22,10 @@ VIEWER_DIR.mkdir(parents=True, exist_ok=True)
 # Rebuild after adding new utility classes to HTML_TEMPLATE:
 #   npx tailwindcss@3.4.17 -i src/viewer_assets/tailwind.in.css --content ./src/build_viewer.py -o src/viewer_assets/tailwind.css --minify
 TAILWIND_CSS_PATH = Path(__file__).resolve().parent / "viewer_assets" / "tailwind.css"
+
+# Shared contract with analysis/ (format: docs/scorecard_format.md). Optional: viewer falls back to engine numbers.
+SCORECARD_PATH = OUT_DIR / "scorecard.json"
+LIVE_LIST_PREVIEW_ROWS = 8
 
 
 HTML_TEMPLATE = """<!DOCTYPE html>
@@ -65,7 +72,8 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         <span class="text-sm font-bold tracking-tight text-[#0F172A]">SignalBefore</span>
       </div>
       <nav class="flex items-center gap-6 h-full overflow-x-auto" role="tablist">
-        <button class="tab-btn h-full text-sm whitespace-nowrap transition-colors" role="tab" aria-selected="true" data-tab="watchlist">2027 Watchlist</button>
+        <button class="tab-btn h-full text-sm whitespace-nowrap transition-colors" role="tab" aria-selected="true" data-tab="story">Story</button>
+        <button class="tab-btn h-full text-sm whitespace-nowrap transition-colors" role="tab" aria-selected="false" data-tab="watchlist">2027 Watchlist</button>
         <button class="tab-btn h-full text-sm whitespace-nowrap transition-colors" role="tab" aria-selected="false" data-tab="proof">Past Proof (X → Y)</button>
         <button class="tab-btn h-full text-sm whitespace-nowrap transition-colors" role="tab" aria-selected="false" data-tab="rules">Rules</button>
         <button class="tab-btn h-full text-sm whitespace-nowrap transition-colors" role="tab" aria-selected="false" data-tab="live">Live Scan &amp; Agent</button>
@@ -76,13 +84,22 @@ HTML_TEMPLATE = """<!DOCTYPE html>
   <main class="max-w-5xl mx-auto px-6 py-8">
     <!-- Compact Hero + 4 Minimal Telemetry Tiles -->
     <section class="mb-8">
-      <h1 class="text-2xl font-bold tracking-tight text-[#0F172A] mb-1">Spot public purchases before the tender drops.</h1>
-      <p class="text-sm text-[#64748B] mb-5">Early signals across 8 public-sector streams, verified on dated historical cases.</p>
+      <div class="flex items-center gap-2 mb-1">
+        <h1 class="text-2xl font-bold tracking-tight text-[#0F172A]">Spot public purchases before the tender drops.</h1>
+        <span id="draft-badge" class="hidden text-xs font-medium text-amber-700 bg-amber-50 border border-amber-200 rounded-md px-2 py-0.5 whitespace-nowrap">Draft numbers</span>
+      </div>
+      <p id="hero-sub" class="text-sm text-[#64748B] mb-5">Early signals across 8 public-sector streams, verified on dated historical cases.</p>
       <div id="stat-grid" class="grid grid-cols-2 md:grid-cols-4 gap-3"></div>
     </section>
 
-    <!-- TAB 1: 2027 WATCHLIST (DEFAULT) -->
-    <section id="panel-watchlist" class="tab-panel">
+    <!-- TAB 0: OPENING STORY (DEFAULT) -->
+    <section id="panel-story" class="tab-panel space-y-6">
+      <div id="story-card" class="border border-slate-200 rounded-2xl p-6 bg-white"></div>
+      <div id="live-lists" class="space-y-6"></div>
+    </section>
+
+    <!-- TAB 1: 2027 WATCHLIST -->
+    <section id="panel-watchlist" class="tab-panel hidden">
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
         <div id="watch-chips" class="flex flex-wrap items-center gap-1.5"></div>
         <input id="watch-search" type="text" placeholder="Search buyer or signal" class="w-full md:w-56 bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-sm text-[#0F172A] focus:outline-none focus:border-[#0F172A]" />
@@ -102,6 +119,8 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 
     <!-- TAB 2: PAST PROOF (X -> Y) -->
     <section id="panel-proof" class="tab-panel hidden">
+      <div id="proof-scorecard" class="space-y-4 mb-8"></div>
+      <h2 class="text-base font-semibold tracking-tight text-[#0F172A] mb-3">Engine cases (hits only, not yet placebo-checked)</h2>
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
         <div id="proof-chips" class="flex flex-wrap items-center gap-1.5"></div>
         <input id="proof-search" type="text" placeholder="Search buyer or tender" class="w-full md:w-56 bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-sm text-[#0F172A] focus:outline-none focus:border-[#0F172A]" />
@@ -121,6 +140,8 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 
     <!-- TAB 3: EXPLICIT RULES -->
     <section id="panel-rules" class="tab-panel hidden">
+      <div id="rules-tiers" class="space-y-6 mb-8"></div>
+      <h2 id="engine-rules-title" class="text-base font-semibold tracking-tight text-[#0F172A] mb-3">Engine rules (lift vs buyer baseline)</h2>
       <div class="border border-slate-200 rounded-2xl overflow-hidden bg-white mb-6">
         <div class="hidden md:grid grid-cols-12 gap-4 px-5 py-2.5 bg-[#F8FAFC] border-b border-slate-200 text-xs font-medium text-[#64748B]">
           <div class="col-span-2">Rule</div>
@@ -240,6 +261,8 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     const RULES = __RULES_JSON__;
     const CASES = __CASES_JSON__;
     const WATCHLIST = __WATCHLIST_JSON__;
+    const SCORECARD = __SCORECARD_JSON__;
+    const LIVE_ROWS = __LIVE_ROWS_JSON__;
 
     const STREAMS = [
       ["ALL", "All"],
@@ -270,9 +293,40 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       return `${m[Number(s[1])-1]} '${s[0].slice(2)} – ${m[Number(e[1])-1]} '${e[0].slice(2)}`;
     }
 
-    // 1. Minimal 4-Tile Telemetry Strip
+    const pct = x => (x === null || x === undefined) ? "–" : `${(x * 100).toFixed(1)}%`;
+    const num = x => (x === null || x === undefined) ? "–" : x;
+    const TIERS = [
+      ["use", "Use: tells you when to call", "Beats a placebo or comparison group and holds on held-out data."],
+      ["who", "Who to watch", "Tells you which buyers will buy more, not when."],
+      ["not_proven", "Tested and rejected", "Weak, inconclusive, or no better than the comparison group."],
+      ["pending", "Engine rules not yet placebo-tested", "Lift here is against the buyer's own baseline, which is not the same test."],
+    ];
+
+    // 1. Minimal 4-Tile Telemetry Strip (scorecard numbers when present)
     const hm = SUMMARY.headline_metrics;
-    document.getElementById("stat-grid").innerHTML = `
+    if (SCORECARD) {
+      const h = SCORECARD.headline;
+      if (SCORECARD.status !== "final") document.getElementById("draft-badge").classList.remove("hidden");
+      document.getElementById("hero-sub").textContent =
+        `${h.signals_tested} public signals tested against a placebo or comparison group; ${h.signals_passed} pass. Every number links to dated TED notices.`;
+      document.getElementById("stat-grid").innerHTML = `
+      <div class="bg-[#0F172A] text-white rounded-xl px-4 py-3.5">
+        <div class="text-xl font-bold tracking-tight">${pct(h.best_hit_rate)} <span class="text-sm font-medium text-slate-300">vs ${pct(h.best_baseline_rate)}</span></div>
+        <div class="text-xs text-slate-300 whitespace-nowrap">No-winner tenders re-run in 9 months</div>
+      </div>
+      <div class="bg-[#F8FAFC] border border-slate-200 rounded-xl px-4 py-3.5">
+        <div class="text-xl font-bold tracking-tight text-[#0F172A]">${num(h.best_median_lead_months)} mo</div>
+        <div class="text-xs text-[#64748B] whitespace-nowrap">Median time to re-run</div>
+      </div>
+      <div class="bg-[#F8FAFC] border border-slate-200 rounded-xl px-4 py-3.5">
+        <div class="text-xl font-bold tracking-tight text-[#0F172A]">${h.signals_passed} of ${h.signals_tested}</div>
+        <div class="text-xs text-[#64748B] whitespace-nowrap">Signals that pass the test</div>
+      </div>
+      <div class="bg-[#F8FAFC] border border-slate-200 rounded-xl px-4 py-3.5">
+        <div class="text-xl font-bold tracking-tight text-[#0F172A]">${Number(h.open_live_count).toLocaleString()}</div>
+        <div class="text-xs text-[#64748B] whitespace-nowrap">Open no-winner procedures now</div>
+      </div>`;
+    } else document.getElementById("stat-grid").innerHTML = `
       <div class="bg-[#0F172A] text-white rounded-xl px-4 py-3.5">
         <div class="text-xl font-bold tracking-tight">+${hm.median_advance_warning_days}d</div>
         <div class="text-xs text-slate-300 whitespace-nowrap">Median lead before drop</div>
@@ -414,6 +468,153 @@ HTML_TEMPLATE = """<!DOCTYPE html>
           <td class="py-2.5 px-5 text-right text-[#64748B] whitespace-nowrap">${s.lag_median}d</td>
         </tr>
       `).join("");
+    }
+
+    // 4b. Scorecard renderers: opening story + live lists
+    function link(url, label) {
+      return url ? `<a href="${esc(url)}" target="_blank" rel="noopener" class="underline text-[#0F172A]">${esc(label)} ↗</a>` : esc(label || "");
+    }
+
+    function renderStory() {
+      const card = document.getElementById("story-card");
+      const s = SCORECARD && SCORECARD.story;
+      if (!s) {
+        card.innerHTML = `<p class="text-sm text-[#64748B] mb-0">No outputs/scorecard.json yet. Open the 2027 Watchlist tab.</p>`;
+        return;
+      }
+      const val = s.value ? `${s.currency} ${Number(s.value).toLocaleString()}` : "";
+      card.innerHTML = `
+        <div class="text-xs text-[#64748B] mb-1">${esc(s.country)} · Closed with no winner on ${esc(s.signal_date)}${val ? " · " + esc(val) : ""}</div>
+        <h2 class="text-xl font-bold tracking-tight text-[#0F172A] mb-4">${esc(s.buyer)}: ${esc(s.title)}</h2>
+        <ol class="space-y-2 text-sm text-[#334155] mb-5 list-decimal pl-5">${(s.pitch || []).map(p => `<li>${esc(p)}</li>`).join("")}</ol>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-5">
+          <div class="bg-[#F8FAFC] border border-slate-200 rounded-xl px-4 py-3">
+            <div class="text-xs text-[#64748B]">Signal (Date X)</div>
+            <div class="text-sm font-medium">${link(s.signal_url, "TED " + s.signal_ref)}</div>
+          </div>
+          <div class="bg-[#F8FAFC] border border-slate-200 rounded-xl px-4 py-3">
+            <div class="text-xs text-[#64748B]">Expected re-run window</div>
+            <div class="text-sm font-medium text-[#0F172A]">${esc(fmtWindow(s.expected_window_start, s.expected_window_end))}</div>
+          </div>
+          <div class="bg-[#F8FAFC] border border-slate-200 rounded-xl px-4 py-3">
+            <div class="text-xs text-[#64748B]">Median re-run date</div>
+            <div class="text-sm font-medium text-[#0F172A]">${esc(s.expected_median_date || "")}</div>
+          </div>
+        </div>
+        <div class="font-semibold text-sm text-[#0F172A] mb-1.5">What the supplier does now</div>
+        <ul class="space-y-1 text-sm text-[#475569]">${(s.next_steps || []).map(x => `<li>✓ ${esc(x)}</li>`).join("")}</ul>`;
+    }
+
+    function renderLiveLists() {
+      const el = document.getElementById("live-lists");
+      const lists = (SCORECARD && SCORECARD.live_lists) || [];
+      el.innerHTML = lists.map(l => {
+        const rows = LIVE_ROWS[l.id] || [];
+        const cols = rows.length ? Object.keys(rows[0]) : [];
+        const body = rows.length ? `
+          <div class="overflow-x-auto"><table class="w-full text-left border-collapse text-xs">
+            <thead><tr class="border-b border-slate-200 text-[#64748B]">${cols.map(c => `<th class="py-2 px-4 font-medium whitespace-nowrap">${esc(c)}</th>`).join("")}</tr></thead>
+            <tbody class="divide-y divide-slate-200">${rows.map(r => `<tr>${cols.map(c => {
+              const v = r[c];
+              const cell = (c === "nid" || c === "award") && v ? link(`https://ted.europa.eu/en/notice/-/detail/${v}`, v) : esc(v ?? "");
+              return `<td class="py-2 px-4 text-[#334155] whitespace-nowrap">${cell}</td>`;
+            }).join("")}</tr>`).join("")}</tbody>
+          </table></div>` : `<div class="px-5 py-4 text-xs text-[#64748B]">${esc(l.path)} not found on this machine (merge the analysis branch).</div>`;
+        return `
+        <div class="border border-slate-200 rounded-2xl overflow-hidden bg-white">
+          <div class="px-5 py-3 bg-[#F8FAFC] border-b border-slate-200 flex items-center justify-between gap-3">
+            <span class="text-xs font-semibold text-[#0F172A]">${esc(l.title)} · ${Number(l.count).toLocaleString()}</span>
+            <span class="text-xs text-[#64748B] truncate">${esc(l.note || l.path)}</span>
+          </div>${body}
+        </div>`;
+      }).join("");
+    }
+
+    // 4c. Scorecard renderers: tiered rules
+    const has = x => x !== null && x !== undefined;
+    function ruleNumbers(r) {
+      const parts = [];
+      if (has(r.hit_rate)) {
+        const base = has(r.baseline_rate) ? ` vs ${pct(r.baseline_rate)}` : "";
+        const n = r.n_events ? ` <span class="text-xs text-[#64748B]">(${has(r.n_hits) ? r.n_hits + "/" : "n="}${Number(r.n_events).toLocaleString()})</span>` : "";
+        parts.push(`<span>Right <strong class="text-[#0F172A]">${pct(r.hit_rate)}</strong>${base}${n}</span>`);
+      }
+      if (has(r.lift)) parts.push(`<span>Lift <strong class="text-[#0F172A]">${r.lift}×</strong> <span class="text-xs text-[#64748B]">vs ${esc(r.lift_basis || "")}</span></span>`);
+      if (r.median_lead_months) parts.push(`<span>Median lead <strong class="text-[#0F172A]">${r.median_lead_months} mo</strong></span>`);
+      return parts.join(`<span class="text-slate-300">·</span>`);
+    }
+
+    function verdictClass(tier) {
+      if (tier === "use") return "bg-emerald-50 text-emerald-700 border-emerald-200";
+      if (tier === "not_proven") return "bg-slate-50 text-[#64748B] border-slate-200";
+      return "bg-amber-50 text-amber-700 border-amber-200";
+    }
+
+    function renderTiers() {
+      const el = document.getElementById("rules-tiers");
+      if (!SCORECARD) { el.innerHTML = ""; return; }
+      document.getElementById("engine-rules-title").textContent = "Engine rules, original numbers (lift vs buyer baseline, before the placebo check)";
+      el.innerHTML = TIERS.map(([tier, title, sub]) => {
+        const rs = SCORECARD.rules.filter(r => r.tier === tier);
+        if (!rs.length) return "";
+        return `
+        <div>
+          <div class="flex items-baseline justify-between gap-3 mb-2">
+            <h2 class="text-base font-semibold tracking-tight text-[#0F172A]">${esc(title)} <span class="text-xs font-normal text-[#64748B]">(${rs.length})</span></h2>
+            <span class="text-xs text-[#64748B] hidden md:inline">${esc(sub)}</span>
+          </div>
+          <div class="border border-slate-200 rounded-2xl overflow-hidden bg-white divide-y divide-slate-200">
+            ${rs.map(r => `
+            <div class="px-5 py-3.5">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                <div class="text-sm font-medium text-[#0F172A]">${esc(r.name)}${r.engine_rule ? ` <span class="text-xs text-[#64748B]">· ${esc(r.engine_rule)}${r.engine_lift && r.source !== "engine" ? ` (engine said ${r.engine_lift}×)` : ""}</span>` : ""}</div>
+                <span class="text-xs font-medium border rounded-md px-2 py-0.5 whitespace-nowrap ${verdictClass(tier)}">${esc(r.verdict)}</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-[#475569]">${ruleNumbers(r)}</div>
+              ${r.heldout ? `<div class="text-xs text-[#64748B] mt-1">Held-out: ${r.heldout_passed === true ? "✓ " : r.heldout_passed === false ? "✗ " : ""}${esc(r.heldout)}</div>` : ""}
+              ${r.sample ? `<div class="text-xs text-[#64748B] mt-0.5">${esc(r.sample)}</div>` : ""}
+            </div>`).join("")}
+          </div>
+        </div>`;
+      }).join("");
+    }
+
+    // 4d. Scorecard renderers: hits next to misses
+    function exampleRow(e, isHit) {
+      const tender = isHit
+        ? `${link(e.tender_url, e.tender_ref || "")} <span class="text-[#64748B]">${esc(e.tender_date || "")}</span><div class="text-[#334155] truncate">${esc(e.tender_title || "")}</div>`
+        : `<span class="text-[#64748B]">${esc(e.note || "No re-tender found")}</span>`;
+      return `
+        <div class="px-4 py-2.5 grid grid-cols-1 md:grid-cols-12 gap-2 text-xs items-center">
+          <div class="md:col-span-1"><span class="font-semibold ${isHit ? "text-emerald-700" : "text-[#64748B]"}">${isHit ? "Hit" : "Miss"}</span></div>
+          <div class="md:col-span-3 min-w-0"><div class="font-medium text-[#0F172A] truncate">${esc(e.buyer)}</div><div class="text-[#64748B]">${esc(e.country || "")}</div></div>
+          <div class="md:col-span-4 min-w-0">${e.signal_ref ? link(e.signal_url, e.signal_ref) + " " : ""}<span class="text-[#64748B]">${esc(e.signal_date || "")}</span><div class="text-[#334155] truncate">${esc(e.signal_title || "")}</div></div>
+          <div class="md:col-span-1 text-center">${isHit && e.lag_days ? `<span class="font-semibold text-[#0F172A]">+${e.lag_days}d</span>` : ""}</div>
+          <div class="md:col-span-3 min-w-0">${tender}</div>
+        </div>`;
+    }
+
+    function renderProofScorecard() {
+      const el = document.getElementById("proof-scorecard");
+      if (!SCORECARD) { el.innerHTML = ""; return; }
+      const withEx = SCORECARD.rules.filter(r => r.examples && ((r.examples.hits || []).length || (r.examples.misses || []).length));
+      el.innerHTML = `<h2 class="text-base font-semibold tracking-tight text-[#0F172A]">Hits and misses per rule</h2>` + withEx.map(r => {
+        const hits = (r.examples.hits || []).slice(0, 5), misses = (r.examples.misses || []).slice(0, 5);
+        const missNote = has(r.hit_rate) ? `${pct(1 - r.hit_rate)} of signals had no re-run in the window.` : "";
+        return `
+        <div class="border border-slate-200 rounded-2xl overflow-hidden bg-white">
+          <div class="px-5 py-3 bg-[#F8FAFC] border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-[#0F172A]">${esc(r.name)}</span>
+            <span class="text-xs text-[#64748B]">${ruleNumbers(r)}</span>
+          </div>
+          <div class="divide-y divide-slate-200">
+            ${hits.map(e => exampleRow(e, true)).join("")}
+            ${misses.map(e => exampleRow(e, false)).join("")}
+            ${!misses.length ? `<div class="px-4 py-2.5 text-xs text-[#64748B]">Misses: ${esc(missNote)} Dated miss cases pending from analysis.</div>` : ""}
+            ${!hits.length ? `<div class="px-4 py-2.5 text-xs text-[#64748B]">Dated hit cases pending from analysis.</div>` : ""}
+          </div>
+        </div>`;
+      }).join("");
     }
 
     // 5. Modals (Escape + backdrop click)
@@ -650,6 +851,10 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       });
     });
 
+    renderStory();
+    renderLiveLists();
+    renderTiers();
+    renderProofScorecard();
     renderWatchlist();
     renderProofs();
     renderRules();
@@ -659,13 +864,33 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 """
 
 
+def _safe_json(obj: Any) -> str:
+    """JSON for embedding inside <script>: no NaN, and no literal '</' that could close the tag."""
+    return json.dumps(obj, ensure_ascii=False, allow_nan=False).replace("</", "<\\/")
+
+
+def _load_scorecard() -> Tuple[Optional[Dict[str, Any]], Dict[str, List[Dict[str, Any]]]]:
+    """Read outputs/scorecard.json (owned by analysis/) plus the first rows of each live list it points to."""
+    if not SCORECARD_PATH.exists():
+        return None, {}
+    scorecard = json.loads(SCORECARD_PATH.read_text(encoding="utf-8"))
+    live_rows: Dict[str, List[Dict[str, Any]]] = {}
+    for lst in scorecard.get("live_lists", []):
+        path = ROOT_DIR / str(lst.get("path", ""))
+        if not path.is_file():
+            continue
+        df = pd.read_csv(path).head(LIVE_LIST_PREVIEW_ROWS)
+        live_rows[str(lst["id"])] = json.loads(df.to_json(orient="records", force_ascii=False))
+    return scorecard, live_rows
+
+
 def build_viewer_html() -> Path:
     summary = (OUT_DIR / "metrics_summary.json").read_text(encoding="utf-8")
     rules = (OUT_DIR / "rules.json").read_text(encoding="utf-8")
     cases = (OUT_DIR / "backtest_cases.json").read_text(encoding="utf-8")
     watchlist = (OUT_DIR / "watchlist_live.json").read_text(encoding="utf-8")
-
     tailwind_css = TAILWIND_CSS_PATH.read_text(encoding="utf-8")
+    scorecard, live_rows = _load_scorecard()
 
     html = (
         HTML_TEMPLATE.replace("__TAILWIND_CSS__", tailwind_css)
@@ -673,6 +898,8 @@ def build_viewer_html() -> Path:
         .replace("__RULES_JSON__", rules)
         .replace("__CASES_JSON__", cases)
         .replace("__WATCHLIST_JSON__", watchlist)
+        .replace("__SCORECARD_JSON__", _safe_json(scorecard))
+        .replace("__LIVE_ROWS_JSON__", _safe_json(live_rows))
     )
     out_file = VIEWER_DIR / "index.html"
     out_file.write_text(html, encoding="utf-8")
