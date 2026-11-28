@@ -1,0 +1,189 @@
+{
+  "query": "PagoPA",
+  "notices_scanned": 79,
+  "signals": [
+    {
+      "playbook_id": "PB-02",
+      "playbook_name": "Contract Distress / Modification Trigger",
+      "buyer_name": "Pagopa",
+      "country": "ITA",
+      "signal_date": "2026-09-30",
+      "signal_title": "Italy – Software package and information systems – Accordo Quadro Consip per la fornitura di servizi IAAS e PAAS – II Edizione – ID 2746",
+      "signal_short": "Accordo Quadro Consip per la fornitura di servizi IAAS e PAAS – II Edizione – ID…",
+      "signal_url": "https://ted.europa.eu/en/notice/-/detail/671453-2026",
+      "predicted_category": "CPV 48 (Software packages & information systems)",
+      "category_short": "Software Systems",
+      "expected_window": "2026-11-29 to 2027-06-27",
+      "trace": [
+        "Detected Contract Modification (Art. 72) (671453-2026) published on 2026-09-30.",
+        "Zero competitive calls in CPV 48 (Software packages & information systems) since 2026-09-30; EU Art. 72 caps further non-competed modifications."
+      ],
+      "playbook": {
+        "strategy_name": "Mid-Contract Distress / Scope-Ceiling Intervention",
+        "why_winnable": "Pagopa filed a formal modification or sole-source VEAT notice (Italy – Software package and information systems – Accordo Quadro Consip per la fornitura ). Under EU Art. 72 modification caps (max 50% value bump), buyers hitting modification limits are legally forced into a fresh open tender.",
+        "eu_legal_basis": "EU Directive 2014/24/EU Art. 40 (Preliminary Market Consultations)",
+        "recommended_lead_days": "60–270 days before tender publication",
+        "action_steps": [
+          "Immediate: Pull the modification/VEAT justification for Pagopa to pinpoint whether the pain is cost overrun, missing capability, or capacity ceiling.",
+          "60–150 days pre-tender: Pitch a multi-vendor lot structure during Art. 40 market dialogue so the buyer avoids single-vendor bottlenecking.",
+          "Positioning: Offer fixed-price migration and SLA guarantees addressing the exact bottleneck in CPV 48 (Software packages & information systems)."
+        ]
+      }
+    },
+    {
+      "playbook_id": "PB-05",
+      "playbook_name": "Single-Bid Expiry -> Contestable Renewal",
+      "buyer_name": "PagoPA S.p.A.",
+      "country": "ITA",
+      "signal_date": "2024-12-27",
+      "signal_title": "1-Bid Contract Expiring 2027-09-27: Italy – IT software package – GARA EUROPEA A PROCEDURA APERTA PER L’AFFIDAMENTO DELLA FORNITURA DEL TOOL QUALTRICS",
+      "signal_short": "1-Bid Expiring 2027-09-27: Gara europea a procedura aperta per l’affidamento della fornitur…",
+      "signal_url": "https://ted.europa.eu/en/notice/-/detail/795205-2024",
+      "predicted_category": "CPV 48 (Software packages & information systems)",
+      "category_short": "Software Systems",
+      "expected_window": "2027-04-30 to 2027-08-28",
+      "trace": [
+        "Award 795205-2024 (EUR 1,700,000) had ONLY 1 BID (winner: Hesplora S.r.L.) and expires 2027-09-27.",
+        "Buyer must re-tender before expiry and faces single-vendor lock-in exposure."
+      ],
+      "playbook": {
+        "strategy_name": "Uncontested Single-Bid Incumbent Displacement",
+        "why_winnable": "Prior contract had only 1 bidder (Hesplora S.r.L.). Public procurement officers dislike single-bid renewals because audit authorities flag vendor lock-in.",
+        "eu_legal_basis": "EU Directive 2014/24/EU Art. 40 (Preliminary Market Consultations)",
+        "recommended_lead_days": "90–210 days before tender publication",
+        "action_steps": [
+          "Day 1–14: Request the current contract & SLA annexes under national open-records rules from PagoPA S.p.A..",
+          "Month 6–9 before expiry: Request a 30-min Preliminary Market Consultation (explicitly permitted under EU Directive 2014/24/EU Art. 40).",
+          "Spec-shaping move: Show PagoPA S.p.A. which proprietary lock-in clause blocked 2nd bids last cycle and share vendor-neutral functional equivalents for CPV 48 (Software packages & information systems).",
+          "Pre-bid prep: Line up local reference cases and interoperability proof before the call for competition drops."
+        ]
+      }
+    },
+    {
+      "playbook_id": "PB-01",
+      "playbook_name": "Cross-CPV Supply-Chain Cascade",
+      "buyer_name": "Pagopa",
+      "country": "ITA",
+      "signal_date": "2026-09-30",
+      "signal_title": "Italy – Software package and information systems – Accordo Quadro Consip per la fornitura di servizi IAAS e PAAS – II Edizione – ID 2746",
+      "signal_short": "Accordo Quadro Consip per la fornitura di servizi IAAS e PAAS – II Edizione – ID…",
+      "signal_url": "https://ted.europa.eu/en/notice/-/detail/671453-2026",
+      "predicted_category": "CPV 72 (IT services: consulting, software dev & cloud)",
+      "category_short": "IT & Cloud",
+      "expected_window": "2026-11-28 to 2027-02-27",
+      "trace": [
+        "Upstream CPV 48 (Software packages & information systems) published 2026-09-30 (671453-2026).",
+        "Rule 48->72 (1.87x historical lift): Core software package acquisition precedes custom integration & support tender."
+      ],
+      "playbook": {
+        "strategy_name": "Upstream Project Cascade Positioning",
+        "why_winnable": "Upstream procurement at Pagopa (Italy – Software package and information systems – Accordo Quadro Consip per la fornitura di servizi) triggers downstream CPV 72 (IT services: consulting, software dev & cloud) demand in 51–140 days.",
+        "eu_legal_basis": "EU Directive 2014/24/EU Art. 40 (Preliminary Market Consultations)",
+        "recommended_lead_days": "51–140 days before tender publication",
+        "action_steps": [
+          "Immediate: Map the upstream prime contractor / engineering firm awarded Stage 1 at Pagopa — they frequently draft downstream equipment & sub-system specs.",
+          "90–180 days pre-tender: Share BIM objects, technical dimensions, and lifecycle TCO benchmarks with Pagopa's project office under Art. 40 market dialogue.",
+          "Monitor Prior Information Notices (PINs) and pre-stage required certifications before tender publication."
+        ]
+      }
+    },
+    {
+      "playbook_id": "PB-01",
+      "playbook_name": "Cross-CPV Supply-Chain Cascade",
+      "buyer_name": "PagoPA S.p.A.",
+      "country": "ITA",
+      "signal_date": "2026-11-26",
+      "signal_title": "Italy – Personnel and payroll services – Gara europea a procedura aperta per l&#8217;affidamento delle attivit&#224; di payroll e di servizi di consulenza del lavoro, ivi inclusi i servizi di supporto tecnico-specialistico",
+      "signal_short": "Gara europea a procedura aperta per l&#8217;affidamento delle attivit&#224; di pa…",
+      "signal_url": "https://ted.europa.eu/en/notice/-/detail/822303-2026",
+      "predicted_category": "CPV 72 (IT services: consulting, software dev & cloud)",
+      "category_short": "IT & Cloud",
+      "expected_window": "2027-01-15 to 2027-05-07",
+      "trace": [
+        "Upstream CPV 79 (Business, management & legal consulting) published 2026-11-26 (822303-2026).",
+        "Rule 79->72 (1.82x historical lift): Management/IT strategy advisory precedes IT implementation & cloud tender."
+      ],
+      "playbook": {
+        "strategy_name": "Upstream Project Cascade Positioning",
+        "why_winnable": "Upstream procurement at PagoPA S.p.A. (Italy – Personnel and payroll services – Gara europea a procedura aperta per l&#8217;affidamento del) triggers downstream CPV 72 (IT services: consulting, software dev & cloud) demand in 50–162 days.",
+        "eu_legal_basis": "EU Directive 2014/24/EU Art. 40 (Preliminary Market Consultations)",
+        "recommended_lead_days": "50–162 days before tender publication",
+        "action_steps": [
+          "Immediate: Map the upstream prime contractor / engineering firm awarded Stage 1 at PagoPA S.p.A. — they frequently draft downstream equipment & sub-system specs.",
+          "90–180 days pre-tender: Share BIM objects, technical dimensions, and lifecycle TCO benchmarks with PagoPA S.p.A.'s project office under Art. 40 market dialogue.",
+          "Monitor Prior Information Notices (PINs) and pre-stage required certifications before tender publication."
+        ]
+      }
+    }
+  ],
+  "historical_proofs": [
+    {
+      "rule": "PB-02 (Distress -> Re-Tender)",
+      "signal_date": "2026-01-19",
+      "signal_ref": "34962-2026",
+      "signal_url": "https://ted.europa.eu/en/notice/-/detail/34962-2026",
+      "tender_date": "2026-08-05",
+      "tender_ref": "543609-2026",
+      "tender_title": "Italy – Software supply services – GARA EUROPEA A PROCEDURA APERTA PER L&#8217;AFFIDAMENTO, TRAMITE CONTRATTO DEL SERVIZIO DI PROCESS MINING TRAMITE IL TOOL CELONIS IN MODALITA&#8217; SaaS E DEI SERVIZI DI SUPPORTO SPECIALISTICO",
+      "tender_url": "https://ted.europa.eu/en/notice/-/detail/543609-2026",
+      "lead_days": 198
+    },
+    {
+      "rule": "PB-02 (Distress -> Re-Tender)",
+      "signal_date": "2026-02-16",
+      "signal_ref": "107594-2026",
+      "signal_url": "https://ted.europa.eu/en/notice/-/detail/107594-2026",
+      "tender_date": "2026-08-05",
+      "tender_ref": "543609-2026",
+      "tender_title": "Italy – Software supply services – GARA EUROPEA A PROCEDURA APERTA PER L&#8217;AFFIDAMENTO, TRAMITE CONTRATTO DEL SERVIZIO DI PROCESS MINING TRAMITE IL TOOL CELONIS IN MODALITA&#8217; SaaS E DEI SERVIZI DI SUPPORTO SPECIALISTICO",
+      "tender_url": "https://ted.europa.eu/en/notice/-/detail/543609-2026",
+      "lead_days": 170
+    },
+    {
+      "rule": "PB-02 (Distress -> Re-Tender)",
+      "signal_date": "2026-03-06",
+      "signal_ref": "156203-2026",
+      "signal_url": "https://ted.europa.eu/en/notice/-/detail/156203-2026",
+      "tender_date": "2026-08-05",
+      "tender_ref": "543609-2026",
+      "tender_title": "Italy – Software supply services – GARA EUROPEA A PROCEDURA APERTA PER L&#8217;AFFIDAMENTO, TRAMITE CONTRATTO DEL SERVIZIO DI PROCESS MINING TRAMITE IL TOOL CELONIS IN MODALITA&#8217; SaaS E DEI SERVIZI DI SUPPORTO SPECIALISTICO",
+      "tender_url": "https://ted.europa.eu/en/notice/-/detail/543609-2026",
+      "lead_days": 152
+    },
+    {
+      "rule": "PB-02 (Distress -> Re-Tender)",
+      "signal_date": "2026-06-29",
+      "signal_ref": "442238-2026",
+      "signal_url": "https://ted.europa.eu/en/notice/-/detail/442238-2026",
+      "tender_date": "2026-08-05",
+      "tender_ref": "543609-2026",
+      "tender_title": "Italy – Software supply services – GARA EUROPEA A PROCEDURA APERTA PER L&#8217;AFFIDAMENTO, TRAMITE CONTRATTO DEL SERVIZIO DI PROCESS MINING TRAMITE IL TOOL CELONIS IN MODALITA&#8217; SaaS E DEI SERVIZI DI SUPPORTO SPECIALISTICO",
+      "tender_url": "https://ted.europa.eu/en/notice/-/detail/543609-2026",
+      "lead_days": 37
+    },
+    {
+      "rule": "PB-02 (Distress -> Re-Tender)",
+      "signal_date": "2026-07-03",
+      "signal_ref": "459684-2026",
+      "signal_url": "https://ted.europa.eu/en/notice/-/detail/459684-2026",
+      "tender_date": "2026-08-05",
+      "tender_ref": "543609-2026",
+      "tender_title": "Italy – Software supply services – GARA EUROPEA A PROCEDURA APERTA PER L&#8217;AFFIDAMENTO, TRAMITE CONTRATTO DEL SERVIZIO DI PROCESS MINING TRAMITE IL TOOL CELONIS IN MODALITA&#8217; SaaS E DEI SERVIZI DI SUPPORTO SPECIALISTICO",
+      "tender_url": "https://ted.europa.eu/en/notice/-/detail/543609-2026",
+      "lead_days": 33
+    },
+    {
+      "rule": "PB-02 (Distress -> Re-Tender)",
+      "signal_date": "2026-07-03",
+      "signal_ref": "460097-2026",
+      "signal_url": "https://ted.europa.eu/en/notice/-/detail/460097-2026",
+      "tender_date": "2026-08-05",
+      "tender_ref": "543609-2026",
+      "tender_title": "Italy – Software supply services – GARA EUROPEA A PROCEDURA APERTA PER L&#8217;AFFIDAMENTO, TRAMITE CONTRATTO DEL SERVIZIO DI PROCESS MINING TRAMITE IL TOOL CELONIS IN MODALITA&#8217; SaaS E DEI SERVIZI DI SUPPORTO SPECIALISTICO",
+      "tender_url": "https://ted.europa.eu/en/notice/-/detail/543609-2026",
+      "lead_days": 33
+    }
+  ],
+  "cached": false,
+  "cached_at": "2026-11-28 13:55 UTC"
+}

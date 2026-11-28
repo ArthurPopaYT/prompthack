@@ -35,4 +35,13 @@ uv run python radar.py maritime --chat "Which Finnish buyers have open 2027 lead
 
 # 5. Re-run rule discovery, chronological backtesting & rebuild viewer/index.html
 uv run python radar.py build
+
+# 6. Before the demo: save live scans for the preset buyers, then serve with no TED calls at all if Wi-Fi is bad
+uv run python radar.py warm-cache
+uv run python radar.py serve --offline
 ```
+
+The viewer is a single self-contained file (Tailwind CSS is inlined from `src/viewer_assets/tailwind.css`), so it
+renders without internet. Live scans fall back to the last saved copy in `outputs/scan_cache/` when TED is slow
+(12 s limit) or unreachable. Headline numbers, rule tiers and hits/misses come from `outputs/scorecard.json`
+(format: [`docs/scorecard_format.md`](docs/scorecard_format.md)), written by `analysis/`.

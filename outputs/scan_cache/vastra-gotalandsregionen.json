@@ -1,0 +1,67 @@
+{
+  "query": "Västra Götalandsregionen",
+  "notices_scanned": 200,
+  "signals": [
+    {
+      "playbook_id": "PB-05",
+      "playbook_name": "Single-Bid Expiry -> Contestable Renewal",
+      "buyer_name": "Västra Götalandsregionen",
+      "country": "SWE",
+      "signal_date": "2024-04-08",
+      "signal_title": "1-Bid Contract Expiring 2027-05-30: Sweden – Spectacles – Luppar och prismaglasögon",
+      "signal_short": "1-Bid Expiring 2027-05-30: Luppar och prismaglasögon",
+      "signal_url": "https://ted.europa.eu/en/notice/-/detail/204707-2024",
+      "predicted_category": "CPV 33 (Medical, imaging & hospital devices)",
+      "category_short": "Medical Devices",
+      "expected_window": "2026-12-31 to 2027-04-30",
+      "trace": [
+        "Award 204707-2024 (EUR 10,000,000) had ONLY 1 BID (winner: sole incumbent) and expires 2027-05-30.",
+        "Buyer must re-tender before expiry and faces single-vendor lock-in exposure."
+      ],
+      "playbook": {
+        "strategy_name": "Uncontested Single-Bid Incumbent Displacement",
+        "why_winnable": "Prior contract had only 1 bidder (uncontested incumbent). Public procurement officers dislike single-bid renewals because audit authorities flag vendor lock-in.",
+        "eu_legal_basis": "EU Directive 2014/24/EU Art. 40 (Preliminary Market Consultations)",
+        "recommended_lead_days": "90–210 days before tender publication",
+        "action_steps": [
+          "Day 1–14: Request the current contract & SLA annexes under national open-records rules from Västra Götalandsregionen.",
+          "Month 6–9 before expiry: Request a 30-min Preliminary Market Consultation (explicitly permitted under EU Directive 2014/24/EU Art. 40).",
+          "Spec-shaping move: Show Västra Götalandsregionen which proprietary lock-in clause blocked 2nd bids last cycle and share vendor-neutral functional equivalents for CPV 33 (Medical, imaging & hospital devices).",
+          "Pre-bid prep: Line up local reference cases and interoperability proof before the call for competition drops."
+        ]
+      }
+    },
+    {
+      "playbook_id": "PB-05",
+      "playbook_name": "Single-Bid Expiry -> Contestable Renewal",
+      "buyer_name": "Västra Götalandsregionen",
+      "country": "SWE",
+      "signal_date": "2024-04-30",
+      "signal_title": "1-Bid Contract Expiring 2026-12-30: Sweden – Medical information systems – IT-stöd för klinisk kvalitetsuppföljning",
+      "signal_short": "1-Bid Expiring 2026-12-30: IT-stöd för klinisk kvalitetsuppföljning",
+      "signal_url": "https://ted.europa.eu/en/notice/-/detail/258301-2024",
+      "predicted_category": "CPV 48 (Software packages & information systems)",
+      "category_short": "Software Systems",
+      "expected_window": "2026-11-28 to 2026-11-30",
+      "trace": [
+        "Award 258301-2024 (EUR 67,000,000) had ONLY 1 BID (winner: Medrave Software AB) and expires 2026-12-30.",
+        "Buyer must re-tender before expiry and faces single-vendor lock-in exposure."
+      ],
+      "playbook": {
+        "strategy_name": "Uncontested Single-Bid Incumbent Displacement",
+        "why_winnable": "Prior contract had only 1 bidder (Medrave Software AB). Public procurement officers dislike single-bid renewals because audit authorities flag vendor lock-in.",
+        "eu_legal_basis": "EU Directive 2014/24/EU Art. 40 (Preliminary Market Consultations)",
+        "recommended_lead_days": "90–210 days before tender publication",
+        "action_steps": [
+          "Day 1–14: Request the current contract & SLA annexes under national open-records rules from Västra Götalandsregionen.",
+          "Month 6–9 before expiry: Request a 30-min Preliminary Market Consultation (explicitly permitted under EU Directive 2014/24/EU Art. 40).",
+          "Spec-shaping move: Show Västra Götalandsregionen which proprietary lock-in clause blocked 2nd bids last cycle and share vendor-neutral functional equivalents for CPV 48 (Software packages & information systems).",
+          "Pre-bid prep: Line up local reference cases and interoperability proof before the call for competition drops."
+        ]
+      }
+    }
+  ],
+  "historical_proofs": [],
+  "cached": false,
+  "cached_at": "2026-11-28 13:55 UTC"
+}

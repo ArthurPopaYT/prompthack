@@ -1,0 +1,53 @@
+{
+  "query": "Helsingin kaupunki",
+  "notices_scanned": 200,
+  "signals": [],
+  "historical_proofs": [
+    {
+      "rule": "PB-02 (Distress -> Re-Tender)",
+      "signal_date": "2024-01-10",
+      "signal_ref": "16539-2024",
+      "signal_url": "https://ted.europa.eu/en/notice/-/detail/16539-2024",
+      "tender_date": "2024-03-08",
+      "tender_ref": "144528-2024",
+      "tender_title": "Finland – Medical equipments, pharmaceuticals and personal care products – Haavan alipaineimuhoidon laitteet ja tarvikkeet",
+      "tender_url": "https://ted.europa.eu/en/notice/-/detail/144528-2024",
+      "lead_days": 58
+    },
+    {
+      "rule": "PB-02 (Distress -> Re-Tender)",
+      "signal_date": "2024-01-18",
+      "signal_ref": "34674-2024",
+      "signal_url": "https://ted.europa.eu/en/notice/-/detail/34674-2024",
+      "tender_date": "2024-03-08",
+      "tender_ref": "144528-2024",
+      "tender_title": "Finland – Medical equipments, pharmaceuticals and personal care products – Haavan alipaineimuhoidon laitteet ja tarvikkeet",
+      "tender_url": "https://ted.europa.eu/en/notice/-/detail/144528-2024",
+      "lead_days": 50
+    },
+    {
+      "rule": "PB-02 (Distress -> Re-Tender)",
+      "signal_date": "2024-01-24",
+      "signal_ref": "48610-2024",
+      "signal_url": "https://ted.europa.eu/en/notice/-/detail/48610-2024",
+      "tender_date": "2024-03-08",
+      "tender_ref": "144528-2024",
+      "tender_title": "Finland – Medical equipments, pharmaceuticals and personal care products – Haavan alipaineimuhoidon laitteet ja tarvikkeet",
+      "tender_url": "https://ted.europa.eu/en/notice/-/detail/144528-2024",
+      "lead_days": 44
+    },
+    {
+      "rule": "PB-02 (Distress -> Re-Tender)",
+      "signal_date": "2024-03-06",
+      "signal_ref": "136775-2024",
+      "signal_url": "https://ted.europa.eu/en/notice/-/detail/136775-2024",
+      "tender_date": "2024-04-23",
+      "tender_ref": "240544-2024",
+      "tender_title": "Finland – Medical consumables – SUOJAUS JA PEITTELY",
+      "tender_url": "https://ted.europa.eu/en/notice/-/detail/240544-2024",
+      "lead_days": 48
+    }
+  ],
+  "cached": false,
+  "cached_at": "2026-11-28 13:55 UTC"
+}
