@@ -1,0 +1,134 @@
+{
+  "query": "Turun kaupunki",
+  "notices_scanned": 200,
+  "signals": [
+    {
+      "playbook_id": "PB-05",
+      "playbook_name": "Single-Bid Expiry -> Contestable Renewal",
+      "buyer_name": "Turun kaupunki",
+      "country": "FIN",
+      "signal_date": "2024-04-24",
+      "signal_title": "1-Bid Contract Expiring 2027-12-31: Finland – IT services: consulting, software development, Internet and support – Osallistuvan budjetoinnin, Asukasbudjetin, alusta ja takahuone ajalle 1.9.2023 (tavoite)-31.12.2027",
+      "signal_short": "1-Bid Expiring 2027-12-31: Osallistuvan budjetoinnin, Asukasbudjetin, alusta ja takahuone a…",
+      "signal_url": "https://ted.europa.eu/en/notice/-/detail/243556-2024",
+      "predicted_category": "CPV 72 (IT services: consulting, software dev & cloud)",
+      "category_short": "IT & Cloud",
+      "expected_window": "2027-08-03 to 2027-12-01",
+      "trace": [
+        "Award 243556-2024 (EUR 150,000) had ONLY 1 BID (winner: Mainio Tech Oy | Mainio Tech Oy) and expires 2027-12-31.",
+        "Buyer must re-tender before expiry and faces single-vendor lock-in exposure."
+      ],
+      "playbook": {
+        "strategy_name": "Uncontested Single-Bid Incumbent Displacement",
+        "why_winnable": "Prior contract had only 1 bidder (Mainio Tech Oy | Mainio Tech Oy). Public procurement officers dislike single-bid renewals because audit authorities flag vendor lock-in.",
+        "eu_legal_basis": "EU Directive 2014/24/EU Art. 40 (Preliminary Market Consultations)",
+        "recommended_lead_days": "90–210 days before tender publication",
+        "action_steps": [
+          "Day 1–14: Request the current contract & SLA annexes under national open-records rules from Turun kaupunki.",
+          "Month 6–9 before expiry: Request a 30-min Preliminary Market Consultation (explicitly permitted under EU Directive 2014/24/EU Art. 40).",
+          "Spec-shaping move: Show Turun kaupunki which proprietary lock-in clause blocked 2nd bids last cycle and share vendor-neutral functional equivalents for CPV 72 (IT services: consulting, software dev & cloud).",
+          "Pre-bid prep: Line up local reference cases and interoperability proof before the call for competition drops."
+        ]
+      }
+    },
+    {
+      "playbook_id": "PB-05",
+      "playbook_name": "Single-Bid Expiry -> Contestable Renewal",
+      "buyer_name": "Turun kaupunki | Kaarea Oy | Turun Vesihuolto Oy | Turun Raitiotie Oy | Turun seudun puhdistamo Oy | TVT Asunnot Oy | Turun Kaupunkiliikenne Oy",
+      "country": "FIN",
+      "signal_date": "2024-09-24",
+      "signal_title": "1-Bid Contract Expiring 2027-12-31: Finland – IT services: consulting, software development, Internet and support – Turun kaupungin omistamien yhtiöiden ICT-palvelut",
+      "signal_short": "1-Bid Expiring 2027-12-31: Turun kaupungin omistamien yhtiöiden ICT-palvelut",
+      "signal_url": "https://ted.europa.eu/en/notice/-/detail/572608-2024",
+      "predicted_category": "CPV 72 (IT services: consulting, software dev & cloud)",
+      "category_short": "IT & Cloud",
+      "expected_window": "2027-08-03 to 2027-12-01",
+      "trace": [
+        "Award 572608-2024 (EUR 3,600,000) had ONLY 1 BID (winner: Netox Oy) and expires 2027-12-31.",
+        "Buyer must re-tender before expiry and faces single-vendor lock-in exposure."
+      ],
+      "playbook": {
+        "strategy_name": "Uncontested Single-Bid Incumbent Displacement",
+        "why_winnable": "Prior contract had only 1 bidder (Netox Oy). Public procurement officers dislike single-bid renewals because audit authorities flag vendor lock-in.",
+        "eu_legal_basis": "EU Directive 2014/24/EU Art. 40 (Preliminary Market Consultations)",
+        "recommended_lead_days": "90–210 days before tender publication",
+        "action_steps": [
+          "Day 1–14: Request the current contract & SLA annexes under national open-records rules from Turun kaupunki | Kaarea Oy | Turun Vesihuolto Oy | Turun Raitiotie Oy | Turun seudun puhdistamo Oy | TVT Asunnot Oy | Turun Kaupunkiliikenne Oy.",
+          "Month 6–9 before expiry: Request a 30-min Preliminary Market Consultation (explicitly permitted under EU Directive 2014/24/EU Art. 40).",
+          "Spec-shaping move: Show Turun kaupunki | Kaarea Oy | Turun Vesihuolto Oy | Turun Raitiotie Oy | Turun seudun puhdistamo Oy | TVT Asunnot Oy | Turun Kaupunkiliikenne Oy which proprietary lock-in clause blocked 2nd bids last cycle and share vendor-neutral functional equivalents for CPV 72 (IT services: consulting, software dev & cloud).",
+          "Pre-bid prep: Line up local reference cases and interoperability proof before the call for competition drops."
+        ]
+      }
+    }
+  ],
+  "historical_proofs": [
+    {
+      "rule": "PB-02 (Distress -> Re-Tender)",
+      "signal_date": "2024-03-28",
+      "signal_ref": "186680-2024",
+      "signal_url": "https://ted.europa.eu/en/notice/-/detail/186680-2024",
+      "tender_date": "2024-06-26",
+      "tender_ref": "379937-2024",
+      "tender_title": "Finland – Information systems – HR järjestelmän hankinta ajalle 1.1.2025 (tavoite)-31.12.2028",
+      "tender_url": "https://ted.europa.eu/en/notice/-/detail/379937-2024",
+      "lead_days": 90
+    },
+    {
+      "rule": "PB-02 (Distress -> Re-Tender)",
+      "signal_date": "2024-05-23",
+      "signal_ref": "302743-2024",
+      "signal_url": "https://ted.europa.eu/en/notice/-/detail/302743-2024",
+      "tender_date": "2024-06-18",
+      "tender_ref": "358811-2024",
+      "tender_title": "Finland – Transport services (excl. Waste transport) – Ryhmien tilauskuljetuspalvelut ja koululaisten uima- ja urheilukuljetukset",
+      "tender_url": "https://ted.europa.eu/en/notice/-/detail/358811-2024",
+      "lead_days": 26
+    },
+    {
+      "rule": "PB-02 (Distress -> Re-Tender)",
+      "signal_date": "2024-05-23",
+      "signal_ref": "302886-2024",
+      "signal_url": "https://ted.europa.eu/en/notice/-/detail/302886-2024",
+      "tender_date": "2024-06-18",
+      "tender_ref": "358811-2024",
+      "tender_title": "Finland – Transport services (excl. Waste transport) – Ryhmien tilauskuljetuspalvelut ja koululaisten uima- ja urheilukuljetukset",
+      "tender_url": "https://ted.europa.eu/en/notice/-/detail/358811-2024",
+      "lead_days": 26
+    },
+    {
+      "rule": "PB-02 (Distress -> Re-Tender)",
+      "signal_date": "2024-05-24",
+      "signal_ref": "306517-2024",
+      "signal_url": "https://ted.europa.eu/en/notice/-/detail/306517-2024",
+      "tender_date": "2024-06-18",
+      "tender_ref": "358811-2024",
+      "tender_title": "Finland – Transport services (excl. Waste transport) – Ryhmien tilauskuljetuspalvelut ja koululaisten uima- ja urheilukuljetukset",
+      "tender_url": "https://ted.europa.eu/en/notice/-/detail/358811-2024",
+      "lead_days": 25
+    },
+    {
+      "rule": "PB-02 (Distress -> Re-Tender)",
+      "signal_date": "2024-05-24",
+      "signal_ref": "307681-2024",
+      "signal_url": "https://ted.europa.eu/en/notice/-/detail/307681-2024",
+      "tender_date": "2024-06-18",
+      "tender_ref": "358811-2024",
+      "tender_title": "Finland – Transport services (excl. Waste transport) – Ryhmien tilauskuljetuspalvelut ja koululaisten uima- ja urheilukuljetukset",
+      "tender_url": "https://ted.europa.eu/en/notice/-/detail/358811-2024",
+      "lead_days": 25
+    },
+    {
+      "rule": "PB-02 (Distress -> Re-Tender)",
+      "signal_date": "2024-05-24",
+      "signal_ref": "308726-2024",
+      "signal_url": "https://ted.europa.eu/en/notice/-/detail/308726-2024",
+      "tender_date": "2024-06-18",
+      "tender_ref": "358811-2024",
+      "tender_title": "Finland – Transport services (excl. Waste transport) – Ryhmien tilauskuljetuspalvelut ja koululaisten uima- ja urheilukuljetukset",
+      "tender_url": "https://ted.europa.eu/en/notice/-/detail/358811-2024",
+      "lead_days": 25
+    }
+  ],
+  "cached": false,
+  "cached_at": "2026-11-28 13:55 UTC"
+}

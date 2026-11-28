@@ -1,0 +1,53 @@
+{
+  "query": "Region Stockholm",
+  "notices_scanned": 200,
+  "signals": [],
+  "historical_proofs": [
+    {
+      "rule": "PB-02 (Distress -> Re-Tender)",
+      "signal_date": "2024-01-26",
+      "signal_ref": "51716-2024",
+      "signal_url": "https://ted.europa.eu/en/notice/-/detail/51716-2024",
+      "tender_date": "2024-02-21",
+      "tender_ref": "109266-2024",
+      "tender_title": "Sweden – IT services: consulting, software development, Internet and support – Tjänst för verksamhetsstöd inom medicinsk bildhantering och lagring för Region Stockholm och Region Gotland",
+      "tender_url": "https://ted.europa.eu/en/notice/-/detail/109266-2024",
+      "lead_days": 26
+    },
+    {
+      "rule": "PB-02 (Distress -> Re-Tender)",
+      "signal_date": "2024-05-10",
+      "signal_ref": "277099-2024",
+      "signal_url": "https://ted.europa.eu/en/notice/-/detail/277099-2024",
+      "tender_date": "2024-06-13",
+      "tender_ref": "350265-2024",
+      "tender_title": "Sweden – IT services: consulting, software development, Internet and support – IT-stöd för kompetensplanering och kompetensutveckling, SLL1685",
+      "tender_url": "https://ted.europa.eu/en/notice/-/detail/350265-2024",
+      "lead_days": 34
+    },
+    {
+      "rule": "PB-02 (Distress -> Re-Tender)",
+      "signal_date": "2024-06-25",
+      "signal_ref": "375173-2024",
+      "signal_url": "https://ted.europa.eu/en/notice/-/detail/375173-2024",
+      "tender_date": "2024-07-16",
+      "tender_ref": "425061-2024",
+      "tender_title": "Sweden – Business and management consultancy and related services – Kommunikativa tillgänglighetstjänster, digital kommunikation 2023, SLL1926",
+      "tender_url": "https://ted.europa.eu/en/notice/-/detail/425061-2024",
+      "lead_days": 21
+    },
+    {
+      "rule": "PB-02 (Distress -> Re-Tender)",
+      "signal_date": "2024-06-27",
+      "signal_ref": "382697-2024",
+      "signal_url": "https://ted.europa.eu/en/notice/-/detail/382697-2024",
+      "tender_date": "2024-09-25",
+      "tender_ref": "577364-2024",
+      "tender_title": "Sweden – Investigation and security services – Enkätverktyg för medarbetare och studenter 2025, SLL3701",
+      "tender_url": "https://ted.europa.eu/en/notice/-/detail/577364-2024",
+      "lead_days": 90
+    }
+  ],
+  "cached": false,
+  "cached_at": "2026-11-28 13:55 UTC"
+}

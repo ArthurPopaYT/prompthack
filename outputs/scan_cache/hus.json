@@ -1,0 +1,53 @@
+{
+  "query": "HUS",
+  "notices_scanned": 200,
+  "signals": [],
+  "historical_proofs": [
+    {
+      "rule": "PB-02 (Distress -> Re-Tender)",
+      "signal_date": "2024-01-05",
+      "signal_ref": "8365-2024",
+      "signal_url": "https://ted.europa.eu/en/notice/-/detail/8365-2024",
+      "tender_date": "2024-01-26",
+      "tender_ref": "53602-2024",
+      "tender_title": "Finland – Medical equipments – Sydänläpät, sydänkanyylit, tahdistinlaitteet, elektrofysiologiset tarvikkeet sekä muut sydäntarvikkeet DPS",
+      "tender_url": "https://ted.europa.eu/en/notice/-/detail/53602-2024",
+      "lead_days": 21
+    },
+    {
+      "rule": "PB-02 (Distress -> Re-Tender)",
+      "signal_date": "2024-01-10",
+      "signal_ref": "16539-2024",
+      "signal_url": "https://ted.europa.eu/en/notice/-/detail/16539-2024",
+      "tender_date": "2024-01-30",
+      "tender_ref": "60228-2024",
+      "tender_title": "Finland – Medical equipments – Endoskopiatarvikkeet DPS",
+      "tender_url": "https://ted.europa.eu/en/notice/-/detail/60228-2024",
+      "lead_days": 20
+    },
+    {
+      "rule": "PB-02 (Distress -> Re-Tender)",
+      "signal_date": "2024-01-18",
+      "signal_ref": "34674-2024",
+      "signal_url": "https://ted.europa.eu/en/notice/-/detail/34674-2024",
+      "tender_date": "2024-02-07",
+      "tender_ref": "78755-2024",
+      "tender_title": "Finland – Medical equipments – Sepelvaltimoiden valokerroskuvauslaitteet ja niiden tarvikkeet",
+      "tender_url": "https://ted.europa.eu/en/notice/-/detail/78755-2024",
+      "lead_days": 20
+    },
+    {
+      "rule": "PB-02 (Distress -> Re-Tender)",
+      "signal_date": "2024-01-24",
+      "signal_ref": "48610-2024",
+      "signal_url": "https://ted.europa.eu/en/notice/-/detail/48610-2024",
+      "tender_date": "2024-02-13",
+      "tender_ref": "91213-2024",
+      "tender_title": "Finland – Dental implant – Hammasimplantit",
+      "tender_url": "https://ted.europa.eu/en/notice/-/detail/91213-2024",
+      "lead_days": 20
+    }
+  ],
+  "cached": false,
+  "cached_at": "2026-11-28 13:55 UTC"
+}

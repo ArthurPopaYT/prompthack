@@ -11,12 +11,15 @@ from __future__ import annotations
 import argparse
 import json
 import mimetypes
+import re
 import sys
 import urllib.parse
+from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import TimeoutError as FutureTimeout
 from datetime import datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 import httpx
 import pandas as pd
@@ -26,7 +29,7 @@ from rich.table import Table
 
 from src.build_viewer import build_viewer_html
 from src.engine import build_supplier_playbook, clean_display_title, run_engine
-from src.entities import cpv_label, cpv_short_label
+from src.entities import cpv_label, cpv_short_label, strip_accents
 from src.ingest import fetch_ted_query
 from src.maritime_agent import chat_watchdog, deploy_watchdog, get_watchdog_status, save_maritime_key, sweep_watchdog
 
@@ -35,6 +38,11 @@ ROOT_DIR = Path(__file__).resolve().parent
 OUT_DIR = ROOT_DIR / "outputs"
 VIEWER_DIR = ROOT_DIR / "viewer"
 DATA_DIR = ROOT_DIR / "data"
+SCAN_CACHE_DIR = OUT_DIR / "scan_cache"
+LIVE_SCAN_TIME_LIMIT_S = 12.0
+# Same buyers as the preset buttons in the viewer's Live Scan tab.
+DEMO_BUYERS = ["Turun kaupunki", "Region Stockholm", "Helsingin kaupunki", "HUS", "PagoPA", "Västra Götalandsregionen"]
+OFFLINE_MODE = False
 
 
 def live_buyer_scan(buyer_query: str) -> Dict[str, Any]:
@@ -44,7 +52,7 @@ def live_buyer_scan(buyer_query: str) -> Dict[str, Any]:
         return {"query": "", "notices_scanned": 0, "signals": []}
 
     ted_q = f'buyer-name ~ "{q_clean}" AND PD >= 20240101'
-    with httpx.Client(timeout=4.5, follow_redirects=True) as client:
+    with httpx.Client(timeout=10.0, follow_redirects=True) as client:
         rows = fetch_ted_query(client, ted_q, max_notices=200, tag="live-scan")
 
     if not rows:
@@ -208,61 +216,101 @@ def live_buyer_scan(buyer_query: str) -> Dict[str, Any]:
     }
 
 
-def cached_live_buyer_scan(buyer_query: str) -> Dict[str, Any]:
-    """Try TED first; return a recent live cache or dated demo snapshot on failure."""
-    query = buyer_query.replace('"', "").strip()
-    norm = query.casefold()
-    if not norm:
-        return {"query": "", "notices_scanned": 0, "signals": [], "cache_status": "live"}
+def _cache_path(buyer_query: str) -> Path:
+    slug = re.sub(r"[^a-z0-9]+", "-", strip_accents(buyer_query).lower()).strip("-") or "empty"
+    return SCAN_CACHE_DIR / f"{slug}.json"
 
-    cache_path = OUT_DIR / "live_scan_cache.json"
-    try:
-        cache = json.loads(cache_path.read_text(encoding="utf-8")) if cache_path.exists() else {}
-    except (OSError, json.JSONDecodeError):
-        cache = {}
-    error_text = ""
-    try:
-        result = live_buyer_scan(query)
-        result["cache_status"] = "live"
-        result["cache_as_of"] = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
-        cache[norm] = {"saved_at": datetime.now(timezone.utc).isoformat(), "result": result}
-        tmp_path = cache_path.with_suffix(".tmp")
-        tmp_path.write_text(json.dumps(cache, indent=2, ensure_ascii=False), encoding="utf-8")
-        tmp_path.replace(cache_path)
-        return result
-    except Exception as exc:
-        error_text = f"{type(exc).__name__}: {exc}"
 
-    cached_empty_result = None
-    saved = cache.get(norm)
-    if isinstance(saved, dict) and isinstance(saved.get("result"), dict):
-        try:
-            saved_at = datetime.fromisoformat(saved.get("saved_at", ""))
-            if saved_at.tzinfo is None:
-                saved_at = saved_at.replace(tzinfo=timezone.utc)
-            age = datetime.now(timezone.utc) - saved_at
-            if age <= timedelta(days=30):
-                result = dict(saved["result"])
-                result.update({"cache_status": "cached", "cache_as_of": saved_at.strftime("%Y-%m-%d %H:%M UTC"), "error": error_text})
-                if result.get("signals"):
-                    return result
-                cached_empty_result = result
-        except (ValueError, TypeError):
-            pass
+def _read_scan_cache(buyer_query: str) -> Optional[Dict[str, Any]]:
+    path = _cache_path(buyer_query)
+    if not path.is_file():
+        return None
+    data = json.loads(path.read_text(encoding="utf-8"))
+    data["cached"] = True
+    return data
 
+
+def _read_demo_scan_cache(buyer_query: str) -> Optional[Dict[str, Any]]:
     demo_path = OUT_DIR / "demo_scan_cache.json"
     try:
         demo = json.loads(demo_path.read_text(encoding="utf-8"))
-        result = demo.get("buyers", {}).get(norm)
-        if result:
-            result = dict(result)
-            result.update({"cache_status": "saved_demo", "error": error_text})
-            return result
+        result = demo.get("buyers", {}).get(buyer_query.casefold())
+        return dict(result) if isinstance(result, dict) else None
     except (OSError, json.JSONDecodeError, AttributeError):
-        pass
-    if cached_empty_result:
-        return cached_empty_result
-    return {"query": query, "notices_scanned": 0, "signals": [], "historical_proofs": [], "cache_status": "unavailable", "error": error_text}
+        return None
+
+
+def cached_buyer_scan(buyer_query: str, offline: bool = False, time_limit_s: float = LIVE_SCAN_TIME_LIMIT_S) -> Dict[str, Any]:
+    """Live TED scan with a hard time limit; on timeout, error or an empty result, return saved scan cache or demo snapshot.
+
+    Every successful live scan (notices_scanned > 0) is saved to outputs/scan_cache/<buyer>.json.
+    """
+    q_clean = buyer_query.replace('"', "").strip()
+    live: Optional[Dict[str, Any]] = None
+    error = ""
+    if not offline and q_clean:
+        pool = ThreadPoolExecutor(max_workers=1)
+        try:
+            live = pool.submit(live_buyer_scan, q_clean).result(timeout=time_limit_s)
+        except FutureTimeout:
+            error = f"TED API did not answer within {time_limit_s:.0f}s"
+        except Exception as exc:  # network, TED schema or parsing errors
+            error = f"TED API error: {exc}"
+        finally:
+            pool.shutdown(wait=False, cancel_futures=True)
+
+    if live and live.get("notices_scanned", 0) > 0:
+        now_utc_str = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+        live["cached"] = False
+        live["cached_at"] = None
+        live["cache_status"] = "live"
+        live["cache_as_of"] = now_utc_str
+        SCAN_CACHE_DIR.mkdir(parents=True, exist_ok=True)
+        saved = dict(live, cached_at=now_utc_str)
+        _cache_path(q_clean).write_text(json.dumps(saved, ensure_ascii=False, indent=2), encoding="utf-8")
+        return live
+
+    cached = _read_scan_cache(q_clean)
+    if cached:
+        cached["cache_status"] = "cached"
+        cached["cache_as_of"] = cached.get("cached_at")
+        cached["fallback_reason"] = "offline mode" if offline else (error or "live TED scan returned no notices")
+        if error:
+            cached["error"] = error
+        return cached
+
+    demo_result = _read_demo_scan_cache(q_clean)
+    if demo_result:
+        demo_result["cached"] = True
+        demo_result["cached_at"] = demo_result.get("cache_as_of")
+        demo_result["cache_status"] = "saved_demo"
+        demo_result["fallback_reason"] = "offline mode" if offline else (error or "saved demo snapshot")
+        if error:
+            demo_result["error"] = error
+        return demo_result
+
+    if live is not None and not error:
+        return dict(live, cached=False, cached_at=None, cache_status="live", cache_as_of=datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"))
+    return {
+        "query": q_clean,
+        "notices_scanned": 0,
+        "signals": [],
+        "historical_proofs": [],
+        "cached": False,
+        "cached_at": None,
+        "cache_status": "unavailable",
+        "fallback_reason": error or "offline mode, no saved scan for this buyer",
+        "error": error,
+    }
+
+
+def cmd_warm_cache(buyers: List[str]) -> None:
+    """Pre-fetch and save live scans for the demo buyers, so the stage demo never waits on TED."""
+    for b in buyers:
+        res = cached_buyer_scan(b, time_limit_s=90.0)
+        src = f"saved copy from {res.get('cached_at')}" if res.get("cached") else "live"
+        console.print(f"  {b:<22} {res['notices_scanned']:>4} notices · {len(res['signals'])} signals · {src}"
+                      + (f" [yellow]({res['fallback_reason']})[/yellow]" if res.get("fallback_reason") else ""))
 
 
 def local_maritime_demo_alert(agent_name: str) -> Dict[str, Any]:
@@ -358,7 +406,9 @@ def cmd_summary() -> None:
 
 def cmd_scan(buyer: str) -> None:
     console.print(f"[cyan]Scanning live TED v3 feed for buyer matching '{buyer}'...[/cyan]")
-    res = live_buyer_scan(buyer)
+    res = cached_buyer_scan(buyer)
+    if res.get("cached"):
+        console.print(f"[yellow]Showing saved scan from {res.get('cached_at')} ({res.get('fallback_reason')}).[/yellow]")
     console.print(f"Scanned [bold]{res['notices_scanned']}[/bold] notices since 2024 for '{buyer}'.")
     if res.get("historical_proofs"):
         console.print(f"\n[bold green]Confirmed Historical X -> Y Proofs ({len(res['historical_proofs'])}):[/bold green]")
@@ -389,7 +439,7 @@ class DemoHandler(BaseHTTPRequestHandler):
         if parsed.path == "/api/scan":
             qs = urllib.parse.parse_qs(parsed.query)
             q = (qs.get("q") or [""])[0]
-            payload = json.dumps(cached_live_buyer_scan(q), ensure_ascii=False).encode("utf-8")
+            payload = json.dumps(cached_buyer_scan(q, offline=OFFLINE_MODE), ensure_ascii=False).encode("utf-8")
             self.send_response(200)
             self.send_header("Content-Type", "application/json; charset=utf-8")
             self.send_header("Cache-Control", "no-store")
@@ -456,11 +506,15 @@ class DemoHandler(BaseHTTPRequestHandler):
         self.wfile.write(payload)
 
 
-def cmd_serve(port: int) -> None:
+def cmd_serve(port: int, offline: bool = False) -> None:
+    global OFFLINE_MODE
+    OFFLINE_MODE = offline
     if not (VIEWER_DIR / "index.html").exists():
         build_viewer_html()
     server = HTTPServer(("127.0.0.1", port), DemoHandler)
     console.print(f"[bold green]SignalBefore Demo Server running at http://127.0.0.1:{port}[/bold green]")
+    if offline:
+        console.print("[yellow]Offline mode: /api/scan answers from outputs/scan_cache only.[/yellow]")
     console.print("Press Ctrl+C to stop.")
     try:
         server.serve_forever()
@@ -477,6 +531,9 @@ def main() -> None:
     p_scan.add_argument("buyer", type=str, help="Buyer name query, e.g. 'Helsingin kaupunki' or 'Turku'")
     p_serve = sub.add_parser("serve", help="Run local viewer + live /api/scan endpoint")
     p_serve.add_argument("--port", type=int, default=8765)
+    p_serve.add_argument("--offline", action="store_true", help="Answer /api/scan from outputs/scan_cache only (no TED calls)")
+    p_warm = sub.add_parser("warm-cache", help="Save live scans for the demo buyers to outputs/scan_cache")
+    p_warm.add_argument("buyers", nargs="*", help="Buyer queries (default: the viewer's preset buyers)")
     p_mar = sub.add_parser("maritime", help="Inspect, sweep, or chat with the 24/7 Maritime watchdog agents")
     p_mar.add_argument("--status", action="store_true")
     p_mar.add_argument("--deploy", action="store_true")
@@ -493,7 +550,9 @@ def main() -> None:
     elif args.cmd == "scan":
         cmd_scan(args.buyer)
     elif args.cmd == "serve":
-        cmd_serve(args.port)
+        cmd_serve(args.port, offline=args.offline)
+    elif args.cmd == "warm-cache":
+        cmd_warm_cache(args.buyers or DEMO_BUYERS)
     elif args.cmd == "maritime":
         if args.sweep:
             print(json.dumps(sweep_watchdog(args.agent), indent=2, ensure_ascii=False))
