@@ -1,25 +1,32 @@
 # 3-minute demo script (SignalBefore)
 
 Open `http://127.0.0.1:8765` before you start (`uv run python radar.py serve`; use `--offline` on bad Wi-Fi).
-Every number below is on screen; don't say any number that isn't.
+Live judging slots are **5–10 minutes** (1–2 min pitch, live demo, then Q&A). Keep the core walkthrough to **3:00** so you have plenty of time for judge questions. Every number below is on screen — don't say any number that isn't.
 
 | Clock | Screen | Say (aim for these words, not more) |
 |---|---|---|
-| **0:00–0:20** · Hook | **Live Story** tab, top of page | "Suppliers usually find a public tender the day it's published, when the spec is already written. We find it months earlier, from signals that are public today. We tested 18 such signals against a placebo. 3 survive. Here is the strongest one." |
-| **0:20–1:20** · The story | Card **1 · Lead story** (VGR IVF) | "Västra Götalandsregionen closed its 150-million-kronor IVF procurement yesterday with no winner. TED says why: only one admissible tender. Historically, 21.6% of no-winner procedures are re-run by the same buyer within 9 months, against 4.5% for awarded ones. The median re-run comes 2.3 months later, around February." Click **TED 826881-2026** ↗ (2 s, come back). "Here is who to contact: the buyer unit, switchboard and review body, at organisation level. Named officers stay on TED; we don't copy them." |
-| **1:20–1:55** · Proof | **Past Proof (hits + misses)** tab | "Is that real? These are dated cases: signal on date X, re-run on date Y, each one a link to TED. And we show misses too: about 4 in 5 no-winner procedures don't come back on TED. That's why we say 21.6, not 100." |
-| **1:55–2:25** · Honesty | **Rules** tab, tier headings | "Two signals tell you *when* to call: no winner and insurance end dates. Three tell you *who* to watch. Eight we tested and rejected, including single-bid contracts. Our first engine said 7.35× for those; the placebo test says 0.99×, so we dropped it." |
-| **2:25–2:50** · Scale + Maritime | Back to **Live Story**, scroll to the live list; then **Maritime demo** tab, memory panel | "Right now 1,208 Nordic procedures closed with no winner and haven't been re-run. At the historical rate, about 250 come back within 9 months." Switch tab. "Each supplier gets its own Maritime agent box that remembers what it has seen on its own disk: two sweeps, 16 notices remembered, nothing alerted twice." |
-| **2:50–3:00** · Close | Stay on Maritime or go back to the story | "Public signals, tested against a placebo, linked to the source, with who to call. That's SignalBefore." |
+| **0:00–0:20** · Hook | **Live Story** tab, top of page | "Suppliers usually find a public tender on TED the day it drops, with a median 77 days before contract start and specs already locked. We built **SignalBefore** to find the purchase months earlier from public signals — using an automated placebo-testing harness across 18 candidate signals. Only 3 earn a 'Use' verdict. Here is the strongest one." |
+| **0:20–1:05** · The story & compliance | Card **1 · Lead story** (Västra Götalandsregionen IVF) | "Västra Götalandsregionen closed its 150-million-kronor IVF procurement yesterday with no winner. Our eForms parser extracts *why* it failed — only one admissible tender — plus who to contact at organisation level: buyer unit, shared mailbox, switchboard and review body. Named officers stay on TED; zero personal addresses are copied. Historically, 21.6% of no-winner procedures are re-run by the same buyer within 9 months, versus 4.5% for awarded ones — a 4.8× lift, coming back in a median 2.3 months." Click **TED 826881-2026** ↗ (2 s, come back). |
+| **1:05–1:40** · Live Supplier Matcher + Art. 40 Brief *(Viran bonus)* | Top bar: **"What does your company sell?"** | Ask a judge for an industry, or click **`hospital imaging & lab equipment in the Nordics`**. "We match plain-English supplier descriptions deterministically to CPV codes and countries across 1,208 open Nordic no-winner procedures — 764 with disclosed value." Click **Art. 40 brief** on a result. "It generates an EU Article 40 market-dialogue brief from the TED XML facts, failed reason, shared buyer contact, and comparable historical re-runs." |
+| **1:40–2:10** · Proof (hits + misses) | **Past Proof (hits + misses)** tab | "Every claim is backed by dated cases: signal on Date X, re-run on Date Y, linked to TED. And we put our misses right next to our hits — roughly 4 in 5 no-winner tenders don't come back on TED, which is why we report 21.6%, not 100." |
+| **2:10–2:35** · Creativity & Honesty | **Rules** tab, tier headings | "Viran asked for ways to find angles automatically without black boxes. Our harness tests any candidate rule against matched placebos and held-out splits: 2 signals tell you *when* to call (no-winner re-runs and CPV 66 insurance end dates), 3 tell you *who* to watch, and 8 were tested and rejected — including single-bid contracts, which fell from 7.35× to 0.99× under placebo, so we killed them." |
+| **2:35–2:55** · Maritime 24/7 Watchdog | **Maritime demo** tab → **Agent memory on /data** | "Suppliers shouldn't have to check a dashboard daily. Each vertical gets an isolated Maritime agent box (`watchdog-nordic-cloud`, `watchdog-medtech-lab`, `watchdog-infra-energy`) keeping sweep history and briefings on persistent `/data` disk so nothing is alerted twice." |
+| **2:55–3:00** · Close | Stay on Maritime or return to **Live Story** | "Explicit rules, tested against placebos, linked to TED, with who to call under Article 40. That's SignalBefore." |
 
 ## If something goes wrong
 
-- **TED link slow:** don't wait; say "it opens the official notice" and move on.
-- **Wi-Fi down:** the page works offline. The memory panel shows the saved snapshot (it says *Saved snapshot*), so say "saved from the agent at 16:13".
-- **Asked about the 24/7 schedule:** "Sweeps run on demand today. The Maritime cron fires, but it doesn't deliver its prompt to the ZeroClaw template yet; we reported it to Maritime with the evidence."
-- **Asked about the 4 pending engine rules:** "Not placebo-tested yet, so they're shown separately and we don't claim them."
+- **TED link slow:** Don't wait — say *"it opens the official TED notice"* and move on.
+- **Wi-Fi down:** Everything runs offline (`--offline` flag + pre-built inline CSS + `1,208` cached open procedure details + saved scan snapshots). Memory panel falls back to its saved snapshot cleanly.
+- **Asked about the 24/7 schedule:** *"Sweeps run on demand today. The Maritime platform cron fires, but currently doesn't deliver its prompt to the ZeroClaw template; we sent Maritime a documented bug report via their feedback API."*
+- **Asked about the 4 pending engine rules (`PB-01`..`PB-04`):** *"Shown separately and not promoted until they pass the same placebo check."*
 
-## Timing marks to rehearse against
+## Pre-submission checklist (Sunday 15:00 EET hard deadline)
 
-Hook ends **0:20** · Story ends **1:20** · Proof ends **1:55** · Rules end **2:25** · Maritime ends **2:50** · Close **3:00**.
-If you're past **1:30** when leaving the story, cut the Maritime sentence down to "each supplier has its own agent with memory".
+1. **Freeze code before 14:45 EET:** If a winning team edits code on their demo laptop after 15:00, rules state the team is disqualified. Push final commits before 14:45 and don't touch files after 15:00.
+2. **Enter BOTH challenges on the Hub:** Click **"Enter this challenge"** on **Maritime** (on top of **Viran**) on `prompthack.aaltoes.com/hackathon-05`, and paste from [`docs/hub_writeup.md`](hub_writeup.md) before 15:00.
+3. **Upload 5 captioned screenshots + 1-minute backup video** + **Mermaid / architecture diagram** on the Hub write-up page.
+
+## Timing marks to rehearse against (`scripts/demo_timer.ps1`)
+
+Hook **0:20** · Story **1:05** · Matcher & Art. 40 brief **1:40** · Proof **2:10** · Rules **2:35** · Maritime **2:55** · Close **3:00**.
+If you're past **1:50** leaving the Matcher, shorten Proof & Maritime to one sentence each so you always finish cleanly before 3:00.
