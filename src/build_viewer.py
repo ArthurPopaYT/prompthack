@@ -15,6 +15,11 @@ OUT_DIR = ROOT_DIR / "outputs"
 VIEWER_DIR = ROOT_DIR / "viewer"
 VIEWER_DIR.mkdir(parents=True, exist_ok=True)
 
+# Pre-built Tailwind CSS, inlined so the viewer works with no internet (venue Wi-Fi).
+# Rebuild after adding new utility classes to HTML_TEMPLATE:
+#   npx tailwindcss@3.4.17 -i src/viewer_assets/tailwind.in.css --content ./src/build_viewer.py -o src/viewer_assets/tailwind.css --minify
+TAILWIND_CSS_PATH = Path(__file__).resolve().parent / "viewer_assets" / "tailwind.css"
+
 
 HTML_TEMPLATE = """<!DOCTYPE html>
 <html lang="en">
@@ -22,7 +27,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SignalBefore — Pre-Tender Intelligence</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <style>__TAILWIND_CSS__</style>
   <style>
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
@@ -660,8 +665,11 @@ def build_viewer_html() -> Path:
     cases = (OUT_DIR / "backtest_cases.json").read_text(encoding="utf-8")
     watchlist = (OUT_DIR / "watchlist_live.json").read_text(encoding="utf-8")
 
+    tailwind_css = TAILWIND_CSS_PATH.read_text(encoding="utf-8")
+
     html = (
-        HTML_TEMPLATE.replace("__SUMMARY_JSON__", summary)
+        HTML_TEMPLATE.replace("__TAILWIND_CSS__", tailwind_css)
+        .replace("__SUMMARY_JSON__", summary)
         .replace("__RULES_JSON__", rules)
         .replace("__CASES_JSON__", cases)
         .replace("__WATCHLIST_JSON__", watchlist)
