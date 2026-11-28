@@ -6,27 +6,29 @@ explicit rules, a **placebo** comparison, a **held-out** split, and dated X → 
 Data: TED (Finland, Sweden, Denmark, Norway), award notices Nov 2023 – Jun 2025, calls Jun 2024 – Nov 2026.
 Also Kolada (Swedish municipal statistics), Kohesio (EU cohesion funding) and Arbetsförmedlingen job ads (JobTech API).
 
-## Result: 18 signals tested, 3 predict tenders
+## Result: 18 signals tested (17 rows), 3 earn a Use verdict
 
 | Signal | Result | Verdict |
 |---|---|---|
-| **Procedure closed with no winner** (TED BT-142 = `clos-nw`) | Re-run by the same buyer within 9 months **21.6% vs 4.5%** for awarded procedures (**4.8x**). Holds in every country (18–28%) and both time halves (13.4% / 27.3%). Median re-run 2.3 months later | **Use** (strongest) |
-| **Insurance contract end date** (CPV 66) | **2.75x** vs placebo; above 1x in all four held-out halves; right about 1 time in 4 | **Use** |
-| **Reform creates or merges a buyer** | 2 reforms, 11 dated tenders; tells you who will sign | **Use** (who) |
+| **Procedure closed with no winner** (TED BT-142 = `clos-nw`, `PB-08`) | Re-run by the same buyer within 9 months **21.6% vs 4.5%** for awarded procedures (**4.8x**). Holds in every country (18–28%) and both time halves (13.4% / 27.3%). Median re-run 2.3 months later | **Use** (strongest) |
+| **Insurance contract end date** (CPV 66) | **21.3%** (`10/47`) near-end call rate; **2.75x** vs 30 matched placebo shuffles; above 1x in all four held-out halves | **Use** |
+| **Reform creates or merges a buyer** | 2 reforms, 11 dated tenders; tells you which consolidated buyer will sign | **Use** (who) |
+| Prior information notice / ministry mandate (`PB-07`) | **46.9% vs 2.3%** equal-volume buyer placebo in same country (**20.58x**, `n=527`); same-buyer timing shuffle = **1.34x** | Who to watch (modest timing) |
+| EU research grant (CORDIS → equipment tender, `PB-03`) | **48.5% vs 4.8%** equal-volume buyer placebo (**10.16x**, `n=262`); same-buyer timing shuffle = **1.02x** | Who to watch, not when |
+| Cross-CPV supply-chain cascade (`PB-01`) | **38.5% vs 8.4%** equal-volume buyer placebo (**4.59x**, `n=2,277`); same-buyer timing shuffle = **1.00x** | Who to watch, not when |
+| Government GitHub repo → IT tender (`PB-04`) | **19.8% vs 7.9%** equal-volume buyer placebo (**2.50x**, `n=353`); same-buyer timing shuffle = **0.99x** | Who to watch, not when |
+| EU cohesion funding received (Kohesio) | Funded municipalities tender ~40% more of *everything*; no change over time | Who to watch, not when |
+| Hiring procurement staff (job ads, `PB-06`) | Hiring municipalities tender 42% more (p < 0.001); no change over time | Who to watch, not when |
 | Contract end date, other categories | ~1.2x overall; choosing a category from the data fails out of sample (ranks 6th of 8) | Calendar only |
-| Single-bid incumbent | 0.99x for timing | Sales angle only |
-| Contract modification notice | 3.3% followed by a new tender vs 4.5% baseline | Rejected |
-| EU funding received (Kohesio) | Funded municipalities tender ~40% more of *everything*; no change over time | Who to watch, not when |
-| Hiring procurement staff (job ads) | Hiring municipalities tender 42% more (p < 0.001); no change over time | Who to watch, not when |
+| Single-bid incumbent (`PB-05`) | **0.99x** for timing (`15/281` = 5.3% vs matched placebo end dates) | Sales angle only |
+| Contract modification notice (`PB-02`) | **3.3%** followed by a new tender vs **4.5%** baseline (**0.73x**) | Rejected |
 | Hiring construction project managers | +29% construction tenders (p = 0.10) | Weak lead |
 | Zoning for new homes (Kolada) | +38% construction tenders (p = 0.10); other tenders unchanged | Weak lead |
-| Investment growth, debt growth, population growth, pupil and elderly forecasts | No significant effect | Rejected / not proven |
+| Investment growth, debt growth, population growth, pupil and elderly forecasts | No significant effect across 232 Swedish municipalities | Rejected / not proven |
 | Renewal options | 4 hits; shifting the date made it worse | Inconclusive |
-| Buyer size, advisor hired first | No difference | Rejected |
+| Buyer size; advisor hired first *(2 signals grouped)* | No difference | Rejected |
 
-**How this relates to SignalBefore's rules.** PB-08 (zero-bid re-drop, 4.33x) is the same idea as the no-winner
-signal, and we measure it independently at 4.8x on 4,761 procedures. PB-05 (single-bid expiry, 7.35x) does **not**
-reproduce here: with a placebo baseline, single-bid contracts are not re-tendered on time any more often than others.
+**How this relates to SignalBefore's engine rules (`outputs/rules.json`).** `PB-08` (zero-bid re-drop, `4.5x` broader same-CPV buyer activity in engine) is the same idea as the strict title-matched no-winner signal (`4.8x` on `4,761` Nordic procedures). `PB-05` (single-bid expiry, `8.4x` vs raw buyer baseline) does **not** reproduce against a matched-date placebo (`0.99x`), so the scorecard rejects its timing claim. Meanwhile `PB-07`, `PB-03`, `PB-01`, and `PB-04` (`pending_placebo_test.py`) show `2.5x–20.6x` lift over **equal-volume buyers in the same country** (matched by annual tender-volume quartile) while staying near `1.0x–1.34x` under same-buyer date shuffles — proving they identify *who* to watch rather than exact tender month.
 
 ## Method
 

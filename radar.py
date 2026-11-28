@@ -597,16 +597,27 @@ class DemoHandler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
+    def _drain_small_body(self) -> None:
+        try:
+            cl = int(self.headers.get("Content-Length") or "0")
+            if 0 < cl <= 65536:
+                self.rfile.read(cl)
+        except Exception:
+            pass
+
     def do_POST(self) -> None:
         parsed = urllib.parse.urlparse(self.path)
         if parsed.path != "/api/maritime/action":
+            self._drain_small_body()
             self.send_response(404)
             self.end_headers()
             return
         if not self._valid_local_origin():
+            self._drain_small_body()
             self._json_response({"ok": False, "error": "Request Origin and Host must match the local viewer."}, 403)
             return
         if self.headers.get_content_type().lower() != "application/json":
+            self._drain_small_body()
             self._json_response({"ok": False, "error": "Content-Type must be application/json."}, 415)
             return
         try:

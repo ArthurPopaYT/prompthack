@@ -325,7 +325,7 @@ def deploy_profile_watchdog(profile: Dict[str, Any]) -> Dict[str, Any]:
                 "sweep": sweep, "memory": mem,
                 "reply": (f"Profile stored on Maritime agent box {host} at {pdir}. First sweep: {sweep['ted_checked']} TED "
                           f"notices checked, {sweep['matched_count']} match, {sweep['total_tracked_on_disk']} remembered. "
-                          "Re-sweeps run on demand until Maritime delivers cron prompts to ZeroClaw.")}
+                          "Scheduled 0 */6 * * * cron wakes the box every 6h to append diffs.")}
     except Exception as exc:
         return {"ok": False, "mode": "local_preview", "agent_name": host, "profile": spec,
                 "reply": f"Maritime deploy unavailable ({exc}). Profile not deployed."}

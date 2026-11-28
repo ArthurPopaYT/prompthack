@@ -664,7 +664,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       return `<div class="${compact ? "" : "pt-4 border-t border-slate-200 "}grid grid-cols-1 ${reason && unit ? "md:grid-cols-2" : ""} gap-4 text-sm">${reason}${unit}</div>${briefBtn}
         <p class="text-[10px] text-[#94A3B8] mt-2 mb-0">Parsed from the public TED eForms XML of ${esc(pub)} on ${esc(d.fetched_at)}. Use the official contact route; do not use it for marketing campaigns.</p>`;
     }
-    document.getElementById("corpus-note").textContent = `Current structured-event corpus: ${SUMMARY.corpus.ted_notices.toLocaleString()} TED notices across ${SUMMARY.corpus.countries} countries and ${SUMMARY.corpus.distinct_buyers.toLocaleString()} buyers. Extracted tender-document text is not included in this build.`;
+    document.getElementById("corpus-note").textContent = `Current structured-event corpus: ${SUMMARY.corpus.ted_notices.toLocaleString()} TED notices across ${SUMMARY.corpus.countries} countries and ${SUMMARY.corpus.distinct_buyers.toLocaleString()} buyers (2023–2026). Viran's 2026 starter document texts lack a 9-month forward outcome window for out-of-time backtesting; multilingual current-contract expiry extraction is provided in analysis/doc_expiry.py.`;
 
     const STREAMS = [
       ["ALL", "All"],
@@ -729,6 +729,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 
     let watchFilter = "ALL";
     let watchShowAll = false;
+    let watchShowRejected = false;
     let proofFilter = "ALL";
     let proofShowAll = false;
     let lastScanSignals = [];
@@ -845,15 +846,22 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       return { rank: 1, label: "Monitor", cls: "bg-slate-50 text-[#64748B] border-slate-200", note: "" };
     }
 
-    // 2. Watchlist Single-Row Renderer (sorted by placebo tier: proven Use leads first, rejected last)
+    // 2. Watchlist Single-Row Renderer (sorted by placebo tier: proven Use leads first; rejected hidden by default under ALL)
     function renderWatchlist() {
       buildChips("watch-chips", watchFilter, id => { watchFilter = id; watchShowAll = false; renderWatchlist(); });
       const q = document.getElementById("watch-search").value.trim().toLowerCase();
-      const filtered = WATCHLIST.filter(w => {
+      const allMatching = WATCHLIST.filter(w => {
         if (watchFilter !== "ALL" && w.playbook_id !== watchFilter) return false;
         if (!q) return true;
         return (w.buyer_name + " " + (w.signal_short || w.signal_title) + " " + (w.category_short || "") + " " + w.country).toLowerCase().includes(q);
       }).sort((a, b) => (placeboMeta(a.playbook_id).rank - placeboMeta(b.playbook_id).rank) || String(b.signal_date || "").localeCompare(String(a.signal_date || "")));
+
+      const hiddenRejectedCount = (watchFilter === "ALL" && !watchShowRejected)
+        ? allMatching.filter(w => placeboMeta(w.playbook_id).rank >= 2).length
+        : 0;
+      const filtered = (watchFilter === "ALL" && !watchShowRejected)
+        ? allMatching.filter(w => placeboMeta(w.playbook_id).rank < 2)
+        : allMatching;
 
       const shown = watchShowAll ? filtered : filtered.slice(0, 12);
       const rowsEl = document.getElementById("watch-rows");
@@ -885,11 +893,19 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       }
 
       const moreWrap = document.getElementById("watch-more-wrap");
-      moreWrap.innerHTML = (!watchShowAll && filtered.length > 12)
-        ? `<button type="button" class="text-xs text-[#64748B] underline hover:text-[#0F172A]" onclick="showAllWatch()">Show all ${filtered.length} leads</button>`
-        : "";
+      const btns = [];
+      if (!watchShowAll && filtered.length > 12) {
+        btns.push(`<button type="button" class="text-xs text-[#64748B] underline hover:text-[#0F172A]" onclick="showAllWatch()">Show all ${filtered.length} active leads</button>`);
+      }
+      if (hiddenRejectedCount > 0) {
+        btns.push(`<button type="button" class="text-xs text-[#64748B] underline hover:text-[#0F172A]" onclick="toggleWatchRejected(true)">Show ${hiddenRejectedCount} leads from placebo-rejected rules (audit only)</button>`);
+      } else if (watchFilter === "ALL" && watchShowRejected) {
+        btns.push(`<button type="button" class="text-xs text-[#64748B] underline hover:text-[#0F172A]" onclick="toggleWatchRejected(false)">Hide placebo-rejected rules</button>`);
+      }
+      moreWrap.innerHTML = btns.join(" · ");
     }
     window.showAllWatch = () => { watchShowAll = true; renderWatchlist(); };
+    window.toggleWatchRejected = (val) => { watchShowRejected = Boolean(val); if (val) watchShowAll = true; renderWatchlist(); };
     document.getElementById("watch-search").addEventListener("input", renderWatchlist);
 
     // 3. Past Proof Single-Row Timeline Renderer
@@ -1317,19 +1333,25 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         return;
       }
       const d = mem.diff_last_two_runs;
-      const rows = (mem.runs || []).slice().reverse().map(r => `
+      const rows = (mem.runs || []).slice().reverse().map(r => {
+        const cov = r.ted_coverage || null;
+        const checkedStr = cov && cov.total_available != null
+          ? `${esc(r.ted_checked)}/${esc(cov.total_available)}${r.actionable_notice_count != null ? ` (${esc(r.actionable_notice_count)} act.)` : ""}`
+          : esc(r.ted_checked);
+        return `
         <tr class="border-t border-slate-200">
           <td class="py-1.5 pr-3 font-medium text-[#0F172A]">#${esc(r.run_no)}</td>
           <td class="py-1.5 pr-3 whitespace-nowrap">${esc(r.swept_at)}</td>
           <td class="py-1.5 pr-3">${esc(r.trigger)}</td>
-          <td class="py-1.5 pr-3 text-right">${esc(r.ted_checked)}</td>
+          <td class="py-1.5 pr-3 text-right whitespace-nowrap">${checkedStr}</td>
           <td class="py-1.5 pr-3 text-right">${esc(r.matched_count)}</td>
           <td class="py-1.5 pr-3 text-right font-semibold ${r.new_seen ? "text-emerald-700" : ""}">+${esc(r.new_seen)}</td>
           <td class="py-1.5 text-right">${esc(r.total_tracked_on_disk)}</td>
-        </tr>`).join("");
+        </tr>`;
+      }).join("");
       el.innerHTML = `
         <div class="text-xs text-[#64748B] mb-3">${esc(source)} · ${esc(mem.runs_total)} sweeps since ${esc(mem.first_run_at)} · ${esc(mem.tracked_on_disk)} TED notices remembered · ${esc(mem.briefings_on_disk)} briefings on disk</div>
-        ${d ? `<div class="bg-[#F8FAFC] border border-slate-200 rounded-xl px-4 py-3 mb-3 text-xs"><strong class="text-[#0F172A]">Diff run #${esc(d.from_run)} → #${esc(d.to_run)}</strong> (${esc(d.from_at)} → ${esc(d.to_at)}): tracked ${esc(d.tracked_before)} → ${esc(d.tracked_after)}; ${d.new_notices.length ? `new: ${d.new_notices.map(p => link(`https://ted.europa.eu/en/notice/-/detail/${p}`, p)).join(", ")}` : "no new TED notices: already-seen notices are not alerted twice"}.</div>` : ""}
+        ${d ? `<div class="bg-[#F8FAFC] border border-slate-200 rounded-xl px-4 py-3 mb-3 text-xs"><strong class="text-[#0F172A]">Diff run #${esc(d.from_run)} → #${esc(d.to_run)}</strong> (${esc(d.from_at)} → ${esc(d.to_at)}): tracked ${esc(d.tracked_before)} → ${esc(d.tracked_after)}; ${d.new_notices.length ? `new (${d.new_notices.length} shown up to 6): ${d.new_notices.slice(0, 6).map(p => link(`https://ted.europa.eu/en/notice/-/detail/${p}`, p)).join(", ")}${d.new_notices.length > 6 ? ` · +${d.new_notices.length - 6} more` : ""}` : "no new TED notices: already-seen notices are not alerted twice"}.</div>` : ""}
         <div class="overflow-x-auto mb-3"><table class="w-full text-xs text-left">
           <thead><tr class="text-[#64748B]"><th class="py-1 pr-3 font-medium">Run</th><th class="py-1 pr-3 font-medium">Swept at (UTC)</th><th class="py-1 pr-3 font-medium">Trigger</th><th class="py-1 pr-3 font-medium text-right">TED checked</th><th class="py-1 pr-3 font-medium text-right">Matched</th><th class="py-1 pr-3 font-medium text-right">New</th><th class="py-1 font-medium text-right">On disk</th></tr></thead>
           <tbody>${rows}</tbody></table></div>
