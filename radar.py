@@ -35,7 +35,7 @@ from src.engine import build_supplier_playbook, clean_display_title, run_engine
 from src.entities import cpv_label, cpv_short_label, strip_accents
 from src.ingest import fetch_ted_query
 from src.notice_details import enrich_notices, get_notice_details, lead_pub_numbers, load_details
-from src.pipeline import load_open_list
+from src.pipeline import load_bt144_rates, load_open_list
 from src.maritime_agent import (
     chat_watchdog,
     deploy_profile_watchdog,
@@ -81,6 +81,15 @@ _BT144_LABEL = {
 }
 
 
+# Plain-language names for TED BT-144 non-award reasons, shown on screen instead of the codes.
+_BT144_PLAIN = {
+    "one-admis": "only one valid bid", "tch-pr-error": "buyer's procedural error", "rev-buyer": "buyer reversed the award after a complaint",
+    "rev-body": "review body overturned it", "all-rej": "all bids rejected", "chan-need": "buyer's needs changed",
+    "ins-fund": "not enough funding", "no-rece": "no bids received", "no-signed": "winner refused to sign",
+    "mixed": "different reasons per lot", "other": "other reason", "unstated": "no reason stated", "unpublished": "no reason stated",
+}
+
+
 def _scan_toks(title: Any) -> frozenset[str]:
     t = str(title or "").split(" – ")[-1].lower()
     return frozenset(w for w in re.findall(r"[a-zåäöæøü]{3,}", t) if w not in _SCAN_STOP)
@@ -123,6 +132,7 @@ def live_buyer_scan(buyer_query: str) -> Dict[str, Any]:
     calls = df[df["notice_type"].str.startswith("cn", na=False)].copy()
     findings: List[Dict[str, Any]] = []
     today = pd.Timestamp("2026-11-29")
+    bt144_rates = load_bt144_rates()
 
     # 1. PROVEN RULE #1 (Use · 4.8x): Procedure closed with no winner (BT-142 = clos-nw, PB-08)
     nw_mask = (df["is_no_winner"] == True) | (df["notice_type"].isin(["can-standard", "can-social"]) & (df["bid_count"] == 0))  # noqa: E712
@@ -136,20 +146,24 @@ def live_buyer_scan(buyer_query: str) -> Dict[str, Any]:
             continue
         reason_code = getattr(row, "non_award_reason", "") or ("no-rece" if row.bid_count == 0 else "")
         reason_desc = _BT144_LABEL.get(reason_code, "closed with no winner (21.6% 9-mo re-run, 4.8×)")
+        # Show the measured re-run rate for THIS failure reason (analysis/results/bt144_rates.csv), not the pooled 4.8×.
+        rate_key = reason_code if reason_code in bt144_rates else "unstated"
+        reason_rate = bt144_rates.get(rate_key)
+        reason_plain = _BT144_PLAIN.get(reason_code or "unstated", "no reason stated")
         val_str = f" · {getattr(row, 'currency', '') or 'EUR'} {int(row.total_value_eur):,}".strip() if pd.notna(row.total_value_eur) and row.total_value_eur else ""
         win_start = max(today, row.dt + pd.Timedelta(days=14)).strftime("%Y-%m-%d")
         win_end = win_end_dt.strftime("%Y-%m-%d")
         findings.append(
             {
                 "playbook_id": "PB-08",
-                "rule_badge": "Use · 4.8× lift",
+                "rule_badge": f"Use · ~{reason_rate:.0%} come back" if reason_rate else "Use · failed tender",
                 "pub_number": row.pub_number,
                 "playbook_name": "Procedure Closed With No Winner (BT-142 = clos-nw)",
                 "buyer_name": row.raw_buyer,
                 "country": row.country,
                 "signal_date": row.pub_date,
-                "signal_title": f"No-winner ({reason_code or 'clos-nw'}): {row.title}",
-                "signal_short": f"No-winner ({reason_code or 'clos-nw'}): {clean_display_title(row.title, 66)}",
+                "signal_title": f"Failed, {reason_plain}: {row.title}",
+                "signal_short": f"Failed, {reason_plain}: {clean_display_title(row.title, 60)}",
                 "signal_url": row.ted_url,
                 "predicted_category": cpv_label(row.cpv_div),
                 "category_short": cpv_short_label(row.cpv_div),
@@ -184,8 +198,8 @@ def live_buyer_scan(buyer_query: str) -> Dict[str, Any]:
                     "buyer_name": row.raw_buyer,
                     "country": row.country,
                     "signal_date": row.pub_date,
-                    "signal_title": f"PIN (stated BT-127 launch {row.planned_date}): {row.title}",
-                    "signal_short": f"BT-127 {row.planned_date}: {clean_display_title(row.title, 64)}",
+                    "signal_title": f"Planned launch {row.planned_date} (prior notice): {row.title}",
+                    "signal_short": f"Planned launch {row.planned_date}: {clean_display_title(row.title, 58)}",
                     "signal_url": row.ted_url,
                     "predicted_category": cpv_label(row.cpv_div),
                     "category_short": cpv_short_label(row.cpv_div),
@@ -215,8 +229,8 @@ def live_buyer_scan(buyer_query: str) -> Dict[str, Any]:
                     "buyer_name": row.raw_buyer,
                     "country": row.country,
                     "signal_date": row.pub_date,
-                    "signal_title": f"CPV 66 Contract Ending {row.end_date}: {row.title}",
-                    "signal_short": f"CPV 66 Ends {row.end_date}: {clean_display_title(row.title, 62)}",
+                    "signal_title": f"Insurance contract ends {row.end_date}: {row.title}",
+                    "signal_short": f"Insurance contract ends {row.end_date}: {clean_display_title(row.title, 52)}",
                     "signal_url": row.ted_url,
                     "predicted_category": cpv_label("66"),
                     "category_short": cpv_short_label("66"),
@@ -247,7 +261,7 @@ def live_buyer_scan(buyer_query: str) -> Dict[str, Any]:
             seen_pair_refs.add(row.pub_number)
             historical_proofs.append(
                 {
-                    "rule": "No-winner → Re-run" if title_hits else "No-winner → Same-CPV Call",
+                    "rule": "Re-run (same tender)" if title_hits else "Related call (same category, not proof)",
                     "signal_date": row.pub_date,
                     "signal_ref": row.pub_number,
                     "signal_url": row.ted_url,
@@ -267,7 +281,7 @@ def live_buyer_scan(buyer_query: str) -> Dict[str, Any]:
                 seen_pair_refs.add(row.pub_number)
                 historical_proofs.append(
                     {
-                        "rule": "PIN → Title-Matched Call",
+                        "rule": "Planned launch → call (same tender)",
                         "signal_date": row.pub_date,
                         "signal_ref": row.pub_number,
                         "signal_url": row.ted_url,
@@ -285,7 +299,8 @@ def live_buyer_scan(buyer_query: str) -> Dict[str, Any]:
         "query": q_clean,
         "notices_scanned": len(df),
         "signals": findings[:10],
-        "historical_proofs": historical_proofs[:6],
+        # True re-runs (title match) first; same-category calls are context, not proof.
+        "historical_proofs": sorted(historical_proofs, key=lambda p: "not proof" in p["rule"])[:6],
     }
 
 
@@ -536,7 +551,7 @@ def cmd_scan(buyer: str) -> None:
         console.print(f"[yellow]Showing saved scan from {res.get('cached_at')} ({res.get('fallback_reason')}).[/yellow]")
     console.print(f"Scanned [bold]{res['notices_scanned']}[/bold] notices since 2024 for '{buyer}'.")
     if res.get("historical_proofs"):
-        console.print(f"\n[bold green]Confirmed Historical X -> Y Proofs ({len(res['historical_proofs'])}):[/bold green]")
+        console.print(f"\n[bold green]Past examples for this buyer (X -> Y) ({len(res['historical_proofs'])}):[/bold green]")
         for p in res["historical_proofs"]:
             console.print(f"  • [{p['rule']}] Signal {p['signal_ref']} ({p['signal_date']}) -> Tender {p['tender_ref']} ({p['tender_date']}, +{p['lead_days']}d): {p['tender_title'][:80]}")
     if res["signals"]:

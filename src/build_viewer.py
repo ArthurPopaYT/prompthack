@@ -119,9 +119,8 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         <div id="sell-results" class="hidden mt-3"></div>
       </div>
       <div id="stat-grid" class="grid grid-cols-2 md:grid-cols-4 gap-3"></div>
-      <p id="signal-count-note" class="text-xs text-[#64748B] -mt-4 mb-0"></p>
-      <p id="corpus-note" class="text-xs text-[#64748B] -mt-4"></p>
-      <article class="border border-slate-200 rounded-2xl overflow-hidden bg-white">
+
+      <article class="hidden border border-slate-200 rounded-2xl overflow-hidden bg-white" aria-hidden="true">
         <div class="px-6 py-5 bg-[#F8FAFC] border-b border-slate-200">
           <div class="flex items-center gap-2 mb-2"><span class="text-[10px] uppercase tracking-wider font-semibold text-emerald-800 bg-emerald-100 rounded-full px-2 py-1">2 · Second live example · Region Stockholm</span><span id="story-rule-label" class="text-xs text-[#64748B]"></span></div>
           <h2 id="story-title" class="text-xl font-bold tracking-tight text-[#0F172A]"></h2>
@@ -211,7 +210,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 
       <div class="border border-slate-200 rounded-2xl overflow-hidden bg-white">
         <div class="px-5 py-3 bg-[#F8FAFC] border-b border-slate-200 flex items-center justify-between">
-          <span class="text-xs font-semibold text-[#0F172A]">Discovered Cross-CPV Cascades (PB-01)</span>
+          <span class="text-xs font-semibold text-[#0F172A]">Discovered category cascades (old method: lift vs buyer baseline; timing not proven)</span>
           <span class="text-xs text-[#64748B]">Learned on ≤ 2024 data</span>
         </div>
         <div class="overflow-x-auto">
@@ -351,7 +350,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 
     document.getElementById("snapshot-meta").textContent =
       `Saved demo snapshot · evidence as of ${BUILD_META.snapshot_as_of}; viewer built ${BUILD_META.built_at} UTC.`;
-    document.getElementById("signal-count-note").textContent = (SCORECARD && SCORECARD.signal_counting && SCORECARD.signal_counting.explanation) || "";
+    // Signal-count and corpus details live in the Rules tab and analysis/README.md, not on the opening screen.
 
     // "What does your company sell?" matcher. Explicit term lists from src/pipeline.py; no model, no server call.
     // Written without backslash escapes because this template is a normal Python string.
@@ -676,7 +675,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       const compact = opts && opts.compact;
       const u = d.buyer_unit || {}, rb = d.review_body || {};
       const reason = d.non_award_reason_label
-        ? `<div><div class="text-xs font-semibold uppercase tracking-wide text-[#64748B] mb-1">Why it failed (TED BT-144)</div>
+        ? `<div><div class="text-xs font-semibold uppercase tracking-wide text-[#64748B] mb-1">Why it failed</div>
              <p class="mb-1 text-[#0F172A]"><strong>${esc(d.result_status_label || "No winner")}:</strong> ${esc(d.non_award_reason_label)}${d.bids_received != null ? ` · ${esc(d.bids_received)} tender(s) received` : ""}${d.lots_without_winner > 1 ? ` · ${esc(d.lots_without_winner)} of ${esc(d.lots_total)} lots` : ""}</p>
              ${d.supplier_angle ? `<p class="text-xs text-[#475569] mb-0">${esc(d.supplier_angle)}</p>` : ""}</div>`
         : "";
@@ -699,7 +698,6 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       return `<div class="${compact ? "" : "pt-4 border-t border-slate-200 "}grid grid-cols-1 ${reason && unit ? "md:grid-cols-2" : ""} gap-4 text-sm">${reason}${unit}</div>${briefBtn}
         <p class="text-[10px] text-[#94A3B8] mt-2 mb-0">Parsed from the public TED eForms XML of ${esc(pub)} on ${esc(d.fetched_at)}. Use the official contact route; do not use it for marketing campaigns.</p>`;
     }
-    document.getElementById("corpus-note").textContent = `Current structured-event corpus: ${SUMMARY.corpus.ted_notices.toLocaleString()} TED notices across ${SUMMARY.corpus.countries} countries and ${SUMMARY.corpus.distinct_buyers.toLocaleString()} buyers (2023–2026). Viran's 2026 starter document texts lack a 9-month forward outcome window for out-of-time backtesting; multilingual current-contract expiry extraction is provided in analysis/doc_expiry.py.`;
 
     const STREAMS = [
       ["ALL", "All"],
@@ -708,8 +706,6 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       ["PB-06", "Hiring"],
       ["PB-07", "Policy & RFI"],
       ["PB-08", "0-Bid Rescue"],
-      ["PB-05", "1-Bid Expiry"],
-      ["PB-02", "Distress"],
       ["PB-01", "Cascades"],
     ];
 
@@ -826,7 +822,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       const h = SCORECARD.headline;
       if (SCORECARD.status !== "final") document.getElementById("draft-badge").classList.remove("hidden");
       document.getElementById("hero-sub").textContent =
-        `${h.signals_tested} public signals tested against a placebo or comparison group: ${h.signals_passed} earn Use (3 predict when to call + 1 predicts who signs after a buyer reform). Every number links to dated TED notices.`;
+        `${h.signals_tested} public signals tested against a placebo or comparison group; ${h.signals_passed} predict when a tender is coming. Every number links to dated TED notices.`;
       document.getElementById("stat-grid").innerHTML = `
       <div class="bg-[#0F172A] text-white rounded-xl px-4 py-3.5">
         <div class="text-xl font-bold tracking-tight">${pct(h.best_hit_rate)} <span class="text-sm font-medium text-slate-300">vs ${pct(h.best_baseline_rate)}</span></div>
@@ -838,7 +834,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       </div>
       <div class="bg-[#F8FAFC] border border-slate-200 rounded-xl px-4 py-3.5">
         <div class="text-xl font-bold tracking-tight text-[#0F172A]">${h.signals_passed} of ${h.signals_tested}</div>
-        <div class="text-xs text-[#64748B] whitespace-nowrap">Earn Use (3 when + 1 buyer reform)</div>
+        <div class="text-xs text-[#64748B] whitespace-nowrap">Signals that predict timing</div>
       </div>
       <div class="bg-[#F8FAFC] border border-slate-200 rounded-xl px-4 py-3.5">
         <div class="text-xl font-bold tracking-tight text-[#0F172A]">${Number(h.open_live_count).toLocaleString()}</div>
@@ -871,6 +867,16 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       el.querySelectorAll("button").forEach(b => b.addEventListener("click", () => onSelect(b.dataset.id)));
     }
 
+    // Lead-level badge: the proven planning-notice rule covers only TED PINs that state a launch date (BT-127).
+    // Ministry mandates (Hankeikkuna) and PINs without a stated date were never timing-tested.
+    function leadMeta(w) {
+      if (w.playbook_id === "PB-07" && !w.planned_date) {
+        return { rank: 1, label: "Not timing-tested", cls: "bg-slate-50 text-[#64748B] border-slate-200",
+                 note: "Ministry project or planning notice without a stated launch date. Only notices that state a launch date were tested (~2× more likely to land near it)." };
+      }
+      return placeboMeta(w.playbook_id);
+    }
+
     function placeboMeta(playbookId) {
       const scRule = SCORECARD && (SCORECARD.rules || []).find(x => x.engine_rule === playbookId);
       if (scRule) {
@@ -889,13 +895,13 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         if (watchFilter !== "ALL" && w.playbook_id !== watchFilter) return false;
         if (!q) return true;
         return (w.buyer_name + " " + (w.signal_short || w.signal_title) + " " + (w.category_short || "") + " " + w.country).toLowerCase().includes(q);
-      }).sort((a, b) => (placeboMeta(a.playbook_id).rank - placeboMeta(b.playbook_id).rank) || String(b.signal_date || "").localeCompare(String(a.signal_date || "")));
+      }).sort((a, b) => (leadMeta(a).rank - leadMeta(b).rank) || String(b.signal_date || "").localeCompare(String(a.signal_date || "")));
 
       const hiddenRejectedCount = (watchFilter === "ALL" && !watchShowRejected)
-        ? allMatching.filter(w => placeboMeta(w.playbook_id).rank >= 2).length
+        ? allMatching.filter(w => leadMeta(w).rank >= 2).length
         : 0;
       const filtered = (watchFilter === "ALL" && !watchShowRejected)
-        ? allMatching.filter(w => placeboMeta(w.playbook_id).rank < 2)
+        ? allMatching.filter(w => leadMeta(w).rank < 2)
         : allMatching;
 
       const shown = watchShowAll ? filtered : filtered.slice(0, 12);
@@ -905,7 +911,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       } else {
         rowsEl.innerHTML = shown.map(w => {
           const idx = WATCHLIST.indexOf(w);
-          const pm = placeboMeta(w.playbook_id);
+          const pm = leadMeta(w);
           return `
           <button type="button" onclick="openWatchModal(${idx})" class="w-full text-left px-5 py-3.5 hover:bg-[#F8FAFC] transition-colors grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-4 items-center">
             <div class="md:col-span-3 min-w-0">
@@ -948,6 +954,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       buildChips("proof-chips", proofFilter, id => { proofFilter = id; proofShowAll = false; renderProofs(); });
       const q = document.getElementById("proof-search").value.trim().toLowerCase();
       const filtered = CASES.filter(c => {
+        if (placeboMeta(c.playbook_id).rank >= 2) return false;  // rejected by the placebo test: not shown as proof
         if (proofFilter !== "ALL" && c.playbook_id !== proofFilter) return false;
         if (!q) return true;
         return (c.buyer_name + " " + (c.signal_short || c.signal_title) + " " + (c.tender_short || c.tender_title) + " " + c.country).toLowerCase().includes(q);
@@ -1034,7 +1041,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       }
       const val = s.value ? `${s.currency} ${Number(s.value).toLocaleString()}` : "";
       card.innerHTML = `
-        <div class="flex items-center gap-2 mb-2"><span class="text-[10px] uppercase tracking-wider font-semibold text-white bg-[#0F172A] rounded-full px-2 py-1">1 · Lead story</span><span class="text-xs text-[#64748B]">Numbers: placebo-tested (analysis/)</span></div>
+        <div class="flex items-center gap-2 mb-2"><span class="text-[10px] uppercase tracking-wider font-semibold text-white bg-[#0F172A] rounded-full px-2 py-1">1 · Lead story</span><span class="text-xs text-[#64748B]">Numbers tested on 4,761 past Nordic procedures</span></div>
         <div class="text-xs text-[#64748B] mb-1">${esc(s.country)} · Closed with no winner on ${esc(s.signal_date)}${val ? " · " + esc(val) : ""}</div>
         <h2 class="text-xl font-bold tracking-tight text-[#0F172A] mb-4">${esc(s.buyer)}: ${esc(s.title)}</h2>
         <ol class="space-y-2 text-sm text-[#334155] mb-5 list-decimal pl-5">${(s.pitch || []).map(p => `<li>${esc(p)}</li>`).join("")}</ol>
@@ -1057,18 +1064,28 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         <ul class="space-y-1 text-sm text-[#475569]">${(s.next_steps || []).map(x => `<li>✓ ${esc(x)}</li>`).join("")}</ul>`;
     }
 
+    // Plain column names for the live lists (CSV headers stay as they are for scripts).
+    const COL_LABEL = { pub: "Published", planned: "Planned launch", predicted_end: "Contract ends", country: "Country", buyer: "Buyer",
+      div: "Category", title_short: "Tender", winner: "Current supplier", value: "Value", currency: "Currency", nid: "TED notice",
+      award: "TED award", pin: "TED notice", bt144: "Why it failed", bids: "Bids", renewals: "Renewals", score: "Score", months_to_end: "Months to end" };
+    const HIDE_COLS = new Set(["div", "d", "ren"]);
+    const REASON_PLAIN = { "one-admis": "Only one valid bid", "tch-pr-error": "Buyer's procedural error", "rev-buyer": "Reversed after a complaint",
+      "rev-body": "Overturned by review body", "all-rej": "All bids rejected", "chan-need": "Buyer's needs changed", "ins-fund": "Not enough funding",
+      "no-rece": "No bids received", "no-signed": "Winner refused to sign", "mixed": "Different reasons per lot", "other": "Other reason", "unpublished": "No reason stated" };
+
     function renderLiveLists() {
       const el = document.getElementById("live-lists");
       const lists = (SCORECARD && SCORECARD.live_lists) || [];
       el.innerHTML = lists.map(l => {
         const rows = LIVE_ROWS[l.id] || [];
-        const cols = rows.length ? Object.keys(rows[0]) : [];
+        const cols = rows.length ? Object.keys(rows[0]).filter(c => !HIDE_COLS.has(c)) : [];
         const body = rows.length ? `
           <div class="overflow-x-auto"><table class="w-full text-left border-collapse text-xs">
-            <thead><tr class="border-b border-slate-200 text-[#64748B]">${cols.map(c => `<th class="py-2 px-4 font-medium whitespace-nowrap">${esc(c)}</th>`).join("")}</tr></thead>
+            <thead><tr class="border-b border-slate-200 text-[#64748B]">${cols.map(c => `<th class="py-2 px-4 font-medium whitespace-nowrap">${esc(COL_LABEL[c] || c)}</th>`).join("")}</tr></thead>
             <tbody class="divide-y divide-slate-200">${rows.map(r => `<tr>${cols.map(c => {
               const v = r[c];
-              const cell = (c === "nid" || c === "award" || c === "pin") && v ? link(`https://ted.europa.eu/en/notice/-/detail/${v}`, v) : esc(v ?? "");
+              const cell = (c === "nid" || c === "award" || c === "pin") && v ? link(`https://ted.europa.eu/en/notice/-/detail/${v}`, v)
+                : (c === "bt144" || c === "reason") && v ? esc(REASON_PLAIN[v] || v) : esc(v ?? "");
               return `<td class="py-2 px-4 text-[#334155] whitespace-nowrap">${cell}</td>`;
             }).join("")}</tr>`).join("")}</tbody>
           </table></div>` : `<div class="px-5 py-4 text-xs text-[#64748B]">${esc(l.path)} not found on this machine (merge the analysis branch).</div>`;
@@ -1076,7 +1093,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         <div class="border border-slate-200 rounded-2xl overflow-hidden bg-white">
           <div class="px-5 py-3 bg-[#F8FAFC] border-b border-slate-200 flex items-center justify-between gap-3">
             <span class="text-xs font-semibold text-[#0F172A]">${esc(l.title)} · ${Number(l.count).toLocaleString()}</span>
-            <span class="text-xs text-[#64748B] truncate">${esc(l.note || l.path)}</span>
+            <span class="text-xs text-[#64748B]">${esc(l.note || "")}</span>
           </div>${body}
         </div>`;
       }).join("");
@@ -1084,6 +1101,9 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 
     // 4c. Scorecard renderers: tiered rules
     function ruleNumbers(r) {
+      if (r.tier === "who" && has(r.lift)) {
+        return `<span class="text-xs text-[#64748B]">These buyers tender ${r.lift}× as often as similar-size buyers in the same country${has(r.hit_rate) && has(r.baseline_rate) ? ` (${pct(r.hit_rate)} vs ${pct(r.baseline_rate)})` : ""}. <strong class="text-[#475569] font-medium">Does not predict when</strong> (same-buyer timing ≈ 1.0×).</span>`;
+      }
       const parts = [];
       if (has(r.hit_rate)) {
         const base = has(r.baseline_rate) ? ` vs ${pct(r.baseline_rate)}` : "";
@@ -1109,8 +1129,9 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       const sigCount = rs => rs.reduce((acc, r) => acc + (groupedIds.has(r.id) ? 2 : 1), 0);
       const summaryBanner = `<div class="bg-[#F8FAFC] border border-slate-200 rounded-xl px-4 py-2.5 text-xs text-[#334155]">
         <strong class="text-[#0F172A]">How the 18 tested signals add up:</strong>
-        <strong>4 earn Use</strong> (<span class="text-emerald-700 font-medium">3</span> predict <em>when</em> to call + <span class="text-emerald-700 font-medium">1</span> predicts <em>who</em> signs after a statutory buyer reform, shown first under <em>Who to watch</em>)
-        · <strong>5</strong> additional <em>Who to watch</em> signals · <strong>9</strong> <em>Tested &amp; rejected</em> signals across 8 rows (<em>Buyer size; advisor hired first</em> tests 2 signals in 1 row).
+        <strong>3 pass</strong>: they predict <em>when</em> to call
+        · <strong>6</strong> <em>Who to watch</em>: they show which buyers will buy or sign, not when (buyer reforms: 2 reforms, examples only, not a tested lift)
+        · <strong>9</strong> <em>Tested &amp; rejected</em> across 8 rows (<em>Buyer size; advisor hired first</em> are 2 signals in 1 row).
       </div>`;
       el.innerHTML = summaryBanner + TIERS.map(([tier, title, sub]) => {
         const rs = SCORECARD.rules.filter(r => r.tier === tier);
@@ -1119,7 +1140,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         const countLabel = tier === "use"
           ? `${nSigs} signals · Use #1–#3`
           : tier === "who"
-            ? `${nSigs} signals · includes Use #4 (buyer reform)`
+            ? `${nSigs} signals`
             : nSigs !== rs.length
               ? `${nSigs} signals in ${rs.length} rows`
               : `${nSigs} signals`;
@@ -1133,7 +1154,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             ${rs.map(r => `
             <div class="px-5 py-3.5">
               <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
-                <div class="text-sm font-medium text-[#0F172A]">${esc(r.name)}${groupedIds.has(r.id) ? ` <span class="text-xs font-normal text-[#64748B]">· 2 signals grouped in 1 row</span>` : ""}${r.id === "reform_buyer" ? ` <span class="text-xs font-normal text-emerald-700">· 4th passing Use signal</span>` : ""}${r.engine_rule ? ` <span class="text-xs text-[#64748B]">· ${esc(r.engine_rule)}${r.engine_lift && r.source !== "engine" ? ` (engine said ${r.engine_lift}×)` : ""}</span>` : ""}</div>
+                <div class="text-sm font-medium text-[#0F172A]">${esc(r.name)}${groupedIds.has(r.id) ? ` <span class="text-xs font-normal text-[#64748B]">· 2 signals grouped in 1 row</span>` : ""}${r.engine_rule ? ` <span class="text-xs text-[#64748B]">· ${esc(r.engine_rule)}${r.engine_lift && r.source !== "engine" ? ` (engine said ${r.engine_lift}×)` : ""}</span>` : ""}</div>
                 <span class="text-xs font-medium border rounded-md px-2 py-0.5 whitespace-nowrap ${verdictClass(tier, r.verdict)}">${esc(r.verdict)}</span>
               </div>
               <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-[#475569]">${ruleNumbers(r)}</div>
@@ -1165,7 +1186,8 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     function renderProofScorecard() {
       const el = document.getElementById("proof-scorecard");
       if (!SCORECARD) { el.innerHTML = ""; return; }
-      const withEx = SCORECARD.rules.filter(r => r.examples && ((r.examples.hits || []).length || (r.examples.misses || []).length));
+      // Rejected rules get no example hits: showing hits for a rule that failed would look like cherry-picking.
+      const withEx = SCORECARD.rules.filter(r => r.tier !== "not_proven" && r.examples && ((r.examples.hits || []).length || (r.examples.misses || []).length));
       el.innerHTML = `<h2 class="text-base font-semibold tracking-tight text-[#0F172A]">Hits and misses per rule</h2>` + withEx.map(r => {
         const hits = (r.examples.hits || []).slice(0, 5), misses = (r.examples.misses || []).slice(0, 5);
         const missNote = has(r.hit_rate) ? `${pct(1 - r.hit_rate)} of signals had no re-run in the window.` : "";
@@ -1178,8 +1200,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
           <div class="divide-y divide-slate-200">
             ${hits.map(e => exampleRow(e, true)).join("")}
             ${misses.map(e => exampleRow(e, false)).join("")}
-            ${!misses.length ? `<div class="px-4 py-2.5 text-xs text-[#64748B]">Misses: ${esc(missNote)} Dated miss cases pending from analysis.</div>` : ""}
-            ${!hits.length ? `<div class="px-4 py-2.5 text-xs text-[#64748B]">Dated hit cases pending from analysis.</div>` : ""}
+            ${!misses.length && missNote ? `<div class="px-4 py-2.5 text-xs text-[#64748B]">Misses: ${esc(missNote)}</div>` : ""}
           </div>
         </div>`;
       }).join("");
@@ -1198,7 +1219,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     window.openWatchModal = function(idx) {
       const w = WATCHLIST[idx];
       const pb = w.supplier_playbook || {};
-      const pm = placeboMeta(w.playbook_id);
+      const pm = leadMeta(w);
       document.getElementById("modal-meta").textContent = `${w.playbook_id} · ${pm.label} · ${w.buyer_name} (${w.country}) · ${fmtWindow(w.expected_window_start, w.expected_window_end)}`;
       document.getElementById("modal-title").textContent = w.category_short || w.predicted_category;
       const whyList = (w.why_flagged || []).map(x => `<li>• ${esc(x)}</li>`).join("");
@@ -1352,7 +1373,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
           : `<div class="px-4 py-3.5 text-xs text-[#64748B] ${hist.length ? "border-b border-slate-200" : ""}">No open triggers from proven <em>Use</em> rules (un-rerun no-winner procedures, upcoming BT-127 PINs, or CPV 66 contract expiries) for "${esc(data.query)}" right now.</div>`;
 
         const histHtml = hist.length
-          ? `<div class="px-4 py-2 bg-[#F8FAFC] border-b border-slate-200 text-xs font-semibold text-[#0F172A]">Confirmed historical Date X → Date Y pairs for this buyer (${hist.length})</div>`
+          ? `<div class="px-4 py-2 bg-[#F8FAFC] border-b border-slate-200 text-xs font-semibold text-[#0F172A]">Past examples for this buyer (re-runs of the same tender first; same-category calls are context, not proof) (${hist.length})</div>`
             + hist.map(h => `
             <div class="px-4 py-2.5 grid grid-cols-1 md:grid-cols-12 gap-2 items-center text-xs border-b border-slate-100 last:border-b-0">
               <div class="md:col-span-3 font-medium text-[#0F172A]">${esc(h.rule)}</div>

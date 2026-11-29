@@ -5,7 +5,7 @@
   "status": "final",
   "headline": {
     "signals_tested": 18,
-    "signals_passed": 4,
+    "signals_passed": 3,
     "best_rule_id": "no_winner",
     "best_hit_rate": 0.216,
     "best_baseline_rate": 0.045,
@@ -28,7 +28,7 @@
     "expected_median_date": "2027-02-05",
     "pitch": [
       "Västra Götalandsregionen closed its IVF procurement (Reproduktionsmedicin (IVF), SEK 150M) with no winner on 2026-11-27.",
-      "Historically 21.6% of no-winner procedures are re-run by the same buyer within 9 months (4.5% for awarded ones, 4.8× lift). When bids came in but none could be accepted (BT-144 = one-admis, as here) the rate is 25.5% (5.7×); when nobody bid it is 16.4%.",
+      "Historically 21.6% of no-winner procedures are re-run by the same buyer within 9 months (4.5% for awarded ones, 4.8× lift). When bids came in but none could be accepted (only one valid bid, as here) the rate is 25.5% (5.7×); when nobody bid it is 16.4%.",
       "When they come back, the median is 2.3 months later.",
       "The notice and the buyer's contact point are public today, so a supplier can call before the re-run."
     ],
@@ -46,7 +46,7 @@
       "baseline_rate": 0.045,
       "n_events": 4761,
       "n_hits": null,
-      "sample": "4,761 procedures, FIN/SWE/DNK/NOR, results Nov 2023 – Jun 2025. By TED BT-144 reason: about 25% when bids came in but none was accepted (one-admis 25.5%, tch-pr-error 25.1%, rev-buyer 25.4%), 16.4% when no bids were received, 10.9% when no reason is stated (analysis/verify_bt144_bt127.py).",
+      "sample": "4,761 procedures, FIN/SWE/DNK/NOR, results Nov 2023 – Jun 2025. By the reason no winner was picked: about 25% come back when bids came in but none was accepted (only one valid bid 25.5%, buyer's procedural error 25.1%, reversed after a complaint 25.4%), 16.4% when no bids were received, 10.9% when no reason is stated (analysis/verify_bt144_bt127.py).",
       "heldout": "Holds in every country (18–28%) and both time halves (13.4% / 27.3%)",
       "heldout_passed": true,
       "median_lead_months": 2.3,
@@ -431,7 +431,7 @@
       "baseline_rate": null,
       "n_events": 47,
       "n_hits": 10,
-      "sample": "Hit rate: 10/47 fully observable CPV 66 awards had a matching call within ±6 months of predicted end (21.3%). Placebo lift is measured separately on the 305-award cohort (21 near-end matches); available artifacts do not provide a baseline rate for the 47-award hit-rate window.",
+      "sample": "10 of 47 insurance contracts we could follow had a matching re-tender within 6 months of their end date (21.3%). The 2.75× lift comes from a separate placebo test on 305 insurance awards (21 re-tenders near the end date).",
       "heldout": "Above 1x in all four held-out halves (time: 1.64 → 3.0; country: 1.17 → 2.79)",
       "heldout_passed": true,
       "median_lead_months": null,
@@ -563,7 +563,7 @@
       "baseline_rate": null,
       "n_events": null,
       "n_hits": null,
-      "sample": "2 reforms, 11 dated tenders",
+      "sample": "2 reforms, 11 dated tenders. Merged regions tendered audit and insurance at about the same rate as unchanged regions (1.7% vs 1.4% of calls), so a reform tells you who will sign, not that extra tenders are coming.",
       "heldout": null,
       "heldout_passed": null,
       "median_lead_months": null,
@@ -622,7 +622,7 @@
       "signal": "Law or reform that creates or merges a public buyer",
       "predicts": "Which new or merged buyer will sign the next contracts",
       "tier": "who",
-      "verdict": "Use (who)"
+      "verdict": "Who signs (examples, not a tested lift)"
     },
     {
       "lift": null,
@@ -1005,10 +1005,10 @@
     {
       "id": "pin_bt127_watchlist",
       "rule_id": "pin_mandate",
-      "title": "Upcoming planned tenders (PINs with buyer-stated BT-127 launch date, Dec 2026 – Nov 2027)",
+      "title": "Upcoming planned tenders (planning notices that state a launch date, 30 Nov 2026 – Nov 2027)",
       "path": "analysis/results/pin_bt127_radar_now.csv",
       "count": 585,
-      "note": "585 Nordic pin-only notices with future BT-127 launch dates not yet called; 16.5% launch title-matched tenders within [-7d, +30d] of BT-127 (26.7% within [-30d, +90d])."
+      "note": "585 Nordic planning notices with a future stated launch date and no matching call yet. Historically 16.6% of calls land within a week before to a month after the stated date, vs 8.5% at random dates (~2×)."
     },
     {
       "id": "insurance_watchlist",
@@ -1016,7 +1016,7 @@
       "title": "Insurance and finance contracts ending in 3–18 months",
       "path": "analysis/results/radar_now.csv",
       "count": 40,
-      "note": null
+      "note": "Insurance contracts end on a fixed date; historically about 1 in 4 is re-tendered within 6 months of it."
     }
   ],
   "signal_counting": {

@@ -308,7 +308,7 @@ def compute_all() -> dict:
 
 def apply_to_scorecard(res: dict) -> None:
     sc = json.loads(SCORECARD_PATH.read_text(encoding="utf-8"))
-    sc["headline"]["signals_passed"] = 4
+    sc["headline"]["signals_passed"] = 3  # reforms are Who to watch: their comparison showed no extra tenders
     # Verified numbers come from verify_bt144_bt127.py (same matching as cancel_test.py); never hard-code them here.
     ver = json.loads((ROOT / "analysis" / "results" / "verify_bt144_bt127_summary.json").read_text(encoding="utf-8"))
     bt = pd.read_csv(ROOT / "analysis" / "results" / "bt144_rates.csv").set_index("reason")
@@ -318,7 +318,7 @@ def apply_to_scorecard(res: dict) -> None:
         sc["story"]["pitch"][1] = (
             f"Historically {ver['no_winner_rate']:.1%} of no-winner procedures are re-run by the same buyer within 9 months "
             f"({ver['awarded_rate']:.1%} for awarded ones, {ver['no_winner_rate']/ver['awarded_rate']:.1f}× lift). When bids came in but none "
-            f"could be accepted (BT-144 = one-admis, as here) the rate is {rr('one-admis')} ({bt.loc['one-admis', 'lift_vs_awarded']:.1f}×); "
+            f"could be accepted (only one valid bid, as here) the rate is {rr('one-admis')} ({bt.loc['one-admis', 'lift_vs_awarded']:.1f}×); "
             f"when nobody bid it is {rr('no-rece')}."
         )
 
@@ -330,8 +330,8 @@ def apply_to_scorecard(res: dict) -> None:
         if rid == "no_winner":
             rule["examples"]["misses"] = res["nordic_misses"]
             rule["sample"] = (
-                "4,761 procedures, FIN/SWE/DNK/NOR, results Nov 2023 – Jun 2025. By TED BT-144 reason: about 25% when bids came in "
-                f"but none was accepted (one-admis {rr('one-admis')}, tch-pr-error {rr('tch-pr-error')}, rev-buyer {rr('rev-buyer')}), "
+                "4,761 procedures, FIN/SWE/DNK/NOR, results Nov 2023 – Jun 2025. By the reason no winner was picked: about 25% come back when bids came in "
+                f"but none was accepted (only one valid bid {rr('one-admis')}, buyer's procedural error {rr('tch-pr-error')}, reversed after a complaint {rr('rev-buyer')}), "
                 f"{rr('no-rece')} when no bids were received, {rr('unstated')} when no reason is stated (analysis/verify_bt144_bt127.py)."
             )
         elif rid == "insurance_end":
@@ -385,10 +385,10 @@ def apply_to_scorecard(res: dict) -> None:
     live_lists.insert(1, {
         "id": "pin_bt127_watchlist",
         "rule_id": "pin_mandate",
-        "title": "Upcoming planned tenders (PINs with buyer-stated BT-127 launch date, Dec 2026 – Nov 2027)",
+        "title": "Upcoming planned tenders (planning notices that state a launch date, 30 Nov 2026 – Nov 2027)",
         "path": "analysis/results/pin_bt127_radar_now.csv",
         "count": 585,
-        "note": "585 Nordic pin-only notices with future BT-127 launch dates not yet called; 16.5% launch title-matched tenders within [-7d, +30d] of BT-127 (26.7% within [-30d, +90d]).",
+        "note": "585 Nordic planning notices with a future stated launch date and no matching call yet. Historically 16.6% of calls land within a week before to a month after the stated date, vs 8.5% at random dates (~2×).",
     })
     sc["live_lists"] = live_lists
 
