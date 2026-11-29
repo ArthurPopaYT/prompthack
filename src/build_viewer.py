@@ -826,7 +826,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       const h = SCORECARD.headline;
       if (SCORECARD.status !== "final") document.getElementById("draft-badge").classList.remove("hidden");
       document.getElementById("hero-sub").textContent =
-        `${h.signals_tested} public signals tested against a placebo or comparison group; ${h.signals_passed} pass. Every number links to dated TED notices.`;
+        `${h.signals_tested} public signals tested against a placebo or comparison group: ${h.signals_passed} earn Use (3 predict when to call + 1 predicts who signs after a buyer reform). Every number links to dated TED notices.`;
       document.getElementById("stat-grid").innerHTML = `
       <div class="bg-[#0F172A] text-white rounded-xl px-4 py-3.5">
         <div class="text-xl font-bold tracking-tight">${pct(h.best_hit_rate)} <span class="text-sm font-medium text-slate-300">vs ${pct(h.best_baseline_rate)}</span></div>
@@ -838,7 +838,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       </div>
       <div class="bg-[#F8FAFC] border border-slate-200 rounded-xl px-4 py-3.5">
         <div class="text-xl font-bold tracking-tight text-[#0F172A]">${h.signals_passed} of ${h.signals_tested}</div>
-        <div class="text-xs text-[#64748B] whitespace-nowrap">Signals that pass the test</div>
+        <div class="text-xs text-[#64748B] whitespace-nowrap">Earn Use (3 when + 1 buyer reform)</div>
       </div>
       <div class="bg-[#F8FAFC] border border-slate-200 rounded-xl px-4 py-3.5">
         <div class="text-xl font-bold tracking-tight text-[#0F172A]">${Number(h.open_live_count).toLocaleString()}</div>
@@ -1095,8 +1095,8 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       return parts.join(`<span class="text-slate-300">·</span>`);
     }
 
-    function verdictClass(tier) {
-      if (tier === "use") return "bg-emerald-50 text-emerald-700 border-emerald-200";
+    function verdictClass(tier, verdict) {
+      if (tier === "use" || /^use\b/i.test(String(verdict || ""))) return "bg-emerald-50 text-emerald-700 border-emerald-200";
       if (tier === "not_proven") return "bg-slate-50 text-[#64748B] border-slate-200";
       return "bg-amber-50 text-amber-700 border-amber-200";
     }
@@ -1105,21 +1105,36 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       const el = document.getElementById("rules-tiers");
       if (!SCORECARD) { el.innerHTML = ""; return; }
       document.getElementById("engine-rules-title").textContent = "Original 8-stream engine numbers (lift vs buyer baseline, before placebo testing — click to expand)";
-      el.innerHTML = TIERS.map(([tier, title, sub]) => {
+      const groupedIds = new Set(((SCORECARD.signal_counting && SCORECARD.signal_counting.grouped_rows) || []).map(g => g.id));
+      const sigCount = rs => rs.reduce((acc, r) => acc + (groupedIds.has(r.id) ? 2 : 1), 0);
+      const summaryBanner = `<div class="bg-[#F8FAFC] border border-slate-200 rounded-xl px-4 py-2.5 text-xs text-[#334155]">
+        <strong class="text-[#0F172A]">How the 18 tested signals add up:</strong>
+        <strong>4 earn Use</strong> (<span class="text-emerald-700 font-medium">3</span> predict <em>when</em> to call + <span class="text-emerald-700 font-medium">1</span> predicts <em>who</em> signs after a statutory buyer reform, shown first under <em>Who to watch</em>)
+        · <strong>5</strong> additional <em>Who to watch</em> signals · <strong>9</strong> <em>Tested &amp; rejected</em> signals across 8 rows (<em>Buyer size; advisor hired first</em> tests 2 signals in 1 row).
+      </div>`;
+      el.innerHTML = summaryBanner + TIERS.map(([tier, title, sub]) => {
         const rs = SCORECARD.rules.filter(r => r.tier === tier);
         if (!rs.length) return "";
+        const nSigs = sigCount(rs);
+        const countLabel = tier === "use"
+          ? `${nSigs} signals · Use #1–#3`
+          : tier === "who"
+            ? `${nSigs} signals · includes Use #4 (buyer reform)`
+            : nSigs !== rs.length
+              ? `${nSigs} signals in ${rs.length} rows`
+              : `${nSigs} signals`;
         return `
         <div>
           <div class="flex items-baseline justify-between gap-3 mb-2">
-            <h2 class="text-base font-semibold tracking-tight text-[#0F172A]">${esc(title)} <span class="text-xs font-normal text-[#64748B]">(${rs.length})</span></h2>
+            <h2 class="text-base font-semibold tracking-tight text-[#0F172A]">${esc(title)} <span class="text-xs font-normal text-[#64748B]">(${esc(countLabel)})</span></h2>
             <span class="text-xs text-[#64748B] hidden md:inline">${esc(sub)}</span>
           </div>
           <div class="border border-slate-200 rounded-2xl overflow-hidden bg-white divide-y divide-slate-200">
             ${rs.map(r => `
             <div class="px-5 py-3.5">
               <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
-                <div class="text-sm font-medium text-[#0F172A]">${esc(r.name)}${r.engine_rule ? ` <span class="text-xs text-[#64748B]">· ${esc(r.engine_rule)}${r.engine_lift && r.source !== "engine" ? ` (engine said ${r.engine_lift}×)` : ""}</span>` : ""}</div>
-                <span class="text-xs font-medium border rounded-md px-2 py-0.5 whitespace-nowrap ${verdictClass(tier)}">${esc(r.verdict)}</span>
+                <div class="text-sm font-medium text-[#0F172A]">${esc(r.name)}${groupedIds.has(r.id) ? ` <span class="text-xs font-normal text-[#64748B]">· 2 signals grouped in 1 row</span>` : ""}${r.id === "reform_buyer" ? ` <span class="text-xs font-normal text-emerald-700">· 4th passing Use signal</span>` : ""}${r.engine_rule ? ` <span class="text-xs text-[#64748B]">· ${esc(r.engine_rule)}${r.engine_lift && r.source !== "engine" ? ` (engine said ${r.engine_lift}×)` : ""}</span>` : ""}</div>
+                <span class="text-xs font-medium border rounded-md px-2 py-0.5 whitespace-nowrap ${verdictClass(tier, r.verdict)}">${esc(r.verdict)}</span>
               </div>
               <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-[#475569]">${ruleNumbers(r)}</div>
           ${r.example_selection ? `<div class="text-xs text-[#64748B] mt-1">Example selection: ${esc(r.example_selection)}</div>` : ""}
