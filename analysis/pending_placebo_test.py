@@ -309,10 +309,17 @@ def compute_all() -> dict:
 def apply_to_scorecard(res: dict) -> None:
     sc = json.loads(SCORECARD_PATH.read_text(encoding="utf-8"))
     sc["headline"]["signals_passed"] = 4
+    # Verified numbers come from verify_bt144_bt127.py (same matching as cancel_test.py); never hard-code them here.
+    ver = json.loads((ROOT / "analysis" / "results" / "verify_bt144_bt127_summary.json").read_text(encoding="utf-8"))
+    bt = pd.read_csv(ROOT / "analysis" / "results" / "bt144_rates.csv").set_index("reason")
+    def rr(code):
+        return f"{bt.loc[code, 'hit_rate']:.1%}"
     if sc.get("story") and sc["story"].get("pitch") and len(sc["story"]["pitch"]) >= 2:
         sc["story"]["pitch"][1] = (
-            "Historically 21.6% of no-winner procedures are re-run by the same buyer within 9 months (4.5% for awarded ones, 4.8× lift) — "
-            "rising to 27.6% (6.1×) when 'only one admissible tender' was received (BT-144 = one-admis, as here) and 33.0% (7.3×) on buyer procedural errors."
+            f"Historically {ver['no_winner_rate']:.1%} of no-winner procedures are re-run by the same buyer within 9 months "
+            f"({ver['awarded_rate']:.1%} for awarded ones, {ver['no_winner_rate']/ver['awarded_rate']:.1f}× lift). When bids came in but none "
+            f"could be accepted (BT-144 = one-admis, as here) the rate is {rr('one-admis')} ({bt.loc['one-admis', 'lift_vs_awarded']:.1f}×); "
+            f"when nobody bid it is {rr('no-rece')}."
         )
 
     pin_ex_path = ROOT / "analysis" / "results" / "pin_bt127_examples.json"
@@ -323,9 +330,9 @@ def apply_to_scorecard(res: dict) -> None:
         if rid == "no_winner":
             rule["examples"]["misses"] = res["nordic_misses"]
             rule["sample"] = (
-                "4,761 procedures, FIN/SWE/DNK/NOR, results Nov 2023 – Jun 2025. Stratifying by TED BT-144 failure code separates "
-                "buyer-review re-issues (39.7%, 8.8×), buyer doc/procedural errors (33.0%, 7.3×), and 1-admissible-bid closures (27.6%, 6.1×) "
-                "from 0-bid closures (21.4%, 4.8×)."
+                "4,761 procedures, FIN/SWE/DNK/NOR, results Nov 2023 – Jun 2025. By TED BT-144 reason: about 25% when bids came in "
+                f"but none was accepted (one-admis {rr('one-admis')}, tch-pr-error {rr('tch-pr-error')}, rev-buyer {rr('rev-buyer')}), "
+                f"{rr('no-rece')} when no bids were received, {rr('unstated')} when no reason is stated (analysis/verify_bt144_bt127.py)."
             )
         elif rid == "insurance_end":
             rule["examples"]["hits"] = res["cpv66_hits"]
@@ -338,16 +345,21 @@ def apply_to_scorecard(res: dict) -> None:
             rule["tier"] = "use"
             rule["verdict"] = "Use"
             rule["source"] = "analysis"
-            rule["hit_rate"] = 0.1653
-            rule["baseline_rate"] = 0.0558
-            rule["lift"] = 2.96
-            rule["lift_basis"] = "30 placebo BT-127 shuffles matched by country and year ([-7d, +30d] window; 3.33× vs uniform post-PIN year, 2.30× vs shuffled stated lead offsets)"
-            rule["n_events"] = 5088
-            rule["n_hits"] = 841
-            rule["median_lead_months"] = 2.2
-            rule["heldout"] = "Holds in all 4 countries (DNK 21.7%, FIN 19.0%, NOR 14.2%, SWE 13.2%) and both time halves (15.3% / 17.4%); 26.7% hit rate in [-30d, +90d]; 20.58× equal-volume buyer lift"
+            ho = pd.read_csv(ROOT / "analysis" / "results" / "pin_bt127_heldout_verified.csv")
+            ho = ho[ho.n >= 100]
+            ctry = ", ".join(f"{g.split()[-1]} {l:.2f}×" for g, l in zip(ho.group, ho.lift) if g.startswith("country"))
+            halves = " / ".join(f"{l:.2f}×" for g, l in zip(ho.group, ho.lift) if not g.startswith("country"))
+            rule["hit_rate"] = round(ver["hit_rate"], 4)
+            rule["baseline_rate"] = round(ver["placebo_median"], 4)
+            rule["lift"] = round(ver["lift"], 2)
+            rule["lift_basis"] = "30 placebo shuffles of the stated BT-127 date within country and year, same PINs ([-7d, +30d] window)"
+            rule["n_events"] = ver["n"]
+            rule["n_hits"] = round(ver["hit_rate"] * ver["n"])
+            rule["median_lead_months"] = 2.0
+            rule["heldout"] = f"Holds in all 4 countries ({ctry}) and both time halves ({halves}), each against its own placebo"
             rule["heldout_passed"] = True
-            rule["sample"] = "5,088 fully observed Nordic pin-only notices with future BT-127 dates (Nov 2023 – Nov 2025); 585 live upcoming PINs open now."
+            rule["sample"] = (f"{ver['n']:,} fully observed Nordic pin-only notices with a future BT-127 date (Nov 2023 – Nov 2025, calls observable "
+                              f"Jun 2024 – Nov 2026); only {ver['any_call_after_pin']:.0%} are followed by any matching call. 585 live upcoming PINs open now.")
             rule["examples"] = pin_examples
         elif rid in res["placebos"]:
             p = res["placebos"][rid]

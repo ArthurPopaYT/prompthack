@@ -53,7 +53,7 @@ pin_rows = load_pin_bt127_list()
 assert len(pin_rows) >= 500, f"expected >=500 upcoming BT-127 PINs, got {len(pin_rows)}"
 assert all(r[0] < r[1] and r[1] >= "2026-11-28" for r in pin_rows), "upcoming PINs must have future BT-127 dates"
 bt144 = load_bt144_rates()
-assert bt144.get("tch-pr-error", 0) > 0.30 and bt144.get("rev-buyer", 0) > 0.35, "BT-144 stratification missing expected rates"
-print(f"  notice cache: all {len(rows)} open procedures cached with BT-144 odds; {len(pin_rows)} upcoming BT-127 PINs verified")
+assert 0.20 < bt144.get("tch-pr-error", 0) < 0.30 and bt144.get("no-rece", 1) < bt144.get("tch-pr-error", 0), "BT-144 rates must match analysis/verify_bt144_bt127.py"
+print(f"  notice cache: all {len(rows)} open procedures cached with BT-144 re-run rates; {len(pin_rows)} upcoming BT-127 PINs verified")
 
 print("PIPELINE CHECKS PASSED")

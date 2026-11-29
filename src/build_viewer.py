@@ -479,7 +479,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             </tr>`;
           }).join("");
           return `<div class="overflow-x-auto mb-3"><table class="w-full text-xs text-left">
-            <thead><tr class="text-[#64748B]"><th class="py-1 pr-3 font-medium">Closed</th><th class="py-1 pr-3 font-medium">Country</th><th class="py-1 pr-3 font-medium">Buyer</th><th class="py-1 pr-3 font-medium">Procedure</th><th class="py-1 pr-3 font-medium">BT-144 re-run odds</th><th class="py-1 pr-3 font-medium text-right">Value</th><th></th></tr></thead>
+            <thead><tr class="text-[#64748B]"><th class="py-1 pr-3 font-medium">Closed</th><th class="py-1 pr-3 font-medium">Country</th><th class="py-1 pr-3 font-medium">Buyer</th><th class="py-1 pr-3 font-medium">Procedure</th><th class="py-1 pr-3 font-medium">BT-144 re-run rate</th><th class="py-1 pr-3 font-medium text-right">Value</th><th></th></tr></thead>
             <tbody>${rows}</tbody></table>
             ${s.open.length > 8 ? `<div class="text-xs text-[#64748B] mt-1">Top 8 by BT-144 re-run rate shown; ${s.open.length - 8} more in ${esc(PIPELINE.open_list_source)}</div>` : ""}</div>`;
         })();
@@ -493,7 +493,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             <td class="py-1.5 whitespace-nowrap text-right">${link(`https://ted.europa.eu/en/notice/-/detail/${p[8]}`, "TED " + p[8])}</td>
           </tr>`).join("");
         return `<div class="overflow-x-auto mb-3 pt-2 border-t border-slate-200">
-          <div class="text-xs font-semibold text-[#0F172A] mb-1">Upcoming planned tenders in scope (PINs with buyer-stated BT-127 launch date · 2.96× timing lift)</div>
+          <div class="text-xs font-semibold text-[#0F172A] mb-1">Upcoming planned tenders in scope (PINs with buyer-stated BT-127 launch date · ~2× timing lift)</div>
           <table class="w-full text-xs text-left">
             <thead><tr class="text-[#64748B]"><th class="py-1 pr-3 font-medium">Stated launch (BT-127)</th><th class="py-1 pr-3 font-medium">Country</th><th class="py-1 pr-3 font-medium">Buyer</th><th class="py-1 pr-3 font-medium">Planned procurement</th><th></th></tr></thead>
             <tbody>${pRows}</tbody></table>

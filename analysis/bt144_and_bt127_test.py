@@ -1,4 +1,5 @@
-"""Reproducible out-of-time evaluation of TED BT-144 failure-reason stratification and PIN BT-127 stated launch dates.
+"""Prints the saved BT-144 re-run rates and the live BT-127 PIN list. The numbers are computed by verify_bt144_bt127.py
+(same matching as cancel_test.py; data from pull_results.py). Original description:
 
 Reads Nordic TED v3 pulls (results_nordic, calls_nordic, pins_nordic) and writes:
 - analysis/results/bt144_rates.csv (9-month strict title-matched re-run rates by BT-144 non-award code, n=4,762)

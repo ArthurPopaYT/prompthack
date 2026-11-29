@@ -10,8 +10,8 @@ Also Kolada (Swedish municipal statistics), Kohesio (EU cohesion funding) and Ar
 
 | Signal | Result | Verdict |
 |---|---|---|
-| **Procedure closed with no winner** (TED BT-142 = `clos-nw`, `PB-08`) | Re-run by the same buyer within 9 months **21.6% vs 4.5%** for awarded procedures (**4.8x**, `n=4,761`). Stratifying by `BT-144` reason reaches **39.7% (8.8x)** on `rev-buyer`, **33.0% (7.3x)** on `tch-pr-error`, and **27.6% (6.1x)** on `one-admis` | **Use** (strongest) |
-| **Planning notice stated launch date** (`pin-only` `BT-127`, `PB-07`) | **16.5%** (`841/5,088`) strict title-matched call within `[-7d, +30d]` of stated `BT-127` date (**2.96x** vs 30 country+year placebos; **3.33x** vs post-PIN uniform year; `26.7%` in `[-30d, +90d]`); holds in all 4 countries (13–22%) and both halves (15.3% / 17.4%) | **Use** |
+| **Procedure closed with no winner** (TED BT-142 = `clos-nw`, `PB-08`) | Re-run by the same buyer within 9 months **21.6% vs 4.5%** for awarded procedures (**4.8x**, `n=4,761`). By `BT-144` reason: about **25% (5.6–5.7x)** when bids came in but none was accepted (`one-admis`, `tch-pr-error`, `rev-buyer`), **16.4% (3.7x)** when no bids were received, 10.9% when no reason is stated (`verify_bt144_bt127.py`) | **Use** (strongest) |
+| **Planning notice stated launch date** (`pin-only` `BT-127`, `PB-07`) | **16.6%** (`731/4,396`) strict title-matched call within `[-7d, +30d]` of stated `BT-127` date vs **8.5%** with 30 country+year placebo dates (**1.96x**); holds in all 4 countries (1.90–2.16x) and both time halves (2.09x / 1.86x). Only 33% of these PINs are followed by any matching call (`verify_bt144_bt127.py`) | **Use** |
 | **Insurance contract end date** (CPV 66) | **21.3%** (`10/47`) near-end call rate; **2.75x** vs 30 matched placebo shuffles; above 1x in all four held-out halves | **Use** |
 | **Reform creates or merges a buyer** | 2 reforms, 11 dated tenders; tells you which consolidated buyer will sign | **Use** (who) |
 | EU research grant (CORDIS → equipment tender, `PB-03`) | **48.5% vs 4.8%** equal-volume buyer placebo (**10.16x**, `n=262`); same-buyer timing shuffle = **1.02x** | Who to watch, not when |
