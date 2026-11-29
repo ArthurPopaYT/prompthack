@@ -1096,7 +1096,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     }
 
     function verdictClass(tier, verdict) {
-      if (tier === "use" || /^use\b/i.test(String(verdict || ""))) return "bg-emerald-50 text-emerald-700 border-emerald-200";
+      if (tier === "use" || String(verdict || "").toLowerCase().startsWith("use")) return "bg-emerald-50 text-emerald-700 border-emerald-200";
       if (tier === "not_proven") return "bg-slate-50 text-[#64748B] border-slate-200";
       return "bg-amber-50 text-amber-700 border-amber-200";
     }
