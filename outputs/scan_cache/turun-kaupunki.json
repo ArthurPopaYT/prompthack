@@ -1,134 +1,228 @@
 {
   "query": "Turun kaupunki",
-  "notices_scanned": 200,
+  "notices_scanned": 280,
   "signals": [
     {
-      "playbook_id": "PB-05",
-      "playbook_name": "Single-Bid Expiry -> Contestable Renewal",
-      "buyer_name": "Turun kaupunki",
+      "playbook_id": "PB-08",
+      "rule_badge": "Use · 4.8× lift",
+      "pub_number": "732092-2026",
+      "playbook_name": "Procedure Closed With No Winner (BT-142 = clos-nw)",
+      "buyer_name": "Turun kaupunki | Naantalin kaupunki",
       "country": "FIN",
-      "signal_date": "2024-04-24",
-      "signal_title": "1-Bid Contract Expiring 2027-12-31: Finland – IT services: consulting, software development, Internet and support – Osallistuvan budjetoinnin, Asukasbudjetin, alusta ja takahuone ajalle 1.9.2023 (tavoite)-31.12.2027",
-      "signal_short": "1-Bid Expiring 2027-12-31: Osallistuvan budjetoinnin, Asukasbudjetin, alusta ja takahuone a…",
-      "signal_url": "https://ted.europa.eu/en/notice/-/detail/243556-2024",
-      "predicted_category": "CPV 72 (IT services: consulting, software dev & cloud)",
-      "category_short": "IT & Cloud",
-      "expected_window": "2027-08-03 to 2027-12-01",
+      "signal_date": "2026-10-22",
+      "signal_title": "No-winner (tch-pr-error): Finland – Supply services of personnel including temporary staff – JÄLKI-ILMOITUS: Vuokratyövoimapalvelu varhaiskasvatuksen lyhytaikaisiin sijaisuuksiin",
+      "signal_short": "No-winner (tch-pr-error): JÄLKI-ILMOITUS: Vuokratyövoimapalvelu varhaiskasvatuksen lyhytaik…",
+      "signal_url": "https://ted.europa.eu/en/notice/-/detail/732092-2026",
+      "predicted_category": "CPV 79 (Business, management & legal consulting)",
+      "category_short": "Advisory",
+      "expected_window": "2026-11-29 to 2027-07-23",
       "trace": [
-        "Award 243556-2024 (EUR 150,000) had ONLY 1 BID (winner: Mainio Tech Oy | Mainio Tech Oy) and expires 2027-12-31.",
-        "Buyer must re-tender before expiry and faces single-vendor lock-in exposure."
+        "TED 732092-2026 closed on 2026-10-22 with no winner (buyer procedural/doc error (~25.1% 9-mo re-run, 5.6×)).",
+        "No title-matched replacement call has been published yet; open for EU Directive 2014/24/EU Art. 40 market dialogue."
       ],
       "playbook": {
-        "strategy_name": "Uncontested Single-Bid Incumbent Displacement",
-        "why_winnable": "Prior contract had only 1 bidder (Mainio Tech Oy | Mainio Tech Oy). Public procurement officers dislike single-bid renewals because audit authorities flag vendor lock-in.",
+        "strategy_name": "Zero-Bid Specification Rescue",
+        "why_winnable": "The prior tender at Turun kaupunki | Naantalin kaupunki (Finland – Supply services of personnel including temporary staff – JÄLKI-ILMOITUS: Vuokrat) closed with ZERO bids — zero incumbent lock-in and immediate buyer urgency to re-tender.",
         "eu_legal_basis": "EU Directive 2014/24/EU Art. 40 (Preliminary Market Consultations)",
-        "recommended_lead_days": "90–210 days before tender publication",
+        "recommended_lead_days": "14–274 days before tender publication",
         "action_steps": [
-          "Day 1–14: Request the current contract & SLA annexes under national open-records rules from Turun kaupunki.",
-          "Month 6–9 before expiry: Request a 30-min Preliminary Market Consultation (explicitly permitted under EU Directive 2014/24/EU Art. 40).",
-          "Spec-shaping move: Show Turun kaupunki which proprietary lock-in clause blocked 2nd bids last cycle and share vendor-neutral functional equivalents for CPV 72 (IT services: consulting, software dev & cloud).",
-          "Pre-bid prep: Line up local reference cases and interoperability proof before the call for competition drops."
+          "Day 1–10: Download the failed tender's specs and identify the exact blocker (unrealistic SLA, cap price, or restrictive certification).",
+          "Week 2–4: Contact the procurement officer under EU Art. 40 to explain why the market stayed away and propose viable commercial terms.",
+          "Re-drop positioning: Prepare a compliant bid for the revised CPV 79 (Business, management & legal consulting) call expected within 30–180 days."
         ]
       }
     },
     {
-      "playbook_id": "PB-05",
-      "playbook_name": "Single-Bid Expiry -> Contestable Renewal",
-      "buyer_name": "Turun kaupunki | Kaarea Oy | Turun Vesihuolto Oy | Turun Raitiotie Oy | Turun seudun puhdistamo Oy | TVT Asunnot Oy | Turun Kaupunkiliikenne Oy",
+      "playbook_id": "PB-08",
+      "rule_badge": "Use · 4.8× lift",
+      "pub_number": "659734-2026",
+      "playbook_name": "Procedure Closed With No Winner (BT-142 = clos-nw)",
+      "buyer_name": "Helsingin kaupunki, kasvatuksen ja koulutuksen toimiala | Vantaan kaupunki, kasvatuksen ja oppimisen toimiala | Espoon kaupunki | Turun kaupunki | Tampereen kaupunki | Oulun kaupunki",
       "country": "FIN",
-      "signal_date": "2024-09-24",
-      "signal_title": "1-Bid Contract Expiring 2027-12-31: Finland – IT services: consulting, software development, Internet and support – Turun kaupungin omistamien yhtiöiden ICT-palvelut",
-      "signal_short": "1-Bid Expiring 2027-12-31: Turun kaupungin omistamien yhtiöiden ICT-palvelut",
-      "signal_url": "https://ted.europa.eu/en/notice/-/detail/572608-2024",
-      "predicted_category": "CPV 72 (IT services: consulting, software dev & cloud)",
-      "category_short": "IT & Cloud",
-      "expected_window": "2027-08-03 to 2027-12-01",
+      "signal_date": "2026-09-24",
+      "signal_title": "No-winner (no-rece): Finland – Adult and other education services – Varhaiskasvatuksen sosionomiksi kelpoisuuden tuottavat tilauskoulutukset",
+      "signal_short": "No-winner (no-rece): Varhaiskasvatuksen sosionomiksi kelpoisuuden tuottavat tilauskoul…",
+      "signal_url": "https://ted.europa.eu/en/notice/-/detail/659734-2026",
+      "predicted_category": "CPV 80 (Education & training services)",
+      "category_short": "Education & Training",
+      "expected_window": "2026-11-29 to 2027-06-25",
       "trace": [
-        "Award 572608-2024 (EUR 3,600,000) had ONLY 1 BID (winner: Netox Oy) and expires 2027-12-31.",
-        "Buyer must re-tender before expiry and faces single-vendor lock-in exposure."
+        "TED 659734-2026 closed on 2026-09-24· EUR 700,000 with no winner (0 tenders received (~16.4% 9-mo re-run, 3.7×)).",
+        "No title-matched replacement call has been published yet; open for EU Directive 2014/24/EU Art. 40 market dialogue."
       ],
       "playbook": {
-        "strategy_name": "Uncontested Single-Bid Incumbent Displacement",
-        "why_winnable": "Prior contract had only 1 bidder (Netox Oy). Public procurement officers dislike single-bid renewals because audit authorities flag vendor lock-in.",
+        "strategy_name": "Zero-Bid Specification Rescue",
+        "why_winnable": "The prior tender at Helsingin kaupunki, kasvatuksen ja koulutuksen toimiala | Vantaan kaupunki, kasvatuksen ja oppimisen toimiala | Espoon kaupunki | Turun kaupunki | Tampereen kaupunki | Oulun kaupunki (Finland – Adult and other education services – Varhaiskasvatuksen sosionomiksi kelpoisuude) closed with ZERO bids — zero incumbent lock-in and immediate buyer urgency to re-tender.",
         "eu_legal_basis": "EU Directive 2014/24/EU Art. 40 (Preliminary Market Consultations)",
-        "recommended_lead_days": "90–210 days before tender publication",
+        "recommended_lead_days": "14–274 days before tender publication",
         "action_steps": [
-          "Day 1–14: Request the current contract & SLA annexes under national open-records rules from Turun kaupunki | Kaarea Oy | Turun Vesihuolto Oy | Turun Raitiotie Oy | Turun seudun puhdistamo Oy | TVT Asunnot Oy | Turun Kaupunkiliikenne Oy.",
-          "Month 6–9 before expiry: Request a 30-min Preliminary Market Consultation (explicitly permitted under EU Directive 2014/24/EU Art. 40).",
-          "Spec-shaping move: Show Turun kaupunki | Kaarea Oy | Turun Vesihuolto Oy | Turun Raitiotie Oy | Turun seudun puhdistamo Oy | TVT Asunnot Oy | Turun Kaupunkiliikenne Oy which proprietary lock-in clause blocked 2nd bids last cycle and share vendor-neutral functional equivalents for CPV 72 (IT services: consulting, software dev & cloud).",
-          "Pre-bid prep: Line up local reference cases and interoperability proof before the call for competition drops."
+          "Day 1–10: Download the failed tender's specs and identify the exact blocker (unrealistic SLA, cap price, or restrictive certification).",
+          "Week 2–4: Contact the procurement officer under EU Art. 40 to explain why the market stayed away and propose viable commercial terms.",
+          "Re-drop positioning: Prepare a compliant bid for the revised CPV 80 (Education & training services) call expected within 30–180 days."
+        ]
+      }
+    },
+    {
+      "playbook_id": "PB-08",
+      "rule_badge": "Use · 4.8× lift",
+      "pub_number": "650666-2026",
+      "playbook_name": "Procedure Closed With No Winner (BT-142 = clos-nw)",
+      "buyer_name": "Turun Satama Oy | Turun kaupunki",
+      "country": "FIN",
+      "signal_date": "2026-09-22",
+      "signal_title": "No-winner (chan-need): Finland – Harbour construction works – KESKEYTYSILMOITUS Ferry Terminal Turku / S2-Laituriurakka",
+      "signal_short": "No-winner (chan-need): KESKEYTYSILMOITUS Ferry Terminal Turku / S2-Laituriurakka",
+      "signal_url": "https://ted.europa.eu/en/notice/-/detail/650666-2026",
+      "predicted_category": "CPV 45 (Construction & civil engineering work)",
+      "category_short": "Construction",
+      "expected_window": "2026-11-29 to 2027-06-23",
+      "trace": [
+        "TED 650666-2026 closed on 2026-09-22 with no winner (buyer revised need (~24.5% 9-mo re-run, 5.5×)).",
+        "No title-matched replacement call has been published yet; open for EU Directive 2014/24/EU Art. 40 market dialogue."
+      ],
+      "playbook": {
+        "strategy_name": "Zero-Bid Specification Rescue",
+        "why_winnable": "The prior tender at Turun Satama Oy | Turun kaupunki (Finland – Harbour construction works – KESKEYTYSILMOITUS Ferry Terminal Turku / S2-Laituri) closed with ZERO bids — zero incumbent lock-in and immediate buyer urgency to re-tender.",
+        "eu_legal_basis": "EU Directive 2014/24/EU Art. 40 (Preliminary Market Consultations)",
+        "recommended_lead_days": "14–274 days before tender publication",
+        "action_steps": [
+          "Day 1–10: Download the failed tender's specs and identify the exact blocker (unrealistic SLA, cap price, or restrictive certification).",
+          "Week 2–4: Contact the procurement officer under EU Art. 40 to explain why the market stayed away and propose viable commercial terms.",
+          "Re-drop positioning: Prepare a compliant bid for the revised CPV 45 (Construction & civil engineering work) call expected within 30–180 days."
+        ]
+      }
+    },
+    {
+      "playbook_id": "PB-08",
+      "rule_badge": "Use · 4.8× lift",
+      "pub_number": "595849-2026",
+      "playbook_name": "Procedure Closed With No Winner (BT-142 = clos-nw)",
+      "buyer_name": "Turun kaupunki",
+      "country": "FIN",
+      "signal_date": "2026-08-28",
+      "signal_title": "No-winner (tch-pr-error): Finland – Audio-visual equipment – Simulaattoriluokka logistiikan ja maanrakennuksen ajo-opetukseen",
+      "signal_short": "No-winner (tch-pr-error): Simulaattoriluokka logistiikan ja maanrakennuksen ajo-opetukseen",
+      "signal_url": "https://ted.europa.eu/en/notice/-/detail/595849-2026",
+      "predicted_category": "CPV 32 (Radio, telecom & AV equipment)",
+      "category_short": "Telecom & AV",
+      "expected_window": "2026-11-29 to 2027-05-29",
+      "trace": [
+        "TED 595849-2026 closed on 2026-08-28· EUR 350,000 with no winner (buyer procedural/doc error (~25.1% 9-mo re-run, 5.6×)).",
+        "No title-matched replacement call has been published yet; open for EU Directive 2014/24/EU Art. 40 market dialogue."
+      ],
+      "playbook": {
+        "strategy_name": "Zero-Bid Specification Rescue",
+        "why_winnable": "The prior tender at Turun kaupunki (Finland – Audio-visual equipment – Simulaattoriluokka logistiikan ja maanrakennuksen ajo-o) closed with ZERO bids — zero incumbent lock-in and immediate buyer urgency to re-tender.",
+        "eu_legal_basis": "EU Directive 2014/24/EU Art. 40 (Preliminary Market Consultations)",
+        "recommended_lead_days": "14–274 days before tender publication",
+        "action_steps": [
+          "Day 1–10: Download the failed tender's specs and identify the exact blocker (unrealistic SLA, cap price, or restrictive certification).",
+          "Week 2–4: Contact the procurement officer under EU Art. 40 to explain why the market stayed away and propose viable commercial terms.",
+          "Re-drop positioning: Prepare a compliant bid for the revised CPV 32 (Radio, telecom & AV equipment) call expected within 30–180 days."
+        ]
+      }
+    },
+    {
+      "playbook_id": "PB-08",
+      "rule_badge": "Use · 4.8× lift",
+      "pub_number": "560413-2026",
+      "playbook_name": "Procedure Closed With No Winner (BT-142 = clos-nw)",
+      "buyer_name": "Helsingin kaupunki, kasvatuksen ja koulutuksen toimiala | Espoon kaupunki | Turun kaupunki",
+      "country": "FIN",
+      "signal_date": "2026-08-13",
+      "signal_title": "No-winner (no-rece): Finland – Higher education services – Ruotsinkieliset varhaiskasvatuksen opettajan tilauskoulutukset",
+      "signal_short": "No-winner (no-rece): Ruotsinkieliset varhaiskasvatuksen opettajan tilauskoulutukset",
+      "signal_url": "https://ted.europa.eu/en/notice/-/detail/560413-2026",
+      "predicted_category": "CPV 80 (Education & training services)",
+      "category_short": "Education & Training",
+      "expected_window": "2026-11-29 to 2027-05-14",
+      "trace": [
+        "TED 560413-2026 closed on 2026-08-13· EUR 950,000 with no winner (0 tenders received (~16.4% 9-mo re-run, 3.7×)).",
+        "No title-matched replacement call has been published yet; open for EU Directive 2014/24/EU Art. 40 market dialogue."
+      ],
+      "playbook": {
+        "strategy_name": "Zero-Bid Specification Rescue",
+        "why_winnable": "The prior tender at Helsingin kaupunki, kasvatuksen ja koulutuksen toimiala | Espoon kaupunki | Turun kaupunki (Finland – Higher education services – Ruotsinkieliset varhaiskasvatuksen opettajan tilausk) closed with ZERO bids — zero incumbent lock-in and immediate buyer urgency to re-tender.",
+        "eu_legal_basis": "EU Directive 2014/24/EU Art. 40 (Preliminary Market Consultations)",
+        "recommended_lead_days": "14–274 days before tender publication",
+        "action_steps": [
+          "Day 1–10: Download the failed tender's specs and identify the exact blocker (unrealistic SLA, cap price, or restrictive certification).",
+          "Week 2–4: Contact the procurement officer under EU Art. 40 to explain why the market stayed away and propose viable commercial terms.",
+          "Re-drop positioning: Prepare a compliant bid for the revised CPV 80 (Education & training services) call expected within 30–180 days."
         ]
       }
     }
   ],
   "historical_proofs": [
     {
-      "rule": "PB-02 (Distress -> Re-Tender)",
-      "signal_date": "2024-03-28",
-      "signal_ref": "186680-2024",
-      "signal_url": "https://ted.europa.eu/en/notice/-/detail/186680-2024",
-      "tender_date": "2024-06-26",
-      "tender_ref": "379937-2024",
-      "tender_title": "Finland – Information systems – HR järjestelmän hankinta ajalle 1.1.2025 (tavoite)-31.12.2028",
-      "tender_url": "https://ted.europa.eu/en/notice/-/detail/379937-2024",
-      "lead_days": 90
+      "rule": "No-winner → Re-run",
+      "signal_date": "2026-11-05",
+      "signal_ref": "769100-2026",
+      "signal_url": "https://ted.europa.eu/en/notice/-/detail/769100-2026",
+      "tender_date": "2026-11-20",
+      "tender_ref": "809914-2026",
+      "tender_title": "Förin liikennöinti, ylläpito ja telakointi",
+      "tender_url": "https://ted.europa.eu/en/notice/-/detail/809914-2026",
+      "lead_days": 15
     },
     {
-      "rule": "PB-02 (Distress -> Re-Tender)",
-      "signal_date": "2024-05-23",
-      "signal_ref": "302743-2024",
-      "signal_url": "https://ted.europa.eu/en/notice/-/detail/302743-2024",
-      "tender_date": "2024-06-18",
-      "tender_ref": "358811-2024",
-      "tender_title": "Finland – Transport services (excl. Waste transport) – Ryhmien tilauskuljetuspalvelut ja koululaisten uima- ja urheilukuljetukset",
-      "tender_url": "https://ted.europa.eu/en/notice/-/detail/358811-2024",
-      "lead_days": 26
+      "rule": "No-winner → Same-CPV Call",
+      "signal_date": "2026-10-22",
+      "signal_ref": "732895-2026",
+      "signal_url": "https://ted.europa.eu/en/notice/-/detail/732895-2026",
+      "tender_date": "2026-11-12",
+      "tender_ref": "786570-2026",
+      "tender_title": "Kuntatietojärjestelmän hankinta",
+      "tender_url": "https://ted.europa.eu/en/notice/-/detail/786570-2026",
+      "lead_days": 21
     },
     {
-      "rule": "PB-02 (Distress -> Re-Tender)",
-      "signal_date": "2024-05-23",
-      "signal_ref": "302886-2024",
-      "signal_url": "https://ted.europa.eu/en/notice/-/detail/302886-2024",
-      "tender_date": "2024-06-18",
-      "tender_ref": "358811-2024",
-      "tender_title": "Finland – Transport services (excl. Waste transport) – Ryhmien tilauskuljetuspalvelut ja koululaisten uima- ja urheilukuljetukset",
-      "tender_url": "https://ted.europa.eu/en/notice/-/detail/358811-2024",
-      "lead_days": 26
+      "rule": "No-winner → Same-CPV Call",
+      "signal_date": "2026-10-22",
+      "signal_ref": "732092-2026",
+      "signal_url": "https://ted.europa.eu/en/notice/-/detail/732092-2026",
+      "tender_date": "2026-11-18",
+      "tender_ref": "800270-2026",
+      "tender_title": "Procurement of an International PR and Destination Branding Partnership",
+      "tender_url": "https://ted.europa.eu/en/notice/-/detail/800270-2026",
+      "lead_days": 27
     },
     {
-      "rule": "PB-02 (Distress -> Re-Tender)",
-      "signal_date": "2024-05-24",
-      "signal_ref": "306517-2024",
-      "signal_url": "https://ted.europa.eu/en/notice/-/detail/306517-2024",
-      "tender_date": "2024-06-18",
-      "tender_ref": "358811-2024",
-      "tender_title": "Finland – Transport services (excl. Waste transport) – Ryhmien tilauskuljetuspalvelut ja koululaisten uima- ja urheilukuljetukset",
-      "tender_url": "https://ted.europa.eu/en/notice/-/detail/358811-2024",
-      "lead_days": 25
+      "rule": "No-winner → Same-CPV Call",
+      "signal_date": "2026-09-24",
+      "signal_ref": "659734-2026",
+      "signal_url": "https://ted.europa.eu/en/notice/-/detail/659734-2026",
+      "tender_date": "2026-10-08",
+      "tender_ref": "695487-2026",
+      "tender_title": "Henkilöstön osaamisen kehittäminen - toimittajarekisteri",
+      "tender_url": "https://ted.europa.eu/en/notice/-/detail/695487-2026",
+      "lead_days": 14
     },
     {
-      "rule": "PB-02 (Distress -> Re-Tender)",
-      "signal_date": "2024-05-24",
-      "signal_ref": "307681-2024",
-      "signal_url": "https://ted.europa.eu/en/notice/-/detail/307681-2024",
-      "tender_date": "2024-06-18",
-      "tender_ref": "358811-2024",
-      "tender_title": "Finland – Transport services (excl. Waste transport) – Ryhmien tilauskuljetuspalvelut ja koululaisten uima- ja urheilukuljetukset",
-      "tender_url": "https://ted.europa.eu/en/notice/-/detail/358811-2024",
-      "lead_days": 25
+      "rule": "No-winner → Same-CPV Call",
+      "signal_date": "2026-09-22",
+      "signal_ref": "650666-2026",
+      "signal_url": "https://ted.europa.eu/en/notice/-/detail/650666-2026",
+      "tender_date": "2026-11-18",
+      "tender_ref": "803126-2026",
+      "tender_title": "Manillan laiturin rakentaminen ja Itäisen rantakadun katusaneeraus välillä Tervahovi…",
+      "tender_url": "https://ted.europa.eu/en/notice/-/detail/803126-2026",
+      "lead_days": 57
     },
     {
-      "rule": "PB-02 (Distress -> Re-Tender)",
-      "signal_date": "2024-05-24",
-      "signal_ref": "308726-2024",
-      "signal_url": "https://ted.europa.eu/en/notice/-/detail/308726-2024",
-      "tender_date": "2024-06-18",
-      "tender_ref": "358811-2024",
-      "tender_title": "Finland – Transport services (excl. Waste transport) – Ryhmien tilauskuljetuspalvelut ja koululaisten uima- ja urheilukuljetukset",
-      "tender_url": "https://ted.europa.eu/en/notice/-/detail/358811-2024",
-      "lead_days": 25
+      "rule": "No-winner → Same-CPV Call",
+      "signal_date": "2026-08-13",
+      "signal_ref": "560413-2026",
+      "signal_url": "https://ted.europa.eu/en/notice/-/detail/560413-2026",
+      "tender_date": "2026-10-08",
+      "tender_ref": "695487-2026",
+      "tender_title": "Henkilöstön osaamisen kehittäminen - toimittajarekisteri",
+      "tender_url": "https://ted.europa.eu/en/notice/-/detail/695487-2026",
+      "lead_days": 56
     }
   ],
   "cached": false,
-  "cached_at": "2026-11-28 13:55 UTC"
+  "cached_at": "2026-11-29 09:20 UTC",
+  "cache_status": "live",
+  "cache_as_of": "2026-11-29 09:20 UTC"
 }

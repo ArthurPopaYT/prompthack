@@ -62,173 +62,229 @@ OFFLINE_MODE = False
 SERVER_SESSIONS: Dict[str, str] = {}
 
 
+_SCAN_STOP = set(
+    "og och ja and of the for af til av i på pa till hankinta udbud upphandling anskaffelse rammeavtale ramavtal "
+    "rammeaftale puitejärjestely framework agreement agreements contract procurement services service tjenester "
+    "tjänster palvelut ydelser levering leverans delivery 2023 2024 2025 2026 2027 the".split()
+)
+
+_BT144_LABEL = {
+    "one-admis": "only 1 admissible tender (~25.5% 9-mo re-run, 5.7×)",
+    "tch-pr-error": "buyer procedural/doc error (~25.1% 9-mo re-run, 5.6×)",
+    "rev-buyer": "buyer review decision (~25.4% 9-mo re-run, 5.7×)",
+    "rev-body": "review-body decision (~25.0% 9-mo re-run, 5.6×)",
+    "all-rej": "all tenders inadmissible (~21.1% 9-mo re-run, 4.7×)",
+    "chan-need": "buyer revised need (~24.5% 9-mo re-run, 5.5×)",
+    "ins-fund": "insufficient funds (~20.9% 9-mo re-run, 4.7×)",
+    "no-rece": "0 tenders received (~16.4% 9-mo re-run, 3.7×)",
+    "mixed": "multiple lot failure codes (~32.8% 9-mo re-run, 7.3×)",
+}
+
+
+def _scan_toks(title: Any) -> frozenset[str]:
+    t = str(title or "").split(" – ")[-1].lower()
+    return frozenset(w for w in re.findall(r"[a-zåäöæøü]{3,}", t) if w not in _SCAN_STOP)
+
+
+def _title_similar(a: frozenset[str], b: frozenset[str]) -> bool:
+    inter = len(a & b)
+    return inter >= 2 and (inter / max(len(a | b), 1)) >= 0.4
+
+
 def live_buyer_scan(buyer_query: str) -> Dict[str, Any]:
-    """Query live TED v3 API (plus local GitHub/CORDIS streams if matched) for any European buyer in real time."""
+    """Query live TED v3 API newest-first for any European buyer using ONLY placebo-validated Use rules."""
     q_clean = buyer_query.replace('"', "").strip()
     if not q_clean:
-        return {"query": "", "notices_scanned": 0, "signals": []}
+        return {"query": "", "notices_scanned": 0, "signals": [], "historical_proofs": []}
 
-    ted_q = f'buyer-name ~ "{q_clean}" AND PD >= 20240101'
+    # Pull newest 250 notices + targeted clos-nw and pin-only history so large buyers (e.g. VGR, Region Stockholm)
+    # never miss Nov 2026 leads or historical 2024-2025 re-run pairs.
+    queries = [
+        f'buyer-name ~ "{q_clean}" AND PD >= 20240101 SORT BY publication-date DESC',
+        f'buyer-name ~ "{q_clean}" AND BT-142-LotResult = clos-nw AND PD >= 20240101 SORT BY publication-date DESC',
+        f'buyer-name ~ "{q_clean}" AND notice-type = pin-only AND PD >= 20240101 SORT BY publication-date DESC',
+    ]
+    seen_pubs: Dict[str, Dict[str, Any]] = {}
     with httpx.Client(timeout=10.0, follow_redirects=True) as client:
-        rows = fetch_ted_query(client, ted_q, max_notices=200, tag="live-scan")
+        for idx_q, tq in enumerate(queries):
+            cap = 250 if idx_q == 0 else 80
+            for r in fetch_ted_query(client, tq, max_notices=cap, tag="live-scan"):
+                seen_pubs.setdefault(r["pub_number"], r)
 
+    rows = list(seen_pubs.values())
     if not rows:
-        return {"query": q_clean, "notices_scanned": 0, "signals": []}
+        return {"query": q_clean, "notices_scanned": 0, "signals": [], "historical_proofs": []}
 
     df = pd.DataFrame(rows)
     df["dt"] = pd.to_datetime(df["pub_date"], errors="coerce")
-    df = df[df["dt"].notna()].sort_values("dt")
+    df = df[df["dt"].notna()].sort_values("dt", ascending=False).copy()
+    df["tok"] = df["title"].map(_scan_toks)
 
-    calls = df[df["notice_type"].isin(["cn-standard", "cn-social"])]
-    rules_path = OUT_DIR / "rules.json"
-    pb1_subrules = []
-    if rules_path.exists():
-        rules_data = json.loads(rules_path.read_text(encoding="utf-8"))
-        for r in rules_data:
-            if r.get("playbook_id") == "PB-01":
-                pb1_subrules = r.get("subrules_discovered", [])
-
+    calls = df[df["notice_type"].str.startswith("cn", na=False)].copy()
     findings: List[Dict[str, Any]] = []
-    today = pd.Timestamp("2026-11-28")
+    today = pd.Timestamp("2026-11-29")
 
-    # 1. Check live PB-02: Modification / VEAT distress without subsequent same-CPV call
-    distress = df[df["notice_type"].isin(["can-modif", "veat"]) & (df["dt"] >= pd.Timestamp("2025-11-01"))]
-    for row in distress.drop_duplicates(["buyer_key", "cpv_div"], keep="last").itertuples():
-        sub_calls = calls[(calls["cpv_div"] == row.cpv_div) & (calls["dt"] > row.dt)]
-        if sub_calls.empty and row.cpv_div:
-            label_t = "Contract Modification (Art. 72)" if row.notice_type == "can-modif" else "Sole-Source VEAT Bridge"
+    # 1. PROVEN RULE #1 (Use · 4.8x): Procedure closed with no winner (BT-142 = clos-nw, PB-08)
+    nw_mask = (df["is_no_winner"] == True) | (df["notice_type"].isin(["can-standard", "can-social"]) & (df["bid_count"] == 0))  # noqa: E712
+    recent_nw = df[nw_mask & (df["dt"] >= today - pd.Timedelta(days=250))].copy()
+    for row in recent_nw.itertuples():
+        win_end_dt = row.dt + pd.Timedelta(days=274)
+        if win_end_dt <= today + pd.Timedelta(days=7) or not row.cpv_div:
+            continue
+        later_calls = calls[(calls["cpv_div"] == row.cpv_div) & (calls["dt"] > row.dt)]
+        if any(_title_similar(row.tok, ct) for ct in later_calls["tok"]):
+            continue
+        reason_code = getattr(row, "non_award_reason", "") or ("no-rece" if row.bid_count == 0 else "")
+        reason_desc = _BT144_LABEL.get(reason_code, "closed with no winner (21.6% 9-mo re-run, 4.8×)")
+        val_str = f" · {getattr(row, 'currency', '') or 'EUR'} {int(row.total_value_eur):,}".strip() if pd.notna(row.total_value_eur) and row.total_value_eur else ""
+        win_start = max(today, row.dt + pd.Timedelta(days=14)).strftime("%Y-%m-%d")
+        win_end = win_end_dt.strftime("%Y-%m-%d")
+        findings.append(
+            {
+                "playbook_id": "PB-08",
+                "rule_badge": "Use · 4.8× lift",
+                "pub_number": row.pub_number,
+                "playbook_name": "Procedure Closed With No Winner (BT-142 = clos-nw)",
+                "buyer_name": row.raw_buyer,
+                "country": row.country,
+                "signal_date": row.pub_date,
+                "signal_title": f"No-winner ({reason_code or 'clos-nw'}): {row.title}",
+                "signal_short": f"No-winner ({reason_code or 'clos-nw'}): {clean_display_title(row.title, 66)}",
+                "signal_url": row.ted_url,
+                "predicted_category": cpv_label(row.cpv_div),
+                "category_short": cpv_short_label(row.cpv_div),
+                "expected_window": f"{win_start} to {win_end}",
+                "trace": [
+                    f"TED {row.pub_number} closed on {row.pub_date}{val_str} with no winner ({reason_desc}).",
+                    "No title-matched replacement call has been published yet; open for EU Directive 2014/24/EU Art. 40 market dialogue.",
+                ],
+                "playbook": build_supplier_playbook("PB-08", row.raw_buyer, row.cpv_div, (14, 274), signal_summary=row.title),
+            }
+        )
+
+    # 2. PROVEN RULE #2 (Use · 1.96x): Planning notice with future stated BT-127 launch date (PB-07)
+    pins = df[(df["notice_type"] == "pin-only") & df["planned_date"].notna()].copy()
+    if not pins.empty:
+        pins["planned_dt"] = pd.to_datetime(pins["planned_date"], errors="coerce")
+        open_pins = pins[pins["planned_dt"].notna() & (pins["planned_dt"] >= today) & (pins["planned_dt"] <= today + pd.Timedelta(days=365))]
+        for row in open_pins.sort_values("planned_dt").itertuples():
+            if not row.cpv_div:
+                continue
+            later_calls = calls[(calls["cpv_div"] == row.cpv_div) & (calls["dt"] > row.dt)]
+            if any(_title_similar(row.tok, ct) for ct in later_calls["tok"]):
+                continue
+            win_start = max(today, row.planned_dt - pd.Timedelta(days=7)).strftime("%Y-%m-%d")
+            win_end = (row.planned_dt + pd.Timedelta(days=30)).strftime("%Y-%m-%d")
             findings.append(
                 {
-                    "playbook_id": "PB-02",
-                    "playbook_name": "Contract Distress / Modification Trigger",
+                    "playbook_id": "PB-07",
+                    "rule_badge": "Use · 1.96× lift",
+                    "pub_number": row.pub_number,
+                    "playbook_name": "Planning Notice Stated Launch Date (PIN BT-127)",
                     "buyer_name": row.raw_buyer,
                     "country": row.country,
                     "signal_date": row.pub_date,
-                    "signal_title": row.title or label_t,
-                    "signal_short": clean_display_title(row.title or label_t, 82),
+                    "signal_title": f"PIN (stated BT-127 launch {row.planned_date}): {row.title}",
+                    "signal_short": f"BT-127 {row.planned_date}: {clean_display_title(row.title, 64)}",
                     "signal_url": row.ted_url,
                     "predicted_category": cpv_label(row.cpv_div),
                     "category_short": cpv_short_label(row.cpv_div),
-                    "expected_window": f"{max(today, row.dt + pd.Timedelta(days=60)).strftime('%Y-%m-%d')} to {(row.dt + pd.Timedelta(days=270)).strftime('%Y-%m-%d')}",
+                    "expected_window": f"{win_start} to {win_end}",
                     "trace": [
-                        f"Detected {label_t} ({row.pub_number}) published on {row.pub_date}.",
-                        f"Zero competitive calls in {cpv_label(row.cpv_div)} since {row.pub_date}; EU Art. 72 caps further non-competed modifications.",
+                        f"PIN {row.pub_number} (published {row.pub_date}) states planned call launch date BT-127 = {row.planned_date}.",
+                        "16.6% vs 8.5% placebo (1.96× lift across 4,396 Nordic PINs) publish a title-matched call within [-7d, +30d] of BT-127.",
                     ],
-                    "playbook": build_supplier_playbook("PB-02", row.raw_buyer, row.cpv_div, (60, 270), incumbent_info=row.winner_name, signal_summary=row.title),
+                    "playbook": build_supplier_playbook("PB-07", row.raw_buyer, row.cpv_div, (14, 180), signal_summary=row.title),
                 }
             )
 
-    # 2. Check live PB-05: Single-bid awards expiring in next 15 months
-    awards_1bid = df[(df["notice_type"] == "can-standard") & (df["bid_count"] == 1) & df["end_date"].notna()].copy()
-    if not awards_1bid.empty:
-        awards_1bid["end_dt"] = pd.to_datetime(awards_1bid["end_date"], errors="coerce")
-        upcoming_1bid = awards_1bid[
-            awards_1bid["end_dt"].notna()
-            & (awards_1bid["end_dt"] >= pd.Timestamp("2026-12-15"))
-            & (awards_1bid["end_dt"] <= pd.Timestamp("2028-03-31"))
-        ]
-        for row in upcoming_1bid.drop_duplicates(["buyer_key", "cpv_div"], keep="last").itertuples():
-            val_txt = f"EUR {int(row.total_value_eur):,}" if pd.notna(row.total_value_eur) and row.total_value_eur else "disclosed contract"
+    # 3. PROVEN RULE #3 (Use · 2.75x): Insurance / financial services contract end date (CPV 66)
+    ins_awards = df[df["notice_type"].str.startswith("can", na=False) & (df["cpv_div"] == "66") & df["end_date"].notna()].copy()
+    if not ins_awards.empty:
+        ins_awards["end_dt"] = pd.to_datetime(ins_awards["end_date"], errors="coerce")
+        upcoming_ins = ins_awards[ins_awards["end_dt"].notna() & (ins_awards["end_dt"] >= today + pd.Timedelta(days=60)) & (ins_awards["end_dt"] <= today + pd.Timedelta(days=540))]
+        for row in upcoming_ins.drop_duplicates(["buyer_key", "cpv_div"]).itertuples():
+            win_start = max(today, row.end_dt - pd.Timedelta(days=180)).strftime("%Y-%m-%d")
+            win_end = (row.end_dt + pd.Timedelta(days=60)).strftime("%Y-%m-%d")
             findings.append(
                 {
-                    "playbook_id": "PB-05",
-                    "playbook_name": "Single-Bid Expiry -> Contestable Renewal",
+                    "playbook_id": "CPV-66",
+                    "rule_badge": "Use · 2.75× lift",
+                    "pub_number": row.pub_number,
+                    "playbook_name": "Insurance Contract End Date (CPV 66)",
                     "buyer_name": row.raw_buyer,
                     "country": row.country,
                     "signal_date": row.pub_date,
-                    "signal_title": f"1-Bid Contract Expiring {row.end_date}: {row.title}",
-                    "signal_short": f"1-Bid Expiring {row.end_date}: {clean_display_title(row.title, 65)}",
+                    "signal_title": f"CPV 66 Contract Ending {row.end_date}: {row.title}",
+                    "signal_short": f"CPV 66 Ends {row.end_date}: {clean_display_title(row.title, 62)}",
                     "signal_url": row.ted_url,
-                    "predicted_category": cpv_label(row.cpv_div),
-                    "category_short": cpv_short_label(row.cpv_div),
-                    "expected_window": f"{max(today, row.end_dt - pd.Timedelta(days=150)).strftime('%Y-%m-%d')} to {(row.end_dt - pd.Timedelta(days=30)).strftime('%Y-%m-%d')}",
+                    "predicted_category": cpv_label("66"),
+                    "category_short": cpv_short_label("66"),
+                    "expected_window": f"{win_start} to {win_end}",
                     "trace": [
-                        f"Award {row.pub_number} ({val_txt}) had ONLY 1 BID (winner: {row.winner_name or 'sole incumbent'}) and expires {row.end_date}.",
-                        "Buyer must re-tender before expiry and faces single-vendor lock-in exposure.",
+                        f"Insurance/finance award {row.pub_number} carries contract end date {row.end_date}.",
+                        "CPV 66 contract end dates beat matched country+quarter placebos 2.75× across all held-out splits.",
                     ],
-                    "playbook": build_supplier_playbook("PB-05", row.raw_buyer, row.cpv_div, (90, 210), incumbent_info=row.winner_name, signal_summary=row.title),
+                    "playbook": build_supplier_playbook("PB-05", row.raw_buyer, "66", (60, 180), incumbent_info=row.winner_name, signal_summary=row.title),
                 }
             )
 
-    # 3. Check live PB-01: Upstream CPV cascades from 2026 notices
-    recent_up = df[df["dt"] >= pd.Timestamp("2026-04-01")]
-    for row in recent_up.drop_duplicates(["buyer_key", "cpv_div"], keep="last").itertuples():
-        for sr in pb1_subrules:
-            if row.cpv_div == sr["upstream_div"]:
-                sub_calls = calls[(calls["cpv_div"] == sr["downstream_div"]) & (calls["dt"] > row.dt)]
-                if sub_calls.empty:
-                    findings.append(
-                        {
-                            "playbook_id": "PB-01",
-                            "playbook_name": "Cross-CPV Supply-Chain Cascade",
-                            "buyer_name": row.raw_buyer,
-                            "country": row.country,
-                            "signal_date": row.pub_date,
-                            "signal_title": row.title,
-                            "signal_short": clean_display_title(row.title, 82),
-                            "signal_url": row.ted_url,
-                            "predicted_category": cpv_label(sr["downstream_div"]),
-                            "category_short": cpv_short_label(sr["downstream_div"]),
-                            "expected_window": f"{max(today, row.dt + pd.Timedelta(days=sr['lag_p25'])).strftime('%Y-%m-%d')} to {(row.dt + pd.Timedelta(days=max(150, sr['lag_p75']))).strftime('%Y-%m-%d')}",
-                            "trace": [
-                                f"Upstream {cpv_label(row.cpv_div)} published {row.pub_date} ({row.pub_number}).",
-                                f"Rule {sr['upstream_div']}->{sr['downstream_div']} ({sr['train_lift']}x historical lift): {sr['mechanism']}.",
-                            ],
-                            "playbook": build_supplier_playbook("PB-01", row.raw_buyer, sr["downstream_div"], (sr["lag_p25"], sr["lag_p75"]), signal_summary=row.title),
-                        }
-                    )
-                    break
-
-    # 3b. Check live PB-08: Zero-bid failed tenders in 2026 with no re-drop yet
-    zero_bids = df[(df["notice_type"] == "can-standard") & (df["bid_count"] == 0) & (df["dt"] >= pd.Timestamp("2026-04-01"))]
-    for row in zero_bids.drop_duplicates(["buyer_key", "cpv_div"], keep="last").itertuples():
-        sub_calls = calls[(calls["cpv_div"] == row.cpv_div) & (calls["dt"] > row.dt)]
-        if sub_calls.empty and row.cpv_div:
-            findings.append(
-                {
-                    "playbook_id": "PB-08",
-                    "playbook_name": "0-Bid Failed Tender -> Revised Re-Drop",
-                    "buyer_name": row.raw_buyer,
-                    "country": row.country,
-                    "signal_date": row.pub_date,
-                    "signal_title": f"0-Bid Failed Tender: {row.title}",
-                    "signal_short": f"0-Bid Failed: {clean_display_title(row.title, 70)}",
-                    "signal_url": row.ted_url,
-                    "predicted_category": cpv_label(row.cpv_div),
-                    "category_short": cpv_short_label(row.cpv_div),
-                    "expected_window": f"{max(today, row.dt + pd.Timedelta(days=30)).strftime('%Y-%m-%d')} to {(row.dt + pd.Timedelta(days=270)).strftime('%Y-%m-%d')}",
-                    "trace": [
-                        f"Notice {row.pub_number} closed on {row.pub_date} with ZERO BIDS received.",
-                        "Buyer has unfilled demand and zero incumbent — prime window for EU Art. 40 specification feedback.",
-                    ],
-                    "playbook": build_supplier_playbook("PB-08", row.raw_buyer, row.cpv_div, (30, 180), signal_summary=row.title),
-                }
-            )
-
-    # 4. Also show historical confirmed X->Y pairs found inside this buyer's live 2024–2026 feed!
+    # 4. Confirmed historical Date X -> Date Y pairs for THIS buyer from proven mechanisms (no_winner -> re-run & PIN -> call)
     historical_proofs: List[Dict[str, Any]] = []
-    for row in df[df["notice_type"].isin(["can-modif", "veat"])].itertuples():
-        sub = calls[(calls["cpv_div"] == row.cpv_div) & (calls["dt"] >= row.dt + pd.Timedelta(days=20)) & (calls["dt"] <= row.dt + pd.Timedelta(days=300))]
-        if not sub.empty:
-            t = sub.iloc[0]
+    seen_pair_refs: set[str] = set()
+    for row in df[nw_mask].sort_values("dt", ascending=False).itertuples():
+        sub = calls[(calls["cpv_div"] == row.cpv_div) & (calls["dt"] >= row.dt + pd.Timedelta(days=14)) & (calls["dt"] <= row.dt + pd.Timedelta(days=274))]
+        if sub.empty:
+            continue
+        title_hits = [c for c in sub.itertuples() if _title_similar(row.tok, c.tok)]
+        chosen = title_hits[0] if title_hits else sub.iloc[-1]
+        c_pub = chosen.pub_date if hasattr(chosen, "pub_date") else chosen["pub_date"]
+        c_num = chosen.pub_number if hasattr(chosen, "pub_number") else chosen["pub_number"]
+        c_tit = chosen.title if hasattr(chosen, "title") else chosen["title"]
+        c_url = chosen.ted_url if hasattr(chosen, "ted_url") else chosen["ted_url"]
+        c_dt = chosen.dt if hasattr(chosen, "dt") else chosen["dt"]
+        if row.pub_number not in seen_pair_refs:
+            seen_pair_refs.add(row.pub_number)
             historical_proofs.append(
                 {
-                    "rule": "PB-02 (Distress -> Re-Tender)",
+                    "rule": "No-winner → Re-run" if title_hits else "No-winner → Same-CPV Call",
                     "signal_date": row.pub_date,
                     "signal_ref": row.pub_number,
                     "signal_url": row.ted_url,
-                    "tender_date": t["pub_date"],
-                    "tender_ref": t["pub_number"],
-                    "tender_title": t["title"],
-                    "tender_url": t["ted_url"],
-                    "lead_days": int((t["dt"] - row.dt).days),
+                    "tender_date": c_pub,
+                    "tender_ref": c_num,
+                    "tender_title": clean_display_title(c_tit, 85),
+                    "tender_url": c_url,
+                    "lead_days": int((c_dt - row.dt).days),
                 }
             )
+    if len(historical_proofs) < 6:
+        for row in df[df["notice_type"] == "pin-only"].sort_values("dt", ascending=False).itertuples():
+            sub = calls[(calls["cpv_div"] == row.cpv_div) & (calls["dt"] >= row.dt + pd.Timedelta(days=14)) & (calls["dt"] <= row.dt + pd.Timedelta(days=274))]
+            title_hits = [c for c in sub.itertuples() if _title_similar(row.tok, c.tok)]
+            if title_hits and row.pub_number not in seen_pair_refs:
+                chosen = title_hits[0]
+                seen_pair_refs.add(row.pub_number)
+                historical_proofs.append(
+                    {
+                        "rule": "PIN → Title-Matched Call",
+                        "signal_date": row.pub_date,
+                        "signal_ref": row.pub_number,
+                        "signal_url": row.ted_url,
+                        "tender_date": chosen.pub_date,
+                        "tender_ref": chosen.pub_number,
+                        "tender_title": clean_display_title(chosen.title, 85),
+                        "tender_url": chosen.ted_url,
+                        "lead_days": int((chosen.dt - row.dt).days),
+                    }
+                )
+            if len(historical_proofs) >= 6:
+                break
 
     return {
         "query": q_clean,
         "notices_scanned": len(df),
-        "signals": findings[:8],
+        "signals": findings[:10],
         "historical_proofs": historical_proofs[:6],
     }
 

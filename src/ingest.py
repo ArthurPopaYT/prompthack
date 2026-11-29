@@ -38,9 +38,13 @@ TED_FIELDS = [
     "buyer-country",
     "classification-cpv",
     "winner-name",
+    "BT-142-LotResult",
+    "BT-144-LotResult",
+    "BT-127-notice",
     "received-submissions-type-val",
     "received-submissions-type-code",
     "total-value",
+    "total-value-cur",
     "contract-duration-start-date-lot",
     "contract-duration-end-date-lot",
     "duration-period-value-lot",
@@ -176,6 +180,12 @@ def _normalize_ted_notice(n: Dict[str, Any], query_tag: str) -> Optional[Dict[st
     ted_url = html_links.get("ENG") or next(iter(html_links.values()), f"https://ted.europa.eu/en/notice/-/detail/{pub_num}")
     xml_url = links.get("xml", {}).get("MUL", f"https://ted.europa.eu/en/notice/{pub_num}/xml")
 
+    lot_results = list(dict.fromkeys(str(x) for x in (n.get("BT-142-LotResult") or []) if x))
+    reasons = list(dict.fromkeys(str(x) for x in (n.get("BT-144-LotResult") or []) if x))
+    non_award_reason = reasons[0] if len(reasons) == 1 else ("mixed" if reasons else "")
+    planned_date = _parse_date(n.get("BT-127-notice"))
+    currency = _pick_lang_text(n.get("total-value-cur"))
+
     return {
         "pub_number": str(pub_num),
         "pub_date": pub_date,
@@ -192,7 +202,12 @@ def _normalize_ted_notice(n: Dict[str, Any], query_tag: str) -> Optional[Dict[st
         "description": desc[:2000],
         "winner_name": winner[:300],
         "bid_count": bid_count,
+        "lot_results": ",".join(lot_results),
+        "is_no_winner": set(lot_results) == {"clos-nw"},
+        "non_award_reason": non_award_reason,
+        "planned_date": planned_date,
         "total_value_eur": total_value_eur,
+        "currency": currency,
         "start_date": start_date,
         "end_date": end_date,
         "duration_months": dur_months,

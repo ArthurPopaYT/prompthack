@@ -1274,16 +1274,24 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       const s = lastScanSignals[idx];
       if (!s) return;
       const pb = s.playbook || {};
-      document.getElementById("modal-meta").textContent = `${s.playbook_id} · ${s.buyer_name} · ${s.expected_window}`;
+      const ref = s.pub_number || pubFromUrl(s.signal_url);
+      document.getElementById("modal-meta").textContent = `${s.rule_badge || s.playbook_id} · ${s.buyer_name} · ${s.expected_window}`;
       document.getElementById("modal-title").textContent = s.category_short || s.predicted_category;
       const trace = (s.trace || []).map(x => `<li>• ${esc(x)}</li>`).join("");
       const steps = (pb.action_steps || []).map(x => `<li>✓ ${esc(x)}</li>`).join("");
+      const briefBtn = s.playbook_id === "PB-08" && ref
+        ? `<button type="button" onclick="openBrief('${esc(ref)}')" class="bg-[#0F172A] text-white hover:bg-black px-3 py-1.5 rounded-lg text-xs font-medium">Generate Art. 40 brief</button>`
+        : "";
       document.getElementById("modal-body").innerHTML = `
         <div>
-          <p class="mb-1">${esc(s.signal_title)}</p>
-          <a href="${esc(safeExternalUrl(s.signal_url) || "#")}" target="_blank" rel="noopener" class="text-xs underline text-[#0F172A]">Open TED trigger notice ↗</a>
+          <p class="mb-2">${esc(s.signal_title)}</p>
+          <div class="flex flex-wrap items-center gap-3">
+            ${briefBtn}
+            <a href="${esc(safeExternalUrl(s.signal_url) || "#")}" target="_blank" rel="noopener" class="text-xs underline text-[#0F172A]">Open TED trigger notice ↗</a>
+          </div>
         </div>
         <ul class="space-y-1 text-[#475569]">${trace}</ul>
+        ${ref ? contactBlock(ref, {}) : ""}
         <div class="pt-3 border-t border-slate-200">
           <div class="font-semibold text-[#0F172A] mb-1">Supplier Playbook</div>
           <ul class="space-y-1.5">${steps}</ul>
@@ -1330,16 +1338,31 @@ HTML_TEMPLATE = """<!DOCTYPE html>
           srcLabel = `unavailable (${data.fallback_reason || data.error || "no response"})`;
         }
         const countTxt = data.notices_scanned == null ? "saved corpus" : `${data.notices_scanned} notices`;
-        statusEl.textContent = `Scanned ${countTxt} (${srcLabel}) for "${data.query}" · ${lastScanSignals.length} open triggers · ${(data.historical_proofs || []).length} historical pairs.`;
-        if (!lastScanSignals.length) return;
-        resEl.innerHTML = lastScanSignals.map((s, idx) => `
-          <button type="button" onclick="openScanModal(${idx})" class="w-full text-left px-4 py-3 hover:bg-[#F8FAFC] transition-colors grid grid-cols-1 md:grid-cols-12 gap-2 items-center">
-            <div class="md:col-span-2 text-xs font-semibold text-[#0F172A]">${esc(s.playbook_id)}</div>
-            <div class="md:col-span-5 text-sm text-[#334155] truncate">${esc(s.signal_short || s.signal_title)}</div>
-            <div class="md:col-span-3 text-sm text-[#0F172A] truncate">${esc(s.category_short || s.predicted_category)}</div>
-            <div class="md:col-span-2 md:text-right text-xs text-[#64748B] whitespace-nowrap">${esc(s.expected_window)}</div>
-          </button>
-        `).join("");
+        const hist = data.historical_proofs || [];
+        statusEl.textContent = `Scanned ${countTxt} (${srcLabel}) for "${data.query}" using only placebo-validated Use rules · ${lastScanSignals.length} open trigger(s) · ${hist.length} historical pair(s).`;
+        const openHtml = lastScanSignals.length
+          ? `<div class="px-4 py-2 bg-[#F8FAFC] border-b border-slate-200 text-xs font-semibold text-[#0F172A]">Open pre-tender triggers (${lastScanSignals.length} · proven Use rules only)</div>`
+            + lastScanSignals.map((s, idx) => `
+            <button type="button" onclick="openScanModal(${idx})" class="w-full text-left px-4 py-3 hover:bg-[#F8FAFC] transition-colors grid grid-cols-1 md:grid-cols-12 gap-2 items-center border-b border-slate-100 last:border-b-0">
+              <div class="md:col-span-2 flex flex-col items-start gap-0.5"><span class="text-[10px] font-medium border rounded px-1.5 py-0.5 bg-emerald-50 text-emerald-700 border-emerald-200 whitespace-nowrap">${esc(s.rule_badge || "Use · proven")}</span><span class="text-[11px] text-[#64748B]">${esc(s.signal_date || "")}</span></div>
+              <div class="md:col-span-5 text-sm text-[#0F172A] font-medium truncate">${esc(s.signal_short || s.signal_title)}</div>
+              <div class="md:col-span-3 text-xs text-[#475569] truncate">${esc(s.category_short || s.predicted_category)}</div>
+              <div class="md:col-span-2 md:text-right text-xs text-[#64748B] whitespace-nowrap">${esc(s.expected_window)} →</div>
+            </button>`).join("")
+          : `<div class="px-4 py-3.5 text-xs text-[#64748B] ${hist.length ? "border-b border-slate-200" : ""}">No open triggers from proven <em>Use</em> rules (un-rerun no-winner procedures, upcoming BT-127 PINs, or CPV 66 contract expiries) for "${esc(data.query)}" right now.</div>`;
+
+        const histHtml = hist.length
+          ? `<div class="px-4 py-2 bg-[#F8FAFC] border-b border-slate-200 text-xs font-semibold text-[#0F172A]">Confirmed historical Date X → Date Y pairs for this buyer (${hist.length})</div>`
+            + hist.map(h => `
+            <div class="px-4 py-2.5 grid grid-cols-1 md:grid-cols-12 gap-2 items-center text-xs border-b border-slate-100 last:border-b-0">
+              <div class="md:col-span-3 font-medium text-[#0F172A]">${esc(h.rule)}</div>
+              <div class="md:col-span-3 text-[#475569]">${link(h.signal_url, h.signal_ref)} · ${esc(h.signal_date)}</div>
+              <div class="md:col-span-1 text-center font-semibold text-emerald-700">+${esc(h.lead_days)}d</div>
+              <div class="md:col-span-5 truncate">${link(h.tender_url, h.tender_ref)} (${esc(h.tender_date)}) · <span class="text-[#334155]">${esc(h.tender_title)}</span></div>
+            </div>`).join("")
+          : "";
+
+        resEl.innerHTML = openHtml + histHtml;
         resEl.classList.remove("hidden");
       } catch (e) {
         statusEl.textContent = `Scan unavailable. Start the local server or choose a saved demo buyer. ${e.message || ""}`;

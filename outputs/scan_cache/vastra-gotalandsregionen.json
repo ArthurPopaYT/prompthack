@@ -1,67 +1,378 @@
 {
   "query": "Västra Götalandsregionen",
-  "notices_scanned": 200,
+  "notices_scanned": 364,
   "signals": [
     {
-      "playbook_id": "PB-05",
-      "playbook_name": "Single-Bid Expiry -> Contestable Renewal",
+      "playbook_id": "PB-08",
+      "rule_badge": "Use · 4.8× lift",
+      "pub_number": "826881-2026",
+      "playbook_name": "Procedure Closed With No Winner (BT-142 = clos-nw)",
       "buyer_name": "Västra Götalandsregionen",
       "country": "SWE",
-      "signal_date": "2024-04-08",
-      "signal_title": "1-Bid Contract Expiring 2027-05-30: Sweden – Spectacles – Luppar och prismaglasögon",
-      "signal_short": "1-Bid Expiring 2027-05-30: Luppar och prismaglasögon",
-      "signal_url": "https://ted.europa.eu/en/notice/-/detail/204707-2024",
-      "predicted_category": "CPV 33 (Medical, imaging & hospital devices)",
-      "category_short": "Medical Devices",
-      "expected_window": "2026-12-31 to 2027-04-30",
+      "signal_date": "2026-11-27",
+      "signal_title": "No-winner (one-admis): Sweden – Health and social work services – Reproduktionsmedicin (IVF)",
+      "signal_short": "No-winner (one-admis): Reproduktionsmedicin (IVF)",
+      "signal_url": "https://ted.europa.eu/en/notice/-/detail/826881-2026",
+      "predicted_category": "CPV 85 (Health & social work services)",
+      "category_short": "Health & Social",
+      "expected_window": "2026-12-11 to 2027-08-28",
       "trace": [
-        "Award 204707-2024 (EUR 10,000,000) had ONLY 1 BID (winner: sole incumbent) and expires 2027-05-30.",
-        "Buyer must re-tender before expiry and faces single-vendor lock-in exposure."
+        "TED 826881-2026 closed on 2026-11-27· SEK 150,000,000 with no winner (only 1 admissible tender (~25.5% 9-mo re-run, 5.7×)).",
+        "No title-matched replacement call has been published yet; open for EU Directive 2014/24/EU Art. 40 market dialogue."
       ],
       "playbook": {
-        "strategy_name": "Uncontested Single-Bid Incumbent Displacement",
-        "why_winnable": "Prior contract had only 1 bidder (uncontested incumbent). Public procurement officers dislike single-bid renewals because audit authorities flag vendor lock-in.",
+        "strategy_name": "Zero-Bid Specification Rescue",
+        "why_winnable": "The prior tender at Västra Götalandsregionen (Sweden – Health and social work services – Reproduktionsmedicin (IVF)) closed with ZERO bids — zero incumbent lock-in and immediate buyer urgency to re-tender.",
         "eu_legal_basis": "EU Directive 2014/24/EU Art. 40 (Preliminary Market Consultations)",
-        "recommended_lead_days": "90–210 days before tender publication",
+        "recommended_lead_days": "14–274 days before tender publication",
         "action_steps": [
-          "Day 1–14: Request the current contract & SLA annexes under national open-records rules from Västra Götalandsregionen.",
-          "Month 6–9 before expiry: Request a 30-min Preliminary Market Consultation (explicitly permitted under EU Directive 2014/24/EU Art. 40).",
-          "Spec-shaping move: Show Västra Götalandsregionen which proprietary lock-in clause blocked 2nd bids last cycle and share vendor-neutral functional equivalents for CPV 33 (Medical, imaging & hospital devices).",
-          "Pre-bid prep: Line up local reference cases and interoperability proof before the call for competition drops."
+          "Day 1–10: Download the failed tender's specs and identify the exact blocker (unrealistic SLA, cap price, or restrictive certification).",
+          "Week 2–4: Contact the procurement officer under EU Art. 40 to explain why the market stayed away and propose viable commercial terms.",
+          "Re-drop positioning: Prepare a compliant bid for the revised CPV 85 (Health & social work services) call expected within 30–180 days."
         ]
       }
     },
     {
-      "playbook_id": "PB-05",
-      "playbook_name": "Single-Bid Expiry -> Contestable Renewal",
+      "playbook_id": "PB-08",
+      "rule_badge": "Use · 4.8× lift",
+      "pub_number": "821839-2026",
+      "playbook_name": "Procedure Closed With No Winner (BT-142 = clos-nw)",
       "buyer_name": "Västra Götalandsregionen",
       "country": "SWE",
-      "signal_date": "2024-04-30",
-      "signal_title": "1-Bid Contract Expiring 2026-12-30: Sweden – Medical information systems – IT-stöd för klinisk kvalitetsuppföljning",
-      "signal_short": "1-Bid Expiring 2026-12-30: IT-stöd för klinisk kvalitetsuppföljning",
-      "signal_url": "https://ted.europa.eu/en/notice/-/detail/258301-2024",
-      "predicted_category": "CPV 48 (Software packages & information systems)",
-      "category_short": "Software Systems",
-      "expected_window": "2026-11-28 to 2026-11-30",
+      "signal_date": "2026-11-26",
+      "signal_title": "No-winner (one-admis): Sweden – Motion picture and video tape production and related services – Teknikleverantör för film- och liveproduktion",
+      "signal_short": "No-winner (one-admis): Teknikleverantör för film- och liveproduktion",
+      "signal_url": "https://ted.europa.eu/en/notice/-/detail/821839-2026",
+      "predicted_category": "CPV 92 (Recreational, cultural & sporting services)",
+      "category_short": "Culture & Media",
+      "expected_window": "2026-12-10 to 2027-08-27",
       "trace": [
-        "Award 258301-2024 (EUR 67,000,000) had ONLY 1 BID (winner: Medrave Software AB) and expires 2026-12-30.",
-        "Buyer must re-tender before expiry and faces single-vendor lock-in exposure."
+        "TED 821839-2026 closed on 2026-11-26· SEK 2,500,000 with no winner (only 1 admissible tender (~25.5% 9-mo re-run, 5.7×)).",
+        "No title-matched replacement call has been published yet; open for EU Directive 2014/24/EU Art. 40 market dialogue."
       ],
       "playbook": {
-        "strategy_name": "Uncontested Single-Bid Incumbent Displacement",
-        "why_winnable": "Prior contract had only 1 bidder (Medrave Software AB). Public procurement officers dislike single-bid renewals because audit authorities flag vendor lock-in.",
+        "strategy_name": "Zero-Bid Specification Rescue",
+        "why_winnable": "The prior tender at Västra Götalandsregionen (Sweden – Motion picture and video tape production and related services – Teknikleverantör ) closed with ZERO bids — zero incumbent lock-in and immediate buyer urgency to re-tender.",
         "eu_legal_basis": "EU Directive 2014/24/EU Art. 40 (Preliminary Market Consultations)",
-        "recommended_lead_days": "90–210 days before tender publication",
+        "recommended_lead_days": "14–274 days before tender publication",
         "action_steps": [
-          "Day 1–14: Request the current contract & SLA annexes under national open-records rules from Västra Götalandsregionen.",
-          "Month 6–9 before expiry: Request a 30-min Preliminary Market Consultation (explicitly permitted under EU Directive 2014/24/EU Art. 40).",
-          "Spec-shaping move: Show Västra Götalandsregionen which proprietary lock-in clause blocked 2nd bids last cycle and share vendor-neutral functional equivalents for CPV 48 (Software packages & information systems).",
-          "Pre-bid prep: Line up local reference cases and interoperability proof before the call for competition drops."
+          "Day 1–10: Download the failed tender's specs and identify the exact blocker (unrealistic SLA, cap price, or restrictive certification).",
+          "Week 2–4: Contact the procurement officer under EU Art. 40 to explain why the market stayed away and propose viable commercial terms.",
+          "Re-drop positioning: Prepare a compliant bid for the revised CPV 92 (Recreational, cultural & sporting services) call expected within 30–180 days."
+        ]
+      }
+    },
+    {
+      "playbook_id": "PB-08",
+      "rule_badge": "Use · 4.8× lift",
+      "pub_number": "822022-2026",
+      "playbook_name": "Procedure Closed With No Winner (BT-142 = clos-nw)",
+      "buyer_name": "Västra Götalandsregionen",
+      "country": "SWE",
+      "signal_date": "2026-11-26",
+      "signal_title": "No-winner (one-admis): Sweden – Repair and maintenance services of electrical and mechanical building installations – VF - Serviceavtal för underhåll, provning och beredskap för ställverksanläggningar område Göteborg",
+      "signal_short": "No-winner (one-admis): VF - Serviceavtal för underhåll, provning och beredskap för ställ…",
+      "signal_url": "https://ted.europa.eu/en/notice/-/detail/822022-2026",
+      "predicted_category": "CPV 50 (Repair & maintenance services)",
+      "category_short": "Maintenance",
+      "expected_window": "2026-12-10 to 2027-08-27",
+      "trace": [
+        "TED 822022-2026 closed on 2026-11-26· SEK 6,000,000 with no winner (only 1 admissible tender (~25.5% 9-mo re-run, 5.7×)).",
+        "No title-matched replacement call has been published yet; open for EU Directive 2014/24/EU Art. 40 market dialogue."
+      ],
+      "playbook": {
+        "strategy_name": "Zero-Bid Specification Rescue",
+        "why_winnable": "The prior tender at Västra Götalandsregionen (Sweden – Repair and maintenance services of electrical and mechanical building installatio) closed with ZERO bids — zero incumbent lock-in and immediate buyer urgency to re-tender.",
+        "eu_legal_basis": "EU Directive 2014/24/EU Art. 40 (Preliminary Market Consultations)",
+        "recommended_lead_days": "14–274 days before tender publication",
+        "action_steps": [
+          "Day 1–10: Download the failed tender's specs and identify the exact blocker (unrealistic SLA, cap price, or restrictive certification).",
+          "Week 2–4: Contact the procurement officer under EU Art. 40 to explain why the market stayed away and propose viable commercial terms.",
+          "Re-drop positioning: Prepare a compliant bid for the revised CPV 50 (Repair & maintenance services) call expected within 30–180 days."
+        ]
+      }
+    },
+    {
+      "playbook_id": "PB-08",
+      "rule_badge": "Use · 4.8× lift",
+      "pub_number": "818435-2026",
+      "playbook_name": "Procedure Closed With No Winner (BT-142 = clos-nw)",
+      "buyer_name": "Västra Götalandsregionen",
+      "country": "SWE",
+      "signal_date": "2026-11-25",
+      "signal_title": "No-winner (one-admis): Sweden – Construction consultancy services – VF - Teknisk samordnare, Sahlgrenska sjukhuset, Teknisk mediaförsörjning",
+      "signal_short": "No-winner (one-admis): VF - Teknisk samordnare, Sahlgrenska sjukhuset, Teknisk mediaförs…",
+      "signal_url": "https://ted.europa.eu/en/notice/-/detail/818435-2026",
+      "predicted_category": "CPV 71 (Architectural, engineering & surveying services)",
+      "category_short": "Engineering Design",
+      "expected_window": "2026-12-09 to 2027-08-26",
+      "trace": [
+        "TED 818435-2026 closed on 2026-11-25· SEK 12,000,000 with no winner (only 1 admissible tender (~25.5% 9-mo re-run, 5.7×)).",
+        "No title-matched replacement call has been published yet; open for EU Directive 2014/24/EU Art. 40 market dialogue."
+      ],
+      "playbook": {
+        "strategy_name": "Zero-Bid Specification Rescue",
+        "why_winnable": "The prior tender at Västra Götalandsregionen (Sweden – Construction consultancy services – VF - Teknisk samordnare, Sahlgrenska sjukhuse) closed with ZERO bids — zero incumbent lock-in and immediate buyer urgency to re-tender.",
+        "eu_legal_basis": "EU Directive 2014/24/EU Art. 40 (Preliminary Market Consultations)",
+        "recommended_lead_days": "14–274 days before tender publication",
+        "action_steps": [
+          "Day 1–10: Download the failed tender's specs and identify the exact blocker (unrealistic SLA, cap price, or restrictive certification).",
+          "Week 2–4: Contact the procurement officer under EU Art. 40 to explain why the market stayed away and propose viable commercial terms.",
+          "Re-drop positioning: Prepare a compliant bid for the revised CPV 71 (Architectural, engineering & surveying services) call expected within 30–180 days."
+        ]
+      }
+    },
+    {
+      "playbook_id": "PB-08",
+      "rule_badge": "Use · 4.8× lift",
+      "pub_number": "778003-2026",
+      "playbook_name": "Procedure Closed With No Winner (BT-142 = clos-nw)",
+      "buyer_name": "Västra Götalandsregionen",
+      "country": "SWE",
+      "signal_date": "2026-11-09",
+      "signal_title": "No-winner (one-admis): Sweden – Funeral and related services – Bårhustjänster och transport av avlidna VGR",
+      "signal_short": "No-winner (one-admis): Bårhustjänster och transport av avlidna VGR",
+      "signal_url": "https://ted.europa.eu/en/notice/-/detail/778003-2026",
+      "predicted_category": "CPV 98 (Other community & personal services)",
+      "category_short": "Community Services",
+      "expected_window": "2026-11-29 to 2027-08-10",
+      "trace": [
+        "TED 778003-2026 closed on 2026-11-09· SEK 30,000,000 with no winner (only 1 admissible tender (~25.5% 9-mo re-run, 5.7×)).",
+        "No title-matched replacement call has been published yet; open for EU Directive 2014/24/EU Art. 40 market dialogue."
+      ],
+      "playbook": {
+        "strategy_name": "Zero-Bid Specification Rescue",
+        "why_winnable": "The prior tender at Västra Götalandsregionen (Sweden – Funeral and related services – Bårhustjänster och transport av avlidna VGR) closed with ZERO bids — zero incumbent lock-in and immediate buyer urgency to re-tender.",
+        "eu_legal_basis": "EU Directive 2014/24/EU Art. 40 (Preliminary Market Consultations)",
+        "recommended_lead_days": "14–274 days before tender publication",
+        "action_steps": [
+          "Day 1–10: Download the failed tender's specs and identify the exact blocker (unrealistic SLA, cap price, or restrictive certification).",
+          "Week 2–4: Contact the procurement officer under EU Art. 40 to explain why the market stayed away and propose viable commercial terms.",
+          "Re-drop positioning: Prepare a compliant bid for the revised CPV 98 (Other community & personal services) call expected within 30–180 days."
+        ]
+      }
+    },
+    {
+      "playbook_id": "PB-08",
+      "rule_badge": "Use · 4.8× lift",
+      "pub_number": "778982-2026",
+      "playbook_name": "Procedure Closed With No Winner (BT-142 = clos-nw)",
+      "buyer_name": "Västra Götalandsregionen",
+      "country": "SWE",
+      "signal_date": "2026-11-09",
+      "signal_title": "No-winner (no-rece): Sweden – IT services: consulting, software development, Internet and support – Medie- och internetbevakning",
+      "signal_short": "No-winner (no-rece): Medie- och internetbevakning",
+      "signal_url": "https://ted.europa.eu/en/notice/-/detail/778982-2026",
+      "predicted_category": "CPV 72 (IT services: consulting, software dev & cloud)",
+      "category_short": "IT & Cloud",
+      "expected_window": "2026-11-29 to 2027-08-10",
+      "trace": [
+        "TED 778982-2026 closed on 2026-11-09· SEK 13,000,000 with no winner (0 tenders received (~16.4% 9-mo re-run, 3.7×)).",
+        "No title-matched replacement call has been published yet; open for EU Directive 2014/24/EU Art. 40 market dialogue."
+      ],
+      "playbook": {
+        "strategy_name": "Zero-Bid Specification Rescue",
+        "why_winnable": "The prior tender at Västra Götalandsregionen (Sweden – IT services: consulting, software development, Internet and support – Medie- och ) closed with ZERO bids — zero incumbent lock-in and immediate buyer urgency to re-tender.",
+        "eu_legal_basis": "EU Directive 2014/24/EU Art. 40 (Preliminary Market Consultations)",
+        "recommended_lead_days": "14–274 days before tender publication",
+        "action_steps": [
+          "Day 1–10: Download the failed tender's specs and identify the exact blocker (unrealistic SLA, cap price, or restrictive certification).",
+          "Week 2–4: Contact the procurement officer under EU Art. 40 to explain why the market stayed away and propose viable commercial terms.",
+          "Re-drop positioning: Prepare a compliant bid for the revised CPV 72 (IT services: consulting, software dev & cloud) call expected within 30–180 days."
+        ]
+      }
+    },
+    {
+      "playbook_id": "PB-08",
+      "rule_badge": "Use · 4.8× lift",
+      "pub_number": "764601-2026",
+      "playbook_name": "Procedure Closed With No Winner (BT-142 = clos-nw)",
+      "buyer_name": "Västra Götalandsregionen",
+      "country": "SWE",
+      "signal_date": "2026-11-04",
+      "signal_title": "No-winner (tch-pr-error): Sweden – Medical imaging services – Teleradiologi Elektiv",
+      "signal_short": "No-winner (tch-pr-error): Teleradiologi Elektiv",
+      "signal_url": "https://ted.europa.eu/en/notice/-/detail/764601-2026",
+      "predicted_category": "CPV 85 (Health & social work services)",
+      "category_short": "Health & Social",
+      "expected_window": "2026-11-29 to 2027-08-05",
+      "trace": [
+        "TED 764601-2026 closed on 2026-11-04· SEK 44,000,000 with no winner (buyer procedural/doc error (~25.1% 9-mo re-run, 5.6×)).",
+        "No title-matched replacement call has been published yet; open for EU Directive 2014/24/EU Art. 40 market dialogue."
+      ],
+      "playbook": {
+        "strategy_name": "Zero-Bid Specification Rescue",
+        "why_winnable": "The prior tender at Västra Götalandsregionen (Sweden – Medical imaging services – Teleradiologi Elektiv) closed with ZERO bids — zero incumbent lock-in and immediate buyer urgency to re-tender.",
+        "eu_legal_basis": "EU Directive 2014/24/EU Art. 40 (Preliminary Market Consultations)",
+        "recommended_lead_days": "14–274 days before tender publication",
+        "action_steps": [
+          "Day 1–10: Download the failed tender's specs and identify the exact blocker (unrealistic SLA, cap price, or restrictive certification).",
+          "Week 2–4: Contact the procurement officer under EU Art. 40 to explain why the market stayed away and propose viable commercial terms.",
+          "Re-drop positioning: Prepare a compliant bid for the revised CPV 85 (Health & social work services) call expected within 30–180 days."
+        ]
+      }
+    },
+    {
+      "playbook_id": "PB-08",
+      "rule_badge": "Use · 4.8× lift",
+      "pub_number": "761906-2026",
+      "playbook_name": "Procedure Closed With No Winner (BT-142 = clos-nw)",
+      "buyer_name": "Västra Götalandsregionen",
+      "country": "SWE",
+      "signal_date": "2026-11-03",
+      "signal_title": "No-winner (other): Sweden – Company health services – SaaS tjänst för Hälsoundersökningar",
+      "signal_short": "No-winner (other): SaaS tjänst för Hälsoundersökningar",
+      "signal_url": "https://ted.europa.eu/en/notice/-/detail/761906-2026",
+      "predicted_category": "CPV 85 (Health & social work services)",
+      "category_short": "Health & Social",
+      "expected_window": "2026-11-29 to 2027-08-04",
+      "trace": [
+        "TED 761906-2026 closed on 2026-11-03· SEK 3,000,000 with no winner (closed with no winner (21.6% 9-mo re-run, 4.8×)).",
+        "No title-matched replacement call has been published yet; open for EU Directive 2014/24/EU Art. 40 market dialogue."
+      ],
+      "playbook": {
+        "strategy_name": "Zero-Bid Specification Rescue",
+        "why_winnable": "The prior tender at Västra Götalandsregionen (Sweden – Company health services – SaaS tjänst för Hälsoundersökningar) closed with ZERO bids — zero incumbent lock-in and immediate buyer urgency to re-tender.",
+        "eu_legal_basis": "EU Directive 2014/24/EU Art. 40 (Preliminary Market Consultations)",
+        "recommended_lead_days": "14–274 days before tender publication",
+        "action_steps": [
+          "Day 1–10: Download the failed tender's specs and identify the exact blocker (unrealistic SLA, cap price, or restrictive certification).",
+          "Week 2–4: Contact the procurement officer under EU Art. 40 to explain why the market stayed away and propose viable commercial terms.",
+          "Re-drop positioning: Prepare a compliant bid for the revised CPV 85 (Health & social work services) call expected within 30–180 days."
+        ]
+      }
+    },
+    {
+      "playbook_id": "PB-08",
+      "rule_badge": "Use · 4.8× lift",
+      "pub_number": "649788-2026",
+      "playbook_name": "Procedure Closed With No Winner (BT-142 = clos-nw)",
+      "buyer_name": "Västra Götalandsregionen",
+      "country": "SWE",
+      "signal_date": "2026-09-21",
+      "signal_title": "No-winner (other): Sweden – Special nutritional products – Nutrition",
+      "signal_short": "No-winner (other): Nutrition",
+      "signal_url": "https://ted.europa.eu/en/notice/-/detail/649788-2026",
+      "predicted_category": "CPV 15 (Food & catering products)",
+      "category_short": "Food & Catering",
+      "expected_window": "2026-11-29 to 2027-06-22",
+      "trace": [
+        "TED 649788-2026 closed on 2026-09-21· SEK 400,000,000 with no winner (closed with no winner (21.6% 9-mo re-run, 4.8×)).",
+        "No title-matched replacement call has been published yet; open for EU Directive 2014/24/EU Art. 40 market dialogue."
+      ],
+      "playbook": {
+        "strategy_name": "Zero-Bid Specification Rescue",
+        "why_winnable": "The prior tender at Västra Götalandsregionen (Sweden – Special nutritional products – Nutrition) closed with ZERO bids — zero incumbent lock-in and immediate buyer urgency to re-tender.",
+        "eu_legal_basis": "EU Directive 2014/24/EU Art. 40 (Preliminary Market Consultations)",
+        "recommended_lead_days": "14–274 days before tender publication",
+        "action_steps": [
+          "Day 1–10: Download the failed tender's specs and identify the exact blocker (unrealistic SLA, cap price, or restrictive certification).",
+          "Week 2–4: Contact the procurement officer under EU Art. 40 to explain why the market stayed away and propose viable commercial terms.",
+          "Re-drop positioning: Prepare a compliant bid for the revised CPV 15 (Food & catering products) call expected within 30–180 days."
+        ]
+      }
+    },
+    {
+      "playbook_id": "PB-08",
+      "rule_badge": "Use · 4.8× lift",
+      "pub_number": "606597-2026",
+      "playbook_name": "Procedure Closed With No Winner (BT-142 = clos-nw)",
+      "buyer_name": "Västra Götalandsregionen",
+      "country": "SWE",
+      "signal_date": "2026-09-03",
+      "signal_title": "No-winner (other): Sweden – Flatwork – VF - Entreprenad Mark och Anläggning område Göteborg",
+      "signal_short": "No-winner (other): VF - Entreprenad Mark och Anläggning område Göteborg",
+      "signal_url": "https://ted.europa.eu/en/notice/-/detail/606597-2026",
+      "predicted_category": "CPV 45 (Construction & civil engineering work)",
+      "category_short": "Construction",
+      "expected_window": "2026-11-29 to 2027-06-04",
+      "trace": [
+        "TED 606597-2026 closed on 2026-09-03· SEK 80,000,000 with no winner (closed with no winner (21.6% 9-mo re-run, 4.8×)).",
+        "No title-matched replacement call has been published yet; open for EU Directive 2014/24/EU Art. 40 market dialogue."
+      ],
+      "playbook": {
+        "strategy_name": "Zero-Bid Specification Rescue",
+        "why_winnable": "The prior tender at Västra Götalandsregionen (Sweden – Flatwork – VF - Entreprenad Mark och Anläggning område Göteborg) closed with ZERO bids — zero incumbent lock-in and immediate buyer urgency to re-tender.",
+        "eu_legal_basis": "EU Directive 2014/24/EU Art. 40 (Preliminary Market Consultations)",
+        "recommended_lead_days": "14–274 days before tender publication",
+        "action_steps": [
+          "Day 1–10: Download the failed tender's specs and identify the exact blocker (unrealistic SLA, cap price, or restrictive certification).",
+          "Week 2–4: Contact the procurement officer under EU Art. 40 to explain why the market stayed away and propose viable commercial terms.",
+          "Re-drop positioning: Prepare a compliant bid for the revised CPV 45 (Construction & civil engineering work) call expected within 30–180 days."
         ]
       }
     }
   ],
-  "historical_proofs": [],
+  "historical_proofs": [
+    {
+      "rule": "No-winner → Same-CPV Call",
+      "signal_date": "2026-11-04",
+      "signal_ref": "764601-2026",
+      "signal_url": "https://ted.europa.eu/en/notice/-/detail/764601-2026",
+      "tender_date": "2026-11-20",
+      "tender_ref": "807867-2026",
+      "tender_title": "Lungmedicinsk vård i öppenvård",
+      "tender_url": "https://ted.europa.eu/en/notice/-/detail/807867-2026",
+      "lead_days": 16
+    },
+    {
+      "rule": "No-winner → Same-CPV Call",
+      "signal_date": "2026-11-03",
+      "signal_ref": "761906-2026",
+      "signal_url": "https://ted.europa.eu/en/notice/-/detail/761906-2026",
+      "tender_date": "2026-11-20",
+      "tender_ref": "807867-2026",
+      "tender_title": "Lungmedicinsk vård i öppenvård",
+      "tender_url": "https://ted.europa.eu/en/notice/-/detail/807867-2026",
+      "lead_days": 17
+    },
+    {
+      "rule": "No-winner → Re-run",
+      "signal_date": "2026-09-16",
+      "signal_ref": "636816-2026",
+      "signal_url": "https://ted.europa.eu/en/notice/-/detail/636816-2026",
+      "tender_date": "2026-10-02",
+      "tender_ref": "680141-2026",
+      "tender_title": "Teleradiologi Elektiv",
+      "tender_url": "https://ted.europa.eu/en/notice/-/detail/680141-2026",
+      "lead_days": 16
+    },
+    {
+      "rule": "No-winner → Same-CPV Call",
+      "signal_date": "2026-09-07",
+      "signal_ref": "612619-2026",
+      "signal_url": "https://ted.europa.eu/en/notice/-/detail/612619-2026",
+      "tender_date": "2026-09-23",
+      "tender_ref": "654405-2026",
+      "tender_title": "IT-system för läkemedelsbehandling vid tumör-, blod- och immunologiska sjukdomar",
+      "tender_url": "https://ted.europa.eu/en/notice/-/detail/654405-2026",
+      "lead_days": 16
+    },
+    {
+      "rule": "No-winner → Same-CPV Call",
+      "signal_date": "2026-09-03",
+      "signal_ref": "606597-2026",
+      "signal_url": "https://ted.europa.eu/en/notice/-/detail/606597-2026",
+      "tender_date": "2026-09-21",
+      "tender_ref": "647244-2026",
+      "tender_title": "VF - Nybyggnation Tågdepå Sandbäck",
+      "tender_url": "https://ted.europa.eu/en/notice/-/detail/647244-2026",
+      "lead_days": 18
+    },
+    {
+      "rule": "No-winner → Re-run",
+      "signal_date": "2026-06-26",
+      "signal_ref": "439843-2026",
+      "signal_url": "https://ted.europa.eu/en/notice/-/detail/439843-2026",
+      "tender_date": "2026-11-26",
+      "tender_ref": "823523-2026",
+      "tender_title": "Skanner för objektsglas patologi",
+      "tender_url": "https://ted.europa.eu/en/notice/-/detail/823523-2026",
+      "lead_days": 153
+    }
+  ],
   "cached": false,
-  "cached_at": "2026-11-28 13:55 UTC"
+  "cached_at": "2026-11-29 09:21 UTC",
+  "cache_status": "live",
+  "cache_as_of": "2026-11-29 09:21 UTC"
 }
