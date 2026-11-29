@@ -436,7 +436,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         <div class="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
           <div class="bg-[#0F172A] text-white rounded-xl px-4 py-3"><div class="text-2xl font-bold">${s.open.length.toLocaleString()}</div><div class="text-xs text-slate-300">open no-winner procedures</div></div>
           <div class="bg-[#F8FAFC] border border-slate-200 rounded-xl px-4 py-3"><div class="text-2xl font-bold text-[#0F172A]">${s.pins.length.toLocaleString()}</div><div class="text-xs text-[#64748B]">upcoming PINs with BT-127 launch date</div></div>
-          <div class="bg-[#F8FAFC] border border-slate-200 rounded-xl px-4 py-3"><div class="text-2xl font-bold text-[#0F172A]">~${Math.round(s.expectedReruns)}</div><div class="text-xs text-[#64748B]">expected 9-mo re-runs (BT-144 reason-stratified: 21%–40%)</div></div>
+          <div class="bg-[#F8FAFC] border border-slate-200 rounded-xl px-4 py-3"><div class="text-2xl font-bold text-[#0F172A]">~${Math.round(s.expectedReruns)}</div><div class="text-xs text-[#64748B]">expected 9-mo re-runs (BT-144 reason-stratified: 11%–33%)</div></div>
           <div class="bg-[#F8FAFC] border border-slate-200 rounded-xl px-4 py-3"><div class="text-sm font-bold text-[#0F172A]">${money}</div><div class="text-xs text-[#64748B]">disclosed value (${s.withValue}/${s.open.length}, native currency)</div></div>
         </div>
         ${s.canDeploy ? pipelineTable(s) + pipelineFooter(s) : `<p class="text-xs text-rose-800 mb-0">${esc(s.scopeMessage)} No Nordic leads or Maritime deployment are shown for this location.</p>`}
@@ -466,7 +466,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
           const rows = ordered.slice(0, 8).map(r => {
             const ratePct = typeof r[9] === "number" ? `${(r[9] * 100).toFixed(1)}%` : "21.6%";
             const rLabel = BT144_SHORT[r[8]] || r[8] || "clos-nw";
-            const hi = (r[9] || 0) >= 0.30;
+            const hi = (r[9] || 0) >= 0.25;
             return `
             <tr class="border-t border-slate-200">
               <td class="py-1.5 pr-3 whitespace-nowrap text-[#64748B]">${esc(r[0])}</td>

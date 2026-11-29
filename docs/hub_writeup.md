@@ -42,7 +42,7 @@ Every rule links to dated TED records (`46` `0-bid -> re-run` comparables; `23` 
 - **1-Click EU Art. 40 Brief & Offline Viewer:** Generates neutral Directive 2014/24/EU Art. 40 consultation briefs from TED XML facts + comparable re-runs; runs `--offline` with inline CSS and 12 s TED scan fallback.
 
 ### How We Used Maritime
-We deployed **3 isolated Maritime Agent Boxes** (`watchdog-nordic-cloud`, `watchdog-medtech-lab`, `watchdog-infra-energy`) running Runner v3 (`vm/agent_runner.py`, 10-page TED `ITERATION` cursors, tracking `310–698` notices/box on `/data/runs.jsonl` and `/data/briefings/`). After reloading ZeroClaw's OpenRouter config (`google/gemini-2.5-flash`), Maritime's `0 */6 * * *` cron woke sleeping boxes autonomously (`reason=autonomous` in 997 ms at `18:00:08Z`), swept TED into `/data`, and returned to checkpoint sleep.
+We deployed **3 isolated Maritime Agent Boxes** (`watchdog-nordic-cloud`, `watchdog-medtech-lab`, `watchdog-infra-energy`) running Runner v3 (`vm/agent_runner.py`, 10-page TED `ITERATION` cursors, tracking `310–698` notices/box on `/data/runs.jsonl` and `/data/briefings/`). After reloading ZeroClaw's OpenRouter config (`google/gemini-2.5-flash`), Maritime's `0 */6 * * *` cron woke all 3 sleeping boxes autonomously overnight (`00:00Z` and `06:00Z`, `"trigger": "cron"`), swept TED into `/data`, and returned to checkpoint sleep.
 
 ### Scope & Next Step
 Built from public EU/TED sources (`2023–2026` required for 9-month forward windows); next step is running `analysis/doc_expiry.py` across Viran's full 80-country archive.
@@ -52,7 +52,7 @@ Built from public EU/TED sources (`2023–2026` required for 9-month forward win
 
 ## Maritime Challenge Note (paste on "My team" -> Maritime short note)
 
-We deployed 3 isolated Maritime Agent Boxes (`watchdog-nordic-cloud`, `watchdog-medtech-lab`, `watchdog-infra-energy`) running `vm/agent_runner.py` v3 (paginated TED v3 `ITERATION` cursors + notice-type filtering). Each box stores persistent run state, tracked TED notices, run diffs, and timestamped briefings on its `/data` volume (`runs.jsonl` and `/data/briefings/`), exposed in **Maritime demo -> Agent memory on /data** with live cloud reads and offline snapshot fallback. After diagnosing an earlier `12:00Z` ZeroClaw config-reload issue (reported via `POST /api/v1/feedback`) and restarting ZeroClaw with OpenRouter (`google/gemini-2.5-flash`), our `0 */6 * * *` cron triggers woke sleeping boxes autonomously from checkpoint (`reason=autonomous` in ~1 s at `18:00:08Z`), swept TED into `/data`, and returned to checkpoint sleep.
+We deployed 3 isolated Maritime Agent Boxes (`watchdog-nordic-cloud`, `watchdog-medtech-lab`, `watchdog-infra-energy`) running `vm/agent_runner.py` v3 (paginated TED v3 `ITERATION` cursors + notice-type filtering). Each box stores persistent run state, tracked TED notices (`310–698` per box), run diffs, and timestamped briefings on its `/data` volume (`runs.jsonl` and `/data/briefings/`), exposed in **Maritime demo -> Agent memory on /data** with live cloud reads and offline snapshot fallback. After diagnosing an earlier `12:00Z` ZeroClaw config-reload issue (reported via `POST /api/v1/feedback`) and restarting ZeroClaw with OpenRouter (`google/gemini-2.5-flash`), our `0 */6 * * *` cron triggers woke all 3 sleeping boxes autonomously overnight (`00:00Z` and `06:00Z`, `"trigger": "cron"`), swept TED into `/data`, and returned to checkpoint sleep.
 
 ---
 
