@@ -2,6 +2,12 @@
 
 Built for **PromptHack 05 — Viran Partner Challenge ("Win before the tender drops")** & **Maritime 24/7 Agent Challenge**.
 
+SignalBefore is a deterministic EU public-procurement intelligence engine that surfaces pre-tender opportunities across 8 public-sector event streams (`PB-01`–`PB-08`).  
+It parses TED eForms XML, validates every signal on chronological out-of-time cohorts against placebo baselines, and generates organisation-level Art. 40 market-dialogue briefs alongside 24/7 Maritime watchdog sweeps.  
+**Tech Stack:** `Python` (`uv`) · `TED eForms XML / TED v3 API` · `Tailwind CSS` · `HTML/JS` · `Maritime Cloud Agents`
+
+---
+
 SignalBefore detects European public procurement windows early using explicit, traceable rules across 8 public-sector event streams (`PB-01` through `PB-08`). All displayed proof examples come from chronological out-of-time cohorts with a fully observed outcome window. A miss means no qualifying notice was found in this local corpus during that window; rule totals can overlap.
 
 **Why it failed + who to contact.** For every TED-sourced lead (21 of 35), `radar.py enrich-contacts` reads the public TED eForms XML and shows the result status (BT-142) and the official non-award reason (BT-144, e.g. *"Only one admissible tender was received"*), the bid count, a supplier angle for the re-run, and the buyer's **organisation-level** contact: unit/department, city, switchboard, website, a shared mailbox when one is published (`registrator@`, `hankinnat@`, `upphandling…@`), and the review body. Named procurement officers and personal `first.last@` addresses are **never stored**; they stay behind the "Open TED notice" link. This follows Viran's dataset terms on officer contact details. The cache is `outputs/notice_details.json`, so the demo works offline; `scripts/verify_contacts.py` checks the no-personal-data rule.
